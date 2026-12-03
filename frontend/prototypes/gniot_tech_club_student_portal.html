@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GNIOT Tech Club | Student Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Hanken Grotesk', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ==========================================================================
+       BRAND COLOR SYSTEM: LIGHT MODE (DEFAULT) & DARK MODE
+    ========================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE5;
+      --surface-tint: #FBF7EE;
+      --text: #151311;
+      --text-mute: #615B52;
+      --border: #E2DDD3;
+      --border-strong: #CEC7B9;
+      --gold: #B07400;
+      --gold-soft: rgba(176, 116, 0, 0.10);
+      --orange: #D95F00;
+      --orange-hover: #BD5200;
+      --orange-soft: rgba(217, 95, 0, 0.10);
+      --inv-text: #FFFFFF;
+      --grid-line: rgba(21, 19, 17, 0.05);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0E0B08;
+      --surface-alt: #17100A;
+      --surface-tint: #1A120A;
+      --text: #F3EDE4;
+      --text-mute: rgba(243, 237, 228, 0.62);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --gold: #FFB000;
+      --gold-soft: rgba(255, 176, 0, 0.12);
+      --orange: #FF7A00;
+      --orange-hover: #E66D00;
+      --orange-soft: rgba(255, 122, 0, 0.14);
+      --inv-text: #0A0805;
+      --grid-line: rgba(255, 255, 255, 0.05);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .hairline-grid {
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==========================================================================
+       RESPONSIVE LAYOUT ARCHITECTURE (> 860px DESKTOP | <= 860px MOBILE)
+    ========================================================================== */
+    .portal-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Left Navigation Rail */
+    .desktop-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background-color: var(--surface-alt);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .desktop-header {
+      height: 56px;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .mobile-header,
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      padding: 28px 32px 48px;
+    }
+
+    /* Asymmetric Dashboard Grid (1.7fr / 1fr) */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .mobile-only-block {
+      display: none;
+    }
+
+    .desktop-only-block {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-orange {
+      background-color: var(--orange);
+      color: #FFFFFF;
+      border: 1px solid var(--orange);
+      border-radius: 5px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-orange:hover {
+      background-color: var(--orange-hover);
+      border-color: var(--orange-hover);
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: var(--inv-text);
+      border: 1px solid var(--gold);
+      border-radius: 5px;
+      transition: opacity 150ms ease;
+    }
+    .btn-gold:hover {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-outline:hover {
+      background-color: var(--surface-alt);
+    }
+
+    /* Mobile Breakpoint (<= 860px) */
+    @media (max-width: 860px) {
+      .desktop-sidebar,
+      .desktop-header {
+        display: none;
+      }
+
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 52px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border);
+        background-color: var(--bg);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        height: 56px;
+        border-top: 1px solid var(--border);
+        background-color: var(--surface);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .main-content {
+        padding: 16px 16px 80px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .mobile-only-block {
+        display: block;
+      }
+
+      .desktop-only-block {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         INLINE 1.5PX STROKE SVG ICONS
+      ====================================================================== */
+      const ICONS = {
+        sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+        moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+        bell: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+        qr: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>`,
+        arrowRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+        menu: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`,
+        close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+        check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M20 6L9 17l-5-5"/></svg>`,
+        home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/><path d="M9 21v-7h6v7"/></svg>`,
+        calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="17"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>`,
+        copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/></svg>`,
+        printer: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+        search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`
+      };
+
+      /* ======================================================================
+         MANDATORY 8 SECTIONS (GROUPED NAVIGATION)
+      ====================================================================== */
+      const NAV_GROUPS = [
+        {
+          label: 'OVERVIEW',
+          items: [
+            { id: 'dashboard', label: 'Dashboard' }
+          ]
+        },
+        {
+          label: 'EVENTS',
+          items: [
+            { id: 'upcoming', label: 'Upcoming Events' },
+            { id: 'current', label: 'Current Events' },
+            { id: 'registration', label: 'Event Registration' }
+          ]
+        },
+        {
+          label: 'RECORDS',
+          items: [
+            { id: 'pass', label: 'Event Pass' },
+            { id: 'gallery', label: 'Event Gallery' },
+            { id: 'certificates', label: 'My Certificates' }
+          ]
+        },
+        {
+          label: 'ACCOUNT',
+          items: [
+            { id: 'profile', label: 'My Profile' }
+          ]
+        }
+      ];
+
+      const ALL_SECTIONS = NAV_GROUPS.flatMap(g => g.items);
+
+      /* ======================================================================
+         SAMPLE STUDENT & CLUB DATA
+      ====================================================================== */
+      const CURRENT_EVENT = {
+        id: 'EVT-LIVE',
+        title: 'Systems Hackathon: Linux Kernel & CLI',
+        date: 'Dec 03, 2026',
+        time: '10:00 AM to 05:00 PM',
+        venue: 'Block II Lab 304',
+        category: 'Systems',
+        schedule: [
+          { slot: '10:00 AM', item: 'Kickoff and Repository Setup' },
+          { slot: '12:30 PM', item: 'Mentor Checkpoints and Kernel Lab' },
+          { slot: '04:00 PM', item: 'Demos and Final Evaluation' }
+        ]
+      };
+
+      const UPCOMING_EVENTS = [
+        {
+          id: 'EVT-01',
+          title: 'WebGL & Canvas Architecture Lab',
+          date: 'Dec 12, 2026',
+          time: '02:00 PM to 04:30 PM',
+          venue: 'Seminar Hall B',
+          category: 'Web/3D',
+          seatsLeft: 14,
+          summary: 'Hands-on session covering 2D and 3D canvas rendering loops, coordinate math, and frame pacing.'
+        },
+        {
+          id: 'EVT-02',
+          title: 'Applied ML Quantization Workshop',
+          date: 'Dec 19, 2026',
+          time: '11:00 AM to 02:00 PM',
+          venue: 'Block II Lab 304',
+          category: 'AI/ML',
+          seatsLeft: 22,
+          summary: 'Practical guide to 4-bit and 8-bit model quantization for local inference on student laptops.'
+        },
+        {
+          id: 'EVT-03',
+          title: 'Embedded Rust & Firmware Clinic',
+          date: 'Dec 26, 2026',
+          time: '01:00 PM to 04:00 PM',
+          venue: 'Block II Lab 304',
+          category: 'Systems',
+          seatsLeft: 18,
+          summary: 'Memory-safe microcontroller programming, GPIO interrupts, and serial debugging.'
+        },
+        {
+          id: 'EVT-04',
+          title: 'Winter Open Source Sprint',
+          date: 'Jan 09, 2027',
+          time: '10:00 AM to 04:00 PM',
+          venue: 'Main Auditorium',
+          category: 'Web/3D',
+          seatsLeft: 40,
+          summary: 'Full-day collaborative pull request sprint across GNIOT Tech Club web and tooling repositories.'
+        }
+      ];
+
+      const GALLERY_ITEMS = [
+        {
+          code: 'ARC-11',
+          title: 'Linux Install Fest',
+          date: 'Nov 14, 2026',
+          venue: 'Block II Lab 304',
+          photos: 24,
+          summary: 'Dual-boot setup clinic, partition management, and shell configuration for first-year and second-year members.'
+        },
+        {
+          code: 'ARC-10',
+          title: 'Frontend Architecture Jam',
+          date: 'Oct 28, 2026',
+          venue: 'Seminar Hall B',
+          photos: 18,
+          summary: 'Component layout critique, CSS grid systems, and accessible keyboard navigation exercises.'
+        },
+        {
+          code: 'ARC-09',
+          title: 'Robotics PCB Workshop',
+          date: 'Oct 09, 2026',
+          venue: 'Block II Lab 304',
+          photos: 31,
+          summary: 'Schematic capture, KiCad routing fundamentals, and sensor board assembly.'
+        },
+        {
+          code: 'ARC-08',
+          title: 'Cloud Native Day',
+          date: 'Sep 19, 2026',
+          venue: 'Main Auditorium',
+          photos: 27,
+          summary: 'Container builds, local cluster networking, and CI pipeline troubleshooting.'
+        }
+      ];
+
+      const CERTIFICATES = [
+        {
+          id: 'CERT-2026-088',
+          title: 'Linux Systems Workshop',
+          date: 'Nov 14, 2026',
+          venue: 'Block II Lab 304',
+          issuer: 'GNIOT Tech Club Technical Board'
+        },
+        {
+          id: 'CERT-2026-041',
+          title: 'Web Architecture Track',
+          date: 'Oct 18, 2026',
+          venue: 'Seminar Hall B',
+          issuer: 'GNIOT Tech Club Technical Board'
+        }
+      ];
+
+      const NOTIFICATIONS = [
+        { id: 'N-1', title: 'Check-In Open: Block II Lab 304', time: '10:00 AM', unread: true },
+        { id: 'N-2', title: 'Seat L304-14 assigned for Systems Hackathon', time: 'Yesterday', unread: true },
+        { id: 'N-3', title: 'Certificate CERT-2026-088 verified', time: 'Nov 15', unread: false }
+      ];
+
+      /* ======================================================================
+         INITIAL THEME FROM LOCALSTORAGE (DEFAULT: LIGHT)
+      ====================================================================== */
+      function getSavedTheme() {
+        try {
+          const stored = localStorage.getItem('gniot_portal_theme');
+          if (stored === 'dark' || stored === 'light') return stored;
+        } catch (err) {
+          // Storage unavailable
+        }
+        return 'light';
+      }
+
+      const initialTheme = getSavedTheme();
+      document.documentElement.setAttribute('data-theme', initialTheme);
+
+      /* ======================================================================
+         APPLICATION STATE
+      ====================================================================== */
+      const state = {
+        theme: initialTheme,
+        activeSection: 'dashboard',
+        drawerOpen: false,
+        notifOpen: false,
+        categoryFilter: 'All',
+        searchQuery: '',
+        checkedIn: false,
+        registered: {
+          'EVT-01': true,
+          'EVT-02': false,
+          'EVT-03': false,
+          'EVT-04': false
+        },
+        regFormEventId: 'EVT-02',
+        regFormMode: 'Solo',
+        regFormUrl: 'https://github.com/aarav-gniot',
+        copiedId: false,
+        galleryModalCode: null,
+        certModalId: null,
+        toastMessage: '',
+        toastTimer: null,
+        student: {
+          name: 'Aarav Sharma',
+          program: 'B.Tech CSE, Year 2',
+          roll: '2401320100042',
+          campus: 'GNIOT Greater Noida',
+          memberId: 'GTC-2026-019',
+          seat: 'L304-14',
+          track: 'Systems & Web Engineering',
+          github: 'https://github.com/aarav-gniot',
+          attended: 3,
+          certificates: 2,
+          notifyEvents: true,
+          notifyCheckIn: true
+        }
+      };
+
+      /* ======================================================================
+         HELPERS
+      ====================================================================== */
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function getRegisteredCount() {
+        const upcomingCount = Object.values(state.registered).filter(Boolean).length;
+        return 1 + upcomingCount;
+      }
+
+      function showToast(msg) {
+        state.toastMessage = msg;
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          state.toastMessage = '';
+          render();
+        }, 2800);
+        render();
+      }
+
+      function getFilteredUpcomingEvents() {
+        return UPCOMING_EVENTS.filter(ev => {
+          const matchesCat = state.categoryFilter === 'All' || ev.category === state.categoryFilter;
+          const q = state.searchQuery.trim().toLowerCase();
+          const matchesQuery = !q ||
+            ev.title.toLowerCase().includes(q) ||
+            ev.venue.toLowerCase().includes(q) ||
+            ev.category.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+      }
+
+      function qrMatrixSvg(size) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 72 72" aria-label="QR Code for ${state.student.memberId}" class="shrink-0">
+            <rect x="0.5" y="0.5" width="71" height="71" fill="var(--bg)" stroke="var(--border-strong)"/>
+            <rect x="6" y="6" width="18" height="18" fill="none" stroke="var(--text)" stroke-width="2.5"/>
+            <rect x="11" y="11" width="8" height="8" fill="var(--orange)"/>
+            <rect x="48" y="6" width="18" height="18" fill="none" stroke="var(--text)" stroke-width="2.5"/>
+            <rect x="53" y="11" width="8" height="8" fill="var(--gold)"/>
+            <rect x="6" y="48" width="18" height="18" fill="none" stroke="var(--text)" stroke-width="2.5"/>
+            <rect x="11" y="53" width="8" height="8" fill="var(--gold)"/>
+            <path d="M30 6h4v12h-4zm8 4h4v12h-4zM28 29h15v4H28zm19 2h19v4H47zM6 30h16v4H6zm24 10h4v18h-4zm8 5h11v4H38zm15 6h13v15H53zM30 62h16v4H30z" fill="var(--text)"/>
+          </svg>
+        `;
+      }
+
+      function galleryCoverSvg(index) {
+        const patterns = [
+          `<rect x="12" y="14" width="60" height="44" fill="none" stroke="var(--border-strong)"/><rect x="84" y="14" width="84" height="44" fill="none" stroke="var(--gold)"/><line x1="12" y1="70" x2="168" y2="70" stroke="var(--border-strong)"/>`,
+          `<circle cx="48" cy="42" r="24" fill="none" stroke="var(--gold)"/><rect x="88" y="18" width="80" height="48" fill="none" stroke="var(--border-strong)"/><line x1="88" y1="42" x2="168" y2="42" stroke="var(--border-strong)"/>`,
+          `<path d="M16 62 L56 22 L96 62 L136 22 L164 50" fill="none" stroke="var(--gold)" stroke-width="1.5"/><rect x="16" y="16" width="148" height="52" fill="none" stroke="var(--border-strong)"/>`,
+          `<rect x="16" y="16" width="44" height="52" fill="none" stroke="var(--border-strong)"/><rect x="68" y="16" width="44" height="52" fill="none" stroke="var(--gold)"/><rect x="120" y="16" width="44" height="52" fill="none" stroke="var(--border-strong)"/>`
+        ];
+        return `<svg viewBox="0 0 180 84" class="w-full h-24" aria-hidden="true">${patterns[index % patterns.length]}</svg>`;
+      }
+
+      function regBtnClass(isReg) {
+        return isReg
+          ? 'border rounded-[5px] text-xs font-medium transition duration-150'
+          : 'btn-gold text-xs font-semibold';
+      }
+
+      function regBtnStyle(isReg) {
+        return isReg
+          ? 'background: var(--gold-soft); border-color: var(--gold); color: var(--gold);'
+          : '';
+      }
+
+      /* ======================================================================
+         GLOBAL ACTIONS
+      ====================================================================== */
+      window.toggleTheme = function () {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        try {
+          localStorage.setItem('gniot_portal_theme', state.theme);
+        } catch (err) {
+          // Ignore storage error
+        }
+        render();
+      };
+
+      window.navigate = function (sectionId) {
+        state.activeSection = sectionId;
+        state.drawerOpen = false;
+        state.notifOpen = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        render();
+      };
+
+      window.toggleDrawer = function (open) {
+        state.drawerOpen = typeof open === 'boolean' ? open : !state.drawerOpen;
+        state.notifOpen = false;
+        render();
+      };
+
+      window.toggleNotif = function () {
+        state.notifOpen = !state.notifOpen;
+        render();
+      };
+
+      window.setCategoryFilter = function (cat) {
+        state.categoryFilter = cat;
+        render();
+      };
+
+      window.updateSearchQuery = function (val) {
+        state.searchQuery = val;
+        render();
+        const input = document.getElementById('upcoming-search-input');
+        if (input) {
+          input.focus();
+          input.setSelectionRange(val.length, val.length);
+        }
+      };
+
+      window.toggleEventReg = function (eventId) {
+        state.registered[eventId] = !state.registered[eventId];
+        const ev = UPCOMING_EVENTS.find(e => e.id === eventId);
+        if (ev) {
+          showToast(state.registered[eventId]
+            ? 'Registered for ' + ev.title
+            : 'Cancelled registration for ' + ev.title);
+        } else {
+          render();
+        }
+      };
+
+      window.toggleCheckIn = function () {
+        state.checkedIn = !state.checkedIn;
+        showToast(state.checkedIn
+          ? 'Checked in at ' + CURRENT_EVENT.venue + ' (Seat ' + state.student.seat + ')'
+          : 'Check-in status cleared');
+      };
+
+      window.copyMemberId = function () {
+        try {
+          const el = document.createElement('textarea');
+          el.value = state.student.memberId;
+          el.setAttribute('readonly', '');
+          el.style.position = 'absolute';
+          el.style.left = '-9999px';
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand('copy');
+          document.body.removeChild(el);
+        } catch (err) {
+          // Fallback ignored
+        }
+        state.copiedId = true;
+        render();
+        setTimeout(() => {
+          state.copiedId = false;
+          render();
+        }, 2000);
+      };
+
+      window.submitRegistration = function (e) {
+        e.preventDefault();
+        const evSelect = document.getElementById('reg-event-select');
+        const modeSelect = document.getElementById('reg-mode-select');
+        const urlInput = document.getElementById('reg-url-input');
+        if (!evSelect) return;
+
+        const chosenId = evSelect.value;
+        state.regFormEventId = chosenId;
+        state.regFormMode = modeSelect ? modeSelect.value : 'Solo';
+        state.regFormUrl = urlInput ? urlInput.value.trim() : '';
+        state.registered[chosenId] = true;
+
+        const evObj = UPCOMING_EVENTS.find(item => item.id === chosenId);
+        showToast('Registration confirmed (' + state.regFormMode + '): ' + (evObj ? evObj.title : chosenId));
+      };
+
+      window.openGalleryModal = function (code) {
+        state.galleryModalCode = code;
+        render();
+      };
+
+      window.closeGalleryModal = function () {
+        state.galleryModalCode = null;
+        render();
+      };
+
+      window.openCertModal = function (certId) {
+        state.certModalId = certId;
+        render();
+      };
+
+      window.closeCertModal = function () {
+        state.certModalId = null;
+        render();
+      };
+
+      window.printCertificate = function () {
+        window.print();
+      };
+
+      window.saveProfile = function (e) {
+        e.preventDefault();
+        const trackEl = document.getElementById('prof-track');
+        const githubEl = document.getElementById('prof-github');
+        const evNotifEl = document.getElementById('prof-notif-events');
+        const ciNotifEl = document.getElementById('prof-notif-checkin');
+
+        if (trackEl) state.student.track = trackEl.value;
+        if (githubEl) state.student.github = githubEl.value.trim();
+        if (evNotifEl) state.student.notifyEvents = evNotifEl.checked;
+        if (ciNotifEl) state.student.notifyCheckIn = ciNotifEl.checked;
+
+        showToast('Profile preferences saved.');
+      };
+
+      /* ======================================================================
+         SHARED PERSONAL ACTIVITY SUMMARY (HAIRLINE-RULED)
+      ====================================================================== */
+      function renderPersonalActivitySummary() {
+        const regCount = getRegisteredCount();
+        return `
+          <section aria-label="Personal Activity Summary" class="border-t border-b py-4" style="border-color: var(--border);">
+            <div class="text-xs font-medium mb-3" style="color: var(--text-mute);">
+              Personal Activity Summary
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <div class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--gold);">${pad2(state.student.attended)}</div>
+                <div class="text-xs mt-1.5" style="color: var(--text-mute);">Attended</div>
+              </div>
+              <div>
+                <div class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--text);">${pad2(state.student.certificates)}</div>
+                <div class="text-xs mt-1.5" style="color: var(--text-mute);">Certificates</div>
+              </div>
+              <div>
+                <div class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--orange);">${pad2(regCount)}</div>
+                <div class="text-xs mt-1.5" style="color: var(--text-mute);">Registered</div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      /* ======================================================================
+         1. DASHBOARD VIEW
+      ====================================================================== */
+      function renderDashboard() {
+        const filteredEvents = state.categoryFilter === 'All'
+          ? UPCOMING_EVENTS
+          : UPCOMING_EVENTS.filter(ev => ev.category === state.categoryFilter);
+
+        return `
+          <!-- Welcome Header -->
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl font-bold leading-tight tracking-[-0.015em]">
+                Welcome back, ${state.student.name}
+              </h1>
+              <p class="text-xs mt-1" style="color: var(--text-mute);">
+                Sample Member: ${state.student.program} | Roll <span class="font-mono">${state.student.roll}</span>
+              </p>
+            </div>
+            <button onclick="navigate('upcoming')" class="desktop-only-block btn-gold px-4 py-2 text-xs font-semibold">
+              Explore Events
+            </button>
+          </div>
+
+          <!-- Mobile-only top Personal Activity Summary -->
+          <div class="mobile-only-block mb-5">
+            ${renderPersonalActivitySummary()}
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- LEFT COLUMN (1.7fr) -->
+            <div class="space-y-6 min-w-0">
+              <!-- Current Event Highlight Box -->
+              <section aria-label="Current Event" class="p-5 rounded-[5px] border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                style="background: var(--surface-tint); border-color: var(--border); border-left: 3px solid var(--orange);">
+                <div class="min-w-0">
+                  <div class="text-xs font-medium" style="color: var(--orange);">
+                    Current Event | ${CURRENT_EVENT.venue}
+                  </div>
+                  <h2 class="text-lg font-semibold mt-1 leading-snug">
+                    ${CURRENT_EVENT.title}
+                  </h2>
+                  <div class="text-xs mt-1" style="color: var(--text-mute);">
+                    ${CURRENT_EVENT.date} | ${CURRENT_EVENT.time}
+                  </div>
+                </div>
+                <button onclick="toggleCheckIn()" class="px-4 py-2.5 text-xs font-semibold shrink-0 w-full sm:w-auto ${state.checkedIn ? 'border rounded-[5px]' : 'btn-orange'}"
+                  style="${state.checkedIn ? 'background: var(--gold-soft); border-color: var(--gold); color: var(--gold);' : ''}">
+                  ${state.checkedIn ? 'Checked In' : 'Check In'}
+                </button>
+              </section>
+
+              <!-- Mobile-only compact 48x48 QR Event Pass Strip -->
+              <section aria-label="Event Pass Strip" class="mobile-only-block p-3.5 rounded-[5px] border"
+                style="background: var(--surface); border-color: var(--border);">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${qrMatrixSvg(48)}
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold" style="color: var(--gold);">Event Pass</div>
+                      <div class="text-xs mt-0.5">
+                        <span class="font-mono font-medium">${state.student.memberId}</span> | Seat <span class="font-mono">${state.student.seat}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button onclick="navigate('pass')" class="btn-outline px-3 py-1.5 text-xs font-medium shrink-0">
+                    Open Pass
+                  </button>
+                </div>
+              </section>
+
+              <!-- Upcoming Events Panel -->
+              <section aria-label="Upcoming Events" class="rounded-[5px] border" style="background: var(--surface); border-color: var(--border);">
+                <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border);">
+                  <h2 class="text-sm font-semibold">Upcoming Events</h2>
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs" role="tablist" aria-label="Event Categories">
+                    ${['All', 'Systems', 'Web/3D', 'AI/ML'].map(cat => {
+                      const active = state.categoryFilter === cat;
+                      return `
+                        <button onclick="setCategoryFilter('${cat}')" role="tab" aria-selected="${active}"
+                          class="px-2.5 py-1 rounded-[4px] border shrink-0 transition duration-150"
+                          style="${active
+                            ? 'background: var(--gold); color: var(--inv-text); border-color: var(--gold); font-weight: 600;'
+                            : 'background: transparent; color: var(--text-mute); border-color: var(--border); font-weight: 500;'}">
+                          ${cat}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="divide-y" style="border-color: var(--border);">
+                  ${filteredEvents.map(ev => {
+                    const isReg = !!state.registered[ev.id];
+                    return `
+                      <div class="px-5 py-4 flex items-center justify-between gap-3" style="border-color: var(--border);">
+                        <div class="min-w-0">
+                          <div class="text-sm font-semibold leading-snug">${ev.title}</div>
+                          <div class="text-xs mt-1" style="color: var(--text-mute);">
+                            ${ev.date} | ${ev.venue} | ${ev.category}
+                          </div>
+                        </div>
+                        <button onclick="toggleEventReg('${ev.id}')" class="px-3.5 py-1.5 shrink-0 ${regBtnClass(isReg)}" style="${regBtnStyle(isReg)}">
+                          ${isReg ? 'Registered' : 'Register'}
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN (1fr) -->
+            <aside class="space-y-6">
+              <!-- Desktop-only Personal Activity Summary -->
+              <div class="desktop-only-block">
+                ${renderPersonalActivitySummary()}
+              </div>
+
+              <!-- Desktop-only Event Pass Panel -->
+              <section aria-label="Event Pass" class="desktop-only-block p-4 rounded-[5px] border space-y-3.5"
+                style="background: var(--surface); border-color: var(--border);">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold" style="color: var(--gold);">Event Pass</span>
+                  <span style="color: var(--text-mute);">Seat <span class="font-mono">${state.student.seat}</span></span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                  ${qrMatrixSvg(64)}
+                  <div class="text-xs space-y-1 min-w-0">
+                    <div class="font-mono font-medium">${state.student.memberId}</div>
+                    <div style="color: var(--text-mute);">${CURRENT_EVENT.venue}</div>
+                    <button onclick="navigate('pass')" class="underline text-left block pt-0.5 font-medium" style="color: var(--gold);">
+                      Open Pass
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Quick Access List -->
+              <section aria-label="Quick Access" class="rounded-[5px] border" style="background: var(--surface); border-color: var(--border);">
+                <div class="px-4 py-2.5 border-b text-xs font-medium" style="color: var(--text-mute); border-color: var(--border);">
+                  Quick Access
+                </div>
+                <div class="divide-y" style="border-color: var(--border);">
+                  ${[
+                    { id: 'registration', label: 'Event Registration' },
+                    { id: 'pass', label: 'Event Pass' },
+                    { id: 'gallery', label: 'Event Gallery' },
+                    { id: 'certificates', label: 'My Certificates' },
+                    { id: 'profile', label: 'My Profile' }
+                  ].map(link => `
+                    <button onclick="navigate('${link.id}')" class="w-full px-4 py-3 flex items-center justify-between text-left text-sm font-medium hover:opacity-80"
+                      style="border-color: var(--border);">
+                      <span>${link.label}</span>
+                      <span style="color: var(--gold);">${ICONS.arrowRight}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </section>
+            </aside>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         2. UPCOMING EVENTS VIEW
+      ====================================================================== */
+      function renderUpcomingEvents() {
+        const filteredEvents = getFilteredUpcomingEvents();
+        return `
+          <div class="pb-4 mb-6 border-b space-y-3" style="border-color: var(--border);">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div class="text-xs font-medium" style="color: var(--gold);">Club Schedule</div>
+                <h1 class="text-2xl font-bold mt-0.5">Upcoming Events</h1>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-mute);">${ICONS.search}</span>
+                <input id="upcoming-search-input" type="text" value="${state.searchQuery}" oninput="updateSearchQuery(this.value)"
+                  placeholder="Search events or venue..."
+                  class="w-full pl-8 pr-3 py-2 rounded-[5px] border text-xs"
+                  style="background: var(--surface); border-color: var(--border-strong); color: var(--text);" />
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+              ${['All', 'Systems', 'Web/3D', 'AI/ML'].map(cat => {
+                const active = state.categoryFilter === cat;
+                return `
+                  <button onclick="setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-[4px] border shrink-0"
+                    style="${active
+                      ? 'background: var(--gold); color: var(--inv-text); border-color: var(--gold); font-weight: 600;'
+                      : 'background: var(--surface); color: var(--text-mute); border-color: var(--border); font-weight: 500;'}">
+                    ${cat}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="rounded-[5px] border divide-y" style="background: var(--surface); border-color: var(--border);">
+            ${filteredEvents.length ? filteredEvents.map(ev => {
+              const isReg = !!state.registered[ev.id];
+              return `
+                <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="border-color: var(--border);">
+                  <div class="space-y-1">
+                    <div class="text-xs font-medium" style="color: var(--gold);">${ev.date} | ${ev.time}</div>
+                    <h2 class="text-base font-semibold">${ev.title}</h2>
+                    <p class="text-xs leading-relaxed" style="color: var(--text-mute);">${ev.summary}</p>
+                    <div class="text-xs pt-0.5" style="color: var(--text-mute);">
+                      ${ev.venue} | ${ev.category} | ${ev.seatsLeft} seats left
+                    </div>
+                  </div>
+                  <button onclick="toggleEventReg('${ev.id}')" class="px-4 py-2 shrink-0 w-full sm:w-auto ${regBtnClass(isReg)}" style="${regBtnStyle(isReg)}">
+                    ${isReg ? 'Registered' : 'Register'}
+                  </button>
+                </div>
+              `;
+            }).join('') : `
+              <div class="p-8 text-center text-sm" style="color: var(--text-mute);">No upcoming events match your search.</div>
+            `}
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         3. CURRENT EVENTS VIEW
+      ====================================================================== */
+      function renderCurrentEvents() {
+        return `
+          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
+            <div class="text-xs font-medium" style="color: var(--orange);">Live Session</div>
+            <h1 class="text-2xl font-bold mt-0.5">Current Events</h1>
+          </div>
+
+          <div class="p-5 rounded-[5px] border space-y-5" style="background: var(--surface); border-color: var(--border); border-left: 3px solid var(--orange);">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b text-xs" style="border-color: var(--border);">
+              <span class="font-medium" style="color: var(--orange);">Status: ${state.checkedIn ? 'Checked In' : 'Check-In Open'}</span>
+              <span style="color: var(--text-mute);">${CURRENT_EVENT.date} | ${CURRENT_EVENT.time}</span>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold">${CURRENT_EVENT.title}</h2>
+              <div class="text-xs mt-1" style="color: var(--text-mute);">
+                Venue: ${CURRENT_EVENT.venue} | Assigned Seat: <span class="font-mono">${state.student.seat}</span>
+              </div>
+            </div>
+
+            <div class="border-t pt-4" style="border-color: var(--border);">
+              <div class="text-xs font-medium mb-2.5" style="color: var(--text-mute);">Room Schedule</div>
+              <div class="divide-y border-t border-b" style="border-color: var(--border);">
+                ${CURRENT_EVENT.schedule.map(row => `
+                  <div class="py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 text-xs" style="border-color: var(--border);">
+                    <span class="font-semibold w-24 shrink-0" style="color: var(--gold);">${row.slot}</span>
+                    <span>${row.item}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button onclick="toggleCheckIn()" class="px-4 py-2.5 text-xs font-semibold ${state.checkedIn ? 'border rounded-[5px]' : 'btn-orange'}"
+                style="${state.checkedIn ? 'background: var(--gold-soft); border-color: var(--gold); color: var(--gold);' : ''}">
+                ${state.checkedIn ? 'Checked In (Seat ' + state.student.seat + ')' : 'Check In Now'}
+              </button>
+              <button onclick="navigate('pass')" class="btn-outline px-4 py-2.5 text-xs font-medium">
+                Open Event Pass
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         4. EVENT REGISTRATION VIEW
+      ====================================================================== */
+      function renderEventRegistration() {
+        return `
+          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
+            <div class="text-xs font-medium" style="color: var(--gold);">Member Enrollment</div>
+            <h1 class="text-2xl font-bold mt-0.5">Event Registration</h1>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="submitRegistration(event)" class="lg:col-span-7 p-5 rounded-[5px] border space-y-4" style="background: var(--surface); border-color: var(--border);">
+              <div>
+                <label for="reg-event-select" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">Select Open Event</label>
+                <select id="reg-event-select" class="w-full px-3 py-2.5 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);">
+                  ${UPCOMING_EVENTS.map(ev => `
+                    <option value="${ev.id}" ${state.regFormEventId === ev.id ? 'selected' : ''}>${ev.date} | ${ev.title}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label for="reg-mode-select" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">Participation Mode</label>
+                <select id="reg-mode-select" class="w-full px-3 py-2.5 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);">
+                  <option value="Solo" ${state.regFormMode === 'Solo' ? 'selected' : ''}>Solo Participant</option>
+                  <option value="Team (2 to 4)" ${state.regFormMode === 'Team (2 to 4)' ? 'selected' : ''}>Team (2 to 4 Members)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="reg-url-input" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">GitHub or Portfolio URL</label>
+                <input id="reg-url-input" type="url" value="${state.regFormUrl}" placeholder="https://github.com/username"
+                  class="w-full px-3 py-2.5 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);" />
+              </div>
+
+              <button type="submit" class="btn-gold w-full px-4 py-2.5 text-xs font-semibold">
+                Submit Registration
+              </button>
+            </form>
+
+            <div class="lg:col-span-5 p-5 rounded-[5px] border space-y-3 h-fit" style="background: var(--surface); border-color: var(--border);">
+              <div class="text-xs font-medium pb-2.5 border-b" style="color: var(--text-mute); border-color: var(--border);">
+                Your Active Registrations (${pad2(getRegisteredCount())})
+              </div>
+              <div class="divide-y" style="border-color: var(--border);">
+                <div class="py-2.5 flex items-center justify-between text-xs" style="border-color: var(--border);">
+                  <span class="font-medium">${CURRENT_EVENT.title}</span>
+                  <span class="font-medium" style="color: var(--orange);">Live</span>
+                </div>
+                ${UPCOMING_EVENTS.filter(ev => state.registered[ev.id]).map(ev => `
+                  <div class="py-2.5 flex items-center justify-between gap-2 text-xs" style="border-color: var(--border);">
+                    <span>${ev.title}</span>
+                    <button onclick="toggleEventReg('${ev.id}')" class="underline shrink-0" style="color: var(--text-mute);">Remove</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         5. EVENT PASS VIEW
+      ====================================================================== */
+      function renderEventPass() {
+        return `
+          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
+            <div class="text-xs font-medium" style="color: var(--gold);">Digital Entry Pass</div>
+            <h1 class="text-2xl font-bold mt-0.5">Event Pass</h1>
+          </div>
+
+          <div class="max-w-md mx-auto rounded-[5px] border p-6 space-y-5" style="background: var(--surface); border-color: var(--border-strong);">
+            <div class="flex items-center justify-between text-xs pb-3 border-b" style="border-color: var(--border);">
+              <span class="font-semibold" style="color: var(--gold);">GNIOT Tech Club</span>
+              <span>Seat <span class="font-mono font-medium">${state.student.seat}</span></span>
+            </div>
+
+            <div class="flex flex-col items-center text-center space-y-3 py-2">
+              ${qrMatrixSvg(144)}
+              <div>
+                <div class="text-lg font-bold">${state.student.name}</div>
+                <div class="font-mono text-xs mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-4 border-t text-xs" style="border-color: var(--border);">
+              <div>
+                <div style="color: var(--text-mute);">Roll Number</div>
+                <div class="font-mono mt-0.5">${state.student.roll}</div>
+              </div>
+              <div>
+                <div style="color: var(--text-mute);">Check-In Status</div>
+                <div class="mt-0.5 font-medium" style="color: ${state.checkedIn ? 'var(--gold)' : 'var(--orange)'};">
+                  ${state.checkedIn ? 'Checked In' : 'Not Checked In'}
+                </div>
+              </div>
+              <div class="col-span-2">
+                <div style="color: var(--text-mute);">Active Session</div>
+                <div class="mt-0.5 font-medium">${CURRENT_EVENT.title} | ${CURRENT_EVENT.venue}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button onclick="copyMemberId()" class="btn-gold px-3 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5">
+                ${state.copiedId ? ICONS.check : ICONS.copy}
+                <span>${state.copiedId ? 'Copied' : 'Copy ID'}</span>
+              </button>
+              <button onclick="toggleCheckIn()" class="btn-outline px-3 py-2.5 text-xs font-medium">
+                ${state.checkedIn ? 'Clear Check-In' : 'Mark Checked In'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         6. EVENT GALLERY VIEW
+      ====================================================================== */
+      function renderEventGallery() {
+        return `
+          <div class="pb-4 mb-6 border-b flex items-end justify-between gap-3" style="border-color: var(--border);">
+            <div>
+              <div class="text-xs font-medium" style="color: var(--gold);">Past Sessions</div>
+              <h1 class="text-2xl font-bold mt-0.5">Event Gallery</h1>
+            </div>
+            <span class="text-xs" style="color: var(--text-mute);">${GALLERY_ITEMS.length} Archives</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${GALLERY_ITEMS.map((item, idx) => `
+              <button onclick="openGalleryModal('${item.code}')" class="text-left rounded-[5px] border overflow-hidden transition duration-150 hover:opacity-90"
+                style="background: var(--surface); border-color: var(--border);">
+                <div class="p-4 border-b hairline-grid" style="border-color: var(--border); background: var(--surface-alt);">
+                  <div class="flex items-center justify-between text-xs mb-2">
+                    <span class="font-mono" style="color: var(--gold);">${item.code}</span>
+                    <span style="color: var(--text-mute);">${item.photos} Photos</span>
+                  </div>
+                  ${galleryCoverSvg(idx)}
+                </div>
+                <div class="p-4">
+                  <h2 class="text-sm font-semibold">${item.title}</h2>
+                  <div class="text-xs mt-1" style="color: var(--text-mute);">${item.date} | ${item.venue}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         7. MY CERTIFICATES VIEW
+      ====================================================================== */
+      function renderMyCertificates() {
+        return `
+          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
+            <div class="text-xs font-medium" style="color: var(--gold);">Earned Credentials</div>
+            <h1 class="text-2xl font-bold mt-0.5">My Certificates</h1>
+          </div>
+
+          <div class="rounded-[5px] border divide-y" style="background: var(--surface); border-color: var(--border);">
+            ${CERTIFICATES.map(cert => `
+              <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color: var(--border);">
+                <div>
+                  <div class="text-xs" style="color: var(--gold);">
+                    <span class="font-mono">${cert.id}</span> | Issued ${cert.date}
+                  </div>
+                  <h2 class="text-base font-semibold mt-0.5">${cert.title}</h2>
+                  <div class="text-xs mt-0.5" style="color: var(--text-mute);">${cert.venue} | ${cert.issuer}</div>
+                </div>
+                <button onclick="openCertModal('${cert.id}')" class="btn-outline px-4 py-2 text-xs font-medium shrink-0 w-full sm:w-auto">
+                  View Certificate
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         8. MY PROFILE VIEW
+      ====================================================================== */
+      function renderMyProfile() {
+        return `
+          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
+            <div class="text-xs font-medium" style="color: var(--gold);">Member Account</div>
+            <h1 class="text-2xl font-bold mt-0.5">My Profile</h1>
+          </div>
+
+          <form onsubmit="saveProfile(event)" class="max-w-xl rounded-[5px] border p-5 space-y-5" style="background: var(--surface); border-color: var(--border);">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pb-4 border-b" style="border-color: var(--border);">
+              <div>
+                <div style="color: var(--text-mute);">Student Name</div>
+                <div class="text-sm font-semibold mt-0.5">${state.student.name}</div>
+              </div>
+              <div>
+                <div style="color: var(--text-mute);">Program</div>
+                <div class="text-sm font-medium mt-0.5">${state.student.program}</div>
+              </div>
+              <div>
+                <div style="color: var(--text-mute);">Roll Number</div>
+                <div class="font-mono text-xs mt-0.5">${state.student.roll}</div>
+              </div>
+              <div>
+                <div style="color: var(--text-mute);">Member ID</div>
+                <div class="font-mono text-xs mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label for="prof-track" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">Primary Track</label>
+                <select id="prof-track" class="w-full px-3 py-2 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);">
+                  ${['Systems & Web Engineering', 'Applied AI & Machine Learning', 'Embedded & Hardware'].map(t => `
+                    <option value="${t}" ${state.student.track === t ? 'selected' : ''}>${t}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label for="prof-github" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">GitHub Handle or URL</label>
+                <input id="prof-github" type="text" value="${state.student.github}"
+                  class="w-full px-3 py-2 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);" />
+              </div>
+            </div>
+
+            <div class="border-t pt-4 space-y-2.5" style="border-color: var(--border);">
+              <div class="text-xs font-medium" style="color: var(--text-mute);">Notification Preferences</div>
+              <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                <input id="prof-notif-events" type="checkbox" ${state.student.notifyEvents ? 'checked' : ''} class="w-4 h-4 accent-[#B07400]" />
+                <span>Upcoming workshop and sprint announcements</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                <input id="prof-notif-checkin" type="checkbox" ${state.student.notifyCheckIn ? 'checked' : ''} class="w-4 h-4 accent-[#B07400]" />
+                <span>Room check-in and seat assignment alerts</span>
+              </label>
+            </div>
+
+            <div class="pt-1">
+              <button type="submit" class="btn-gold px-5 py-2.5 text-xs font-semibold">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        `;
+      }
+
+      function renderActiveSection() {
+        switch (state.activeSection) {
+          case 'upcoming': return renderUpcomingEvents();
+          case 'current': return renderCurrentEvents();
+          case 'registration': return renderEventRegistration();
+          case 'pass': return renderEventPass();
+          case 'gallery': return renderEventGallery();
+          case 'certificates': return renderMyCertificates();
+          case 'profile': return renderMyProfile();
+          default: return renderDashboard();
+        }
+      }
+
+      /* ======================================================================
+         MODALS & TOAST
+      ====================================================================== */
+      function renderGalleryModal() {
+        if (!state.galleryModalCode) return '';
+        const idx = GALLERY_ITEMS.findIndex(g => g.code === state.galleryModalCode);
+        if (idx === -1) return '';
+        const item = GALLERY_ITEMS[idx];
+        return `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.65);" onclick="if(event.target===this) closeGalleryModal();">
+            <div class="w-full max-w-lg rounded-[5px] border overflow-hidden" style="background: var(--surface); border-color: var(--border-strong);">
+              <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border);">
+                <span class="font-mono text-xs" style="color: var(--gold);">${item.code}</span>
+                <button onclick="closeGalleryModal()" aria-label="Close modal" style="color: var(--text-mute);">${ICONS.close}</button>
+              </div>
+              <div class="p-6 border-b hairline-grid" style="border-color: var(--border); background: var(--surface-alt);">
+                ${galleryCoverSvg(idx)}
+              </div>
+              <div class="p-5 space-y-2">
+                <h2 class="text-lg font-bold">${item.title}</h2>
+                <div class="text-xs" style="color: var(--text-mute);">${item.date} | ${item.venue} | ${item.photos} Photos</div>
+                <p class="text-sm leading-relaxed pt-1" style="color: var(--text-mute);">${item.summary}</p>
+                <div class="pt-4 flex justify-end">
+                  <button onclick="closeGalleryModal()" class="btn-gold px-4 py-2 text-xs font-semibold">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCertModal() {
+        if (!state.certModalId) return '';
+        const cert = CERTIFICATES.find(c => c.id === state.certModalId);
+        if (!cert) return '';
+        return `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.65);" onclick="if(event.target===this) closeCertModal();">
+            <div class="w-full max-w-md rounded-[5px] border p-6 space-y-4" style="background: var(--surface); border-color: var(--gold);">
+              <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border);">
+                <span class="font-mono text-xs" style="color: var(--gold);">${cert.id}</span>
+                <button onclick="closeCertModal()" aria-label="Close modal" style="color: var(--text-mute);">${ICONS.close}</button>
+              </div>
+              <div class="space-y-1.5 py-2">
+                <div class="text-xs font-medium" style="color: var(--text-mute);">GNIOT Tech Club | Certificate of Participation</div>
+                <h2 class="text-xl font-bold pt-1">${cert.title}</h2>
+                <div class="text-sm pt-1">Awarded to <span class="font-semibold">${state.student.name}</span> (<span class="font-mono text-xs">${state.student.roll}</span>)</div>
+                <div class="text-xs pt-2" style="color: var(--text-mute);">Issued ${cert.date} | ${cert.venue}</div>
+                <div class="text-xs" style="color: var(--text-mute);">${cert.issuer}</div>
+              </div>
+              <div class="pt-3 border-t flex items-center justify-end gap-2" style="border-color: var(--border);">
+                <button onclick="printCertificate()" class="btn-outline px-3.5 py-2 text-xs font-medium flex items-center gap-1.5">
+                  ${ICONS.printer}
+                  <span>Print / Save PDF</span>
+                </button>
+                <button onclick="closeCertModal()" class="btn-gold px-4 py-2 text-xs font-semibold">Close</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderToast() {
+        if (!state.toastMessage) return '';
+        return `
+          <div role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 px-4 py-2.5 rounded-[5px] border text-xs font-medium flex items-center gap-2"
+            style="background: var(--surface); border-color: var(--gold); color: var(--text);">
+            <span style="color: var(--gold);">${ICONS.check}</span>
+            <span>${state.toastMessage}</span>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         ROOT RENDER
+      ====================================================================== */
+      function render() {
+        const currentSectionObj = ALL_SECTIONS.find(s => s.id === state.activeSection) || ALL_SECTIONS[0];
+        const isEventsTab = ['upcoming', 'current', 'registration'].includes(state.activeSection);
+
+        document.getElementById('app').innerHTML = `
+          <div class="portal-shell">
+            <!-- DESKTOP LEFT NAVIGATION RAIL (> 860px) -->
+            <aside class="desktop-sidebar" aria-label="Primary Navigation">
+              <div>
+                <div class="px-5 py-5 border-b" style="border-color: var(--border);">
+                  <div class="font-bold text-[15px] tracking-[-0.01em]">GNIOT Tech Club</div>
+                  <div class="flex items-center gap-2 mt-1 text-xs" style="color: var(--text-mute);">
+                    <span class="w-1.5 h-1.5 rounded-full inline-block" style="background: var(--gold);"></span>
+                    <span>Portal Active</span>
+                  </div>
+                </div>
+
+                <nav class="p-3.5 space-y-5">
+                  ${NAV_GROUPS.map(group => `
+                    <div>
+                      <div class="px-2.5 mb-1.5 text-[11px] font-semibold tracking-wider" style="color: var(--text-mute);">${group.label}</div>
+                      <div class="space-y-0.5">
+                        ${group.items.map(item => {
+                          const active = state.activeSection === item.id;
+                          return `
+                            <button onclick="navigate('${item.id}')"
+                              class="w-full px-2.5 py-2 rounded-[4px] text-left text-[13px] font-medium transition duration-150"
+                              style="${active
+                                ? 'background: var(--orange-soft); color: var(--text); border-left: 2px solid var(--orange);'
+                                : 'color: var(--text-mute); border-left: 2px solid transparent;'}">
+                              ${item.label}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </nav>
+              </div>
+
+              <div class="px-5 py-4 border-t text-xs" style="border-color: var(--border);">
+                <div class="font-semibold">${state.student.name}</div>
+                <div class="mt-0.5" style="color: var(--text-mute);">${state.student.program}</div>
+                <div class="font-mono text-[11px] mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
+              </div>
+            </aside>
+
+            <!-- MAIN COLUMN -->
+            <div class="main-column">
+              <!-- DESKTOP STICKY HEADER (> 860px) -->
+              <header class="desktop-header">
+                <div class="text-xs font-medium" style="color: var(--text-mute);">
+                  Portal / <span style="color: var(--text);">${currentSectionObj.label}</span>
+                </div>
+
+                <div class="flex items-center gap-2.5 relative">
+                  <!-- Notification Button & Dropdown -->
+                  <button onclick="toggleNotif()" aria-label="Notifications" aria-expanded="${state.notifOpen}"
+                    class="btn-outline w-8 h-8 flex items-center justify-center relative">
+                    ${ICONS.bell}
+                    <span class="w-1.5 h-1.5 rounded-full absolute top-1.5 right-1.5" style="background: var(--orange);"></span>
+                  </button>
+
+                  ${state.notifOpen ? `
+                    <div class="absolute right-0 top-10 w-72 rounded-[5px] border z-40" style="background: var(--surface); border-color: var(--border-strong);">
+                      <div class="px-3.5 py-2.5 border-b flex items-center justify-between text-xs font-semibold" style="border-color: var(--border);">
+                        <span>Notifications</span>
+                        <button onclick="toggleNotif()" aria-label="Close notifications" style="color: var(--text-mute);">${ICONS.close}</button>
+                      </div>
+                      <div class="divide-y" style="border-color: var(--border);">
+                        ${NOTIFICATIONS.map(n => `
+                          <div class="px-3.5 py-2.5 text-xs" style="border-color: var(--border);">
+                            <div class="font-medium">${n.title}</div>
+                            <div class="mt-0.5" style="color: var(--text-mute);">${n.time}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <!-- Quick Pass ID Button -->
+                  <button onclick="navigate('pass')" class="px-3 py-1.5 rounded-[5px] border font-mono text-xs flex items-center gap-1.5"
+                    style="border-color: var(--gold); color: var(--gold); background: var(--surface);">
+                    ${ICONS.qr}
+                    <span>${state.student.memberId}</span>
+                  </button>
+
+                  <!-- Theme Toggle -->
+                  <button onclick="toggleTheme()" class="btn-outline px-3 py-1.5 text-xs font-medium flex items-center gap-1.5">
+                    ${state.theme === 'light' ? ICONS.moon : ICONS.sun}
+                    <span>${state.theme === 'light' ? 'Dark' : 'Light'}</span>
+                  </button>
+                </div>
+              </header>
+
+              <!-- MOBILE STICKY TOP BAR (<= 860px) -->
+              <header class="mobile-header">
+                <button onclick="navigate('dashboard')" class="flex items-center gap-2 text-left">
+                  <span class="w-1.5 h-1.5 rounded-full inline-block" style="background: var(--gold);"></span>
+                  <span class="font-bold text-[15px] tracking-[-0.01em]">GNIOT Tech Club</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="navigate('pass')" aria-label="Open Event Pass" class="btn-outline w-9 h-9 flex items-center justify-center" style="color: var(--gold);">
+                    ${ICONS.qr}
+                  </button>
+                  <button onclick="toggleTheme()" aria-label="Toggle Theme" class="btn-outline w-9 h-9 flex items-center justify-center">
+                    ${state.theme === 'light' ? ICONS.moon : ICONS.sun}
+                  </button>
+                  <button onclick="toggleDrawer(true)" aria-label="Open Navigation Menu" class="btn-outline w-9 h-9 flex items-center justify-center">
+                    ${ICONS.menu}
+                  </button>
+                </div>
+              </header>
+
+              <!-- ACTIVE VIEW CONTENT -->
+              <main class="main-content">
+                ${renderActiveSection()}
+              </main>
+            </div>
+
+            <!-- MOBILE FIXED BOTTOM NAV (<= 860px) -->
+            <nav aria-label="Mobile Navigation" class="mobile-bottom-nav">
+              ${[
+                { id: 'dashboard', label: 'Dashboard', icon: ICONS.home, active: state.activeSection === 'dashboard' && !state.drawerOpen, action: "navigate('dashboard')" },
+                { id: 'upcoming', label: 'Events', icon: ICONS.calendar, active: isEventsTab && !state.drawerOpen, action: "navigate('upcoming')" },
+                { id: 'pass', label: 'Pass', icon: ICONS.qr, active: state.activeSection === 'pass' && !state.drawerOpen, action: "navigate('pass')" },
+                { id: 'menu', label: 'Menu', icon: ICONS.menu, active: state.drawerOpen, action: 'toggleDrawer(true)' }
+              ].map(tab => `
+                <button onclick="${tab.action}" class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium"
+                  style="color: ${tab.active ? 'var(--gold)' : 'var(--text-mute)'};">
+                  ${tab.active ? '<span class="absolute top-0 left-3 right-3 h-[2px]" style="background: var(--gold);"></span>' : ''}
+                  ${tab.icon}
+                  <span>${tab.label}</span>
+                </button>
+              `).join('')}
+            </nav>
+
+            <!-- MOBILE SLIDE-OVER NAVIGATION DRAWER -->
+            ${state.drawerOpen ? `
+              <div class="fixed inset-0 z-50 flex">
+                <div class="w-[280px] max-w-[85%] h-full border-r flex flex-col justify-between overflow-y-auto"
+                  style="background: var(--surface-alt); border-color: var(--border);">
+                  <div>
+                    <div class="h-[52px] px-4 border-b flex items-center justify-between" style="border-color: var(--border);">
+                      <span class="font-semibold text-sm">Portal Menu</span>
+                      <button onclick="toggleDrawer(false)" aria-label="Close Menu" class="w-8 h-8 flex items-center justify-center" style="color: var(--text-mute);">
+                        ${ICONS.close}
+                      </button>
+                    </div>
+                    <div class="p-3.5 space-y-4">
+                      ${NAV_GROUPS.map(group => `
+                        <div>
+                          <div class="px-2.5 mb-1 text-[11px] font-semibold tracking-wider" style="color: var(--text-mute);">${group.label}</div>
+                          <div class="space-y-0.5">
+                            ${group.items.map(item => {
+                              const active = state.activeSection === item.id;
+                              return `
+                                <button onclick="navigate('${item.id}')" class="w-full px-2.5 py-2 rounded-[4px] text-left text-sm font-medium"
+                                  style="${active
+                                    ? 'background: var(--orange-soft); color: var(--text); border-left: 2px solid var(--orange);'
+                                    : 'color: var(--text-mute); border-left: 2px solid transparent;'}">
+                                  ${item.label}
+                                </button>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="px-4 py-3.5 border-t text-xs" style="border-color: var(--border);">
+                    <div class="font-semibold">${state.student.name}</div>
+                    <div class="mt-0.5" style="color: var(--text-mute);">${state.student.program}</div>
+                    <div class="font-mono text-[11px] mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
+                  </div>
+                </div>
+                <div class="flex-1" style="background: rgba(0, 0, 0, 0.45);" onclick="toggleDrawer(false)"></div>
+              </div>
+            ` : ''}
+
+            ${renderGalleryModal()}
+            ${renderCertModal()}
+            ${renderToast()}
+          </div>
+        `;
+      }
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          state.drawerOpen = false;
+          state.notifOpen = false;
+          state.galleryModalCode = null;
+          state.certModalId = null;
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

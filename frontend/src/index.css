@@ -1,14 +1,281 @@
+@import './styles/animations.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   GNIOT CSE TECH CLUB — VIBRANT DUAL-THEME DESIGN TOKENS
+   ============================================================================ */
+
+:root,
+[data-theme='dark'] {
+  --bg: #070913;
+  --bg-elevated: #0b1020;
+  --surface: #10162b;
+  --surface-alt: #151d38;
+  --surface-glass: rgba(16, 22, 43, 0.78);
+  --surface-tint: rgba(255, 107, 0, 0.08);
+  --text: #f8fafc;
+  --text-mute: #94a3b8;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.3);
+
+  /* Vibrant Brand Palette */
+  --orange: #ff6b00;
+  --orange-hover: #ff852e;
+  --orange-soft: rgba(255, 107, 0, 0.15);
+  --gold: #ffb800;
+  --gold-soft: rgba(255, 184, 0, 0.14);
+  --cyan: #22d3ee;
+  --cyan-soft: rgba(34, 211, 238, 0.14);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.15);
+  --pink: #f472b6;
+  --pink-soft: rgba(244, 114, 182, 0.15);
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.15);
+
+  --inv-text: #070913;
+  --wire: rgba(148, 163, 184, 0.08);
+  --wire-strong: rgba(34, 211, 238, 0.22);
+  --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  --glow-orange: 0 0 28px rgba(255, 107, 0, 0.26);
+  --glow-cyan: 0 0 28px rgba(34, 211, 238, 0.22);
+  --glow-violet: 0 0 28px rgba(139, 92, 246, 0.24);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f5f7fc;
+  --bg-elevated: #edf1fa;
+  --surface: #ffffff;
+  --surface-alt: #f0f4fc;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-tint: rgba(255, 107, 0, 0.06);
+  --text: #0f172a;
+  --text-mute: #475569;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+
+  /* Vibrant Brand Palette (Light Tuned Contrast) */
+  --orange: #ea580c;
+  --orange-hover: #c2410c;
+  --orange-soft: rgba(234, 88, 12, 0.11);
+  --gold: #d97706;
+  --gold-soft: rgba(217, 119, 6, 0.12);
+  --cyan: #0891b2;
+  --cyan-soft: rgba(8, 145, 178, 0.11);
+  --violet: #7c3aed;
+  --violet-soft: rgba(124, 58, 237, 0.11);
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.12);
+  --pink: #db2777;
+  --pink-soft: rgba(219, 39, 119, 0.11);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.11);
+
+  --inv-text: #ffffff;
+  --wire: rgba(15, 23, 42, 0.06);
+  --wire-strong: rgba(124, 58, 237, 0.18);
+  --card-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12);
+  --glow-orange: 0 10px 24px -6px rgba(234, 88, 12, 0.35);
+  --glow-cyan: 0 10px 24px -6px rgba(8, 145, 178, 0.28);
+  --glow-violet: 0 10px 24px -6px rgba(124, 58, 237, 0.28);
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 220ms ease, color 220ms ease;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.gtc-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+@media (max-width: 768px) {
+  .gtc-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Glass & Vibrant Card Surfaces */
+.glass-panel {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.vibrant-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease,
+              box-shadow 220ms ease;
+}
+
+.vibrant-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+}
+
+/* Vibrant Gradient Buttons */
+.btn-vibrant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--orange), #ff3d71);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--glow-orange);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-vibrant:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn-vibrant:active {
+  transform: translateY(0);
+}
+
+.btn-cyber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #06b6d4, #7c3aed);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--glow-violet);
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.btn-cyber:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  border-color: var(--cyan);
+}
+
+/* Architectural tech grid background */
+.tech-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--wire) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--wire) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Print Stylesheet for Certificates & Event Passes */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+
+  .print-area {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 32px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid #d97706 !important;
+    box-shadow: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
 }
