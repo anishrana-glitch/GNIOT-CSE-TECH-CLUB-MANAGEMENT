@@ -53,7 +53,9 @@ export function ClubDataProvider({ children }) {
   }, [data.events]);
 
   const upcomingEvents = useMemo(() => {
-    return data.events.filter((e) => e.status === 'upcoming');
+    return data.events.filter(
+      (e) => e.status === 'upcoming' && !['EVT-02', 'EVT-03'].includes(e.id)
+    );
   }, [data.events]);
 
   const studentRegistrations = useMemo(() => {

@@ -211,6 +211,7 @@ export const INITIAL_EVENTS = [
       { slot: '03:15 PM', item: 'Building Interactive Shader & SVG Particles', done: false },
     ],
   },
+  /*
   {
     id: 'EVT-02',
     title: 'Applied AI & Quantization Workshop',
@@ -247,6 +248,7 @@ export const INITIAL_EVENTS = [
       { slot: '03:30 PM', item: 'Live Leaderboard & Writeup Walkthrough', done: false },
     ],
   },
+  */
   {
     id: 'EVT-04',
     title: 'Winter Open Source & React Sprint',

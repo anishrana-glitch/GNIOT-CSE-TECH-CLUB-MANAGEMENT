@@ -16,6 +16,9 @@ export function UpcomingEvents() {
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   const filtered = upcomingEvents.filter((ev) => {
+    // Temporarily hide the final Web/3D card shown in the events grid (EVT-04).
+    if (ev.id === 'EVT-04') return false;
+
     const matchCat = category === 'All' || ev.category === category;
     const q = query.trim().toLowerCase();
     const matchQ =

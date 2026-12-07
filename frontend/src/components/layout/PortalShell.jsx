@@ -279,7 +279,7 @@ export function PortalShell({
       <div className="flex-1 min-w-0 flex flex-col relative z-10">
         {/* DESKTOP STICKY HEADER */}
         <header
-          className="hidden lg:flex h-16 px-8 border-b sticky top-0 z-25 items-center justify-between gap-4 glass-panel"
+          className="hidden lg:flex h-16 px-8 border-b sticky top-0 z-30 items-center justify-between gap-4 glass-panel"
           style={{ borderColor: 'var(--border)' }}
         >
           <div className="flex items-center gap-2 text-xs">
