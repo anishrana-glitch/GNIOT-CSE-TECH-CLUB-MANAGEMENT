@@ -1,0 +1,103 @@
+/* ============================================================================
+   STUDENT PORTAL THEME — matches the landing page palette (pages/landing/landing.css):
+   warm black / cream surfaces with gold + orange as the brand colours.
+
+   Applied by StudentPortalLayout, which adds `theme-student` to <html> while a
+   /student route is mounted (so toasts and modals pick it up too). The admin
+   portal keeps the original tokens from index.css.
+
+   The old cool accents (cyan / violet / pink) mark categories and statuses, so
+   they stay distinct but move into the same warm family: sand, copper, coral.
+   ============================================================================ */
+
+html.theme-student {
+  --bg: #000000;
+  --bg-elevated: #0a0806;
+  --surface: #110e0b;
+  --surface-alt: #17100a;
+  --surface-glass: rgba(10, 8, 6, 0.78);
+  --surface-tint: rgba(255, 122, 0, 0.08);
+  --text: #f3ede4;
+  --text-mute: rgba(243, 237, 228, 0.64);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  /* Brand (same as landing) */
+  --orange: #ff7a00;
+  --orange-hover: #ff9433;
+  --orange-soft: rgba(255, 122, 0, 0.15);
+  --gold: #ffb000;
+  --gold-soft: rgba(255, 176, 0, 0.14);
+
+  /* Category / status accents, warm-shifted */
+  --cyan: #f2c35b; /* sand */
+  --cyan-soft: rgba(242, 195, 91, 0.14);
+  --violet: #e8875a; /* copper */
+  --violet-soft: rgba(232, 135, 90, 0.16);
+  --pink: #ff8a65; /* coral */
+  --pink-soft: rgba(255, 138, 101, 0.15);
+  --emerald: #7cc47f; /* sage: keeps "success / live" readable */
+  --emerald-soft: rgba(124, 196, 127, 0.15);
+  --danger: #ff5a52;
+  --danger-soft: rgba(255, 90, 82, 0.15);
+
+  --inv-text: #110e0b;
+  --on-accent: #110e0b; /* dark ink on gold/orange, like the landing CTA buttons */
+  --wire: rgba(255, 255, 255, 0.05);
+  --wire-strong: rgba(255, 176, 0, 0.2);
+  --card-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  --glow-orange: 0 0 28px rgba(255, 122, 0, 0.26);
+  --glow-cyan: 0 0 28px rgba(255, 176, 0, 0.2);
+  --glow-violet: 0 0 28px rgba(232, 135, 90, 0.22);
+
+  /* Gradients (var() resolves against the theme block that applies) */
+  --grad-primary: linear-gradient(135deg, var(--gold), var(--orange));
+  --grad-secondary: linear-gradient(135deg, var(--orange), var(--gold));
+  --grad-orange: linear-gradient(135deg, var(--orange), var(--gold));
+  --grad-cyan: linear-gradient(135deg, var(--cyan), var(--gold));
+  --grad-violet: linear-gradient(135deg, var(--violet), var(--orange));
+  --grad-emerald: linear-gradient(135deg, var(--emerald), var(--cyan));
+  --grad-gold: linear-gradient(135deg, var(--gold), var(--orange));
+  --grad-pink: linear-gradient(135deg, var(--pink), var(--violet));
+  color-scheme: dark;
+}
+
+html.theme-student[data-theme='light'] {
+  --bg: #f7f6f3;
+  --bg-elevated: #f0ede7;
+  --surface: #ffffff;
+  --surface-alt: #efece6;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-tint: rgba(214, 94, 0, 0.06);
+  --text: #181614;
+  --text-mute: rgba(24, 22, 20, 0.64);
+  --border: rgba(24, 22, 20, 0.12);
+  --border-strong: rgba(24, 22, 20, 0.22);
+
+  --orange: #b34f00; /* landing #d65e00, darkened for 4.5:1 small text */
+  --orange-hover: #9c4500;
+  --orange-soft: rgba(179, 79, 0, 0.11);
+  --gold: #8f6100; /* landing #b57b00, darkened for 4.5:1 small text */
+  --gold-soft: rgba(143, 97, 0, 0.12);
+
+  --cyan: #5f6b1c; /* olive, distinct from gold */
+  --cyan-soft: rgba(95, 107, 28, 0.11);
+  --violet: #9a3f2b; /* rust */
+  --violet-soft: rgba(154, 63, 43, 0.11);
+  --pink: #9d3a6a; /* plum-rose */
+  --pink-soft: rgba(157, 58, 106, 0.11);
+  --emerald: #3d7a40;
+  --emerald-soft: rgba(61, 122, 64, 0.12);
+  --danger: #c62828;
+  --danger-soft: rgba(198, 40, 40, 0.11);
+
+  --inv-text: #ffffff;
+  --on-accent: #ffffff; /* white reads better on the darker light-theme accents */
+  --wire: rgba(24, 22, 20, 0.05);
+  --wire-strong: rgba(181, 123, 0, 0.18);
+  --card-shadow: 0 14px 34px -12px rgba(24, 22, 20, 0.1);
+  --glow-orange: 0 10px 24px -6px rgba(179, 79, 0, 0.3);
+  --glow-cyan: 0 10px 24px -6px rgba(143, 97, 0, 0.26);
+  --glow-violet: 0 10px 24px -6px rgba(154, 63, 43, 0.26);
+  color-scheme: light;
+}

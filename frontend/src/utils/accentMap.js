@@ -2,37 +2,37 @@ export const ACCENT_TOKENS = {
   orange: {
     color: 'var(--orange)',
     soft: 'var(--orange-soft)',
-    gradient: 'linear-gradient(135deg, #FF6B00, #FF3D71)',
+    gradient: 'var(--grad-orange)',
     shadow: 'var(--glow-orange)',
   },
   cyan: {
     color: 'var(--cyan)',
     soft: 'var(--cyan-soft)',
-    gradient: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
+    gradient: 'var(--grad-cyan)',
     shadow: 'var(--glow-cyan)',
   },
   violet: {
     color: 'var(--violet)',
     soft: 'var(--violet-soft)',
-    gradient: 'linear-gradient(135deg, #8B5CF6, #EC4899)',
+    gradient: 'var(--grad-violet)',
     shadow: 'var(--glow-violet)',
   },
   emerald: {
     color: 'var(--emerald)',
     soft: 'var(--emerald-soft)',
-    gradient: 'linear-gradient(135deg, #10B981, #06B6D4)',
+    gradient: 'var(--grad-emerald)',
     shadow: '0 0 24px rgba(16, 185, 129, 0.25)',
   },
   gold: {
     color: 'var(--gold)',
     soft: 'var(--gold-soft)',
-    gradient: 'linear-gradient(135deg, #FFB800, #FF6B00)',
+    gradient: 'var(--grad-gold)',
     shadow: '0 0 24px rgba(255, 184, 0, 0.25)',
   },
   pink: {
     color: 'var(--pink)',
     soft: 'var(--pink-soft)',
-    gradient: 'linear-gradient(135deg, #EC4899, #8B5CF6)',
+    gradient: 'var(--grad-pink)',
     shadow: '0 0 24px rgba(236, 72, 153, 0.25)',
   },
 };

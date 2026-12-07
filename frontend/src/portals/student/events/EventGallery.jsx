@@ -50,7 +50,7 @@ export function EventGallery() {
                   ? {
                       background: 'linear-gradient(135deg, var(--violet), var(--pink))',
                       borderColor: 'transparent',
-                      color: '#FFFFFF',
+                      color: 'var(--on-accent)',
                     }
                   : {
                       background: 'var(--surface)',

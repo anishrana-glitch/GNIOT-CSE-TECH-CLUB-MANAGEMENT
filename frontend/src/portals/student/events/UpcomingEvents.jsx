@@ -82,7 +82,7 @@ export function UpcomingEvents() {
                   ? {
                       background: 'linear-gradient(135deg, var(--cyan), var(--violet))',
                       borderColor: 'transparent',
-                      color: '#FFFFFF',
+                      color: 'var(--on-accent)',
                     }
                   : {
                       background: 'var(--surface)',

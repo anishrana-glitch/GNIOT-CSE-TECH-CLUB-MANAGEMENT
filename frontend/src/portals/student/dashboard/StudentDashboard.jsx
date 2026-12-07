@@ -265,8 +265,8 @@ export function StudentDashboard() {
                       style={
                         active
                           ? {
-                              background: 'linear-gradient(135deg, var(--orange), #FF3D71)',
-                              color: '#FFFFFF',
+                              background: 'var(--grad-primary)',
+                              color: 'var(--on-accent)',
                             }
                           : {
                               background: 'var(--surface-alt)',

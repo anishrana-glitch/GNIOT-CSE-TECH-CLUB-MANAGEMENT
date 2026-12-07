@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -13,6 +14,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { PortalShell } from '../../components/layout/PortalShell';
+import '../../styles/student-theme.css';
 
 const STUDENT_NAV_GROUPS = [
   {
@@ -53,6 +55,13 @@ const STUDENT_MOBILE_TABS = [
 ];
 
 export function StudentPortalLayout() {
+  // Landing-page palette for the student portal (see styles/student-theme.css).
+  // On <html> so toasts and modals outside the shell match; layout effect avoids a flash.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('theme-student');
+    return () => document.documentElement.classList.remove('theme-student');
+  }, []);
+
   return (
     <PortalShell
       portalType="student"
