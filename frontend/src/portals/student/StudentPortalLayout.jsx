@@ -2,9 +2,7 @@ import { useLayoutEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import {
   LayoutDashboard,
-  CalendarClock,
-  Radio,
-  ClipboardCheck,
+  CalendarDays,
   QrCode,
   Images,
   Award,
@@ -26,9 +24,7 @@ const STUDENT_NAV_GROUPS = [
   {
     label: 'EVENTS',
     items: [
-      { to: '/student/upcoming', label: 'Upcoming Events', icon: CalendarClock },
-      { to: '/student/current', label: 'Current Events', icon: Radio, badge: 'LIVE' },
-      { to: '/student/registration', label: 'Event Registration', icon: ClipboardCheck },
+      { to: '/student/events', label: 'Monthly Events', icon: CalendarDays },
     ],
   },
   {
@@ -49,7 +45,7 @@ const STUDENT_NAV_GROUPS = [
 
 const STUDENT_MOBILE_TABS = [
   { to: '/student/dashboard', label: 'Dashboard', icon: Home },
-  { to: '/student/upcoming', label: 'Events', icon: Calendar },
+  { to: '/student/events', label: 'Events', icon: Calendar },
   { to: '/student/pass', label: 'Pass', icon: QrCode },
   { action: 'menu', label: 'Menu', icon: Menu },
 ];

@@ -14,19 +14,14 @@ const StudentDashboard = lazy(() =>
     default: m.StudentDashboard,
   }))
 );
-const UpcomingEvents = lazy(() =>
-  import('../portals/student/events/UpcomingEvents').then((m) => ({
-    default: m.UpcomingEvents,
+const MonthlyEvents = lazy(() =>
+  import('../portals/student/events/monthly/MonthlyEvents').then((m) => ({
+    default: m.MonthlyEvents,
   }))
 );
-const CurrentEvents = lazy(() =>
-  import('../portals/student/events/CurrentEvents').then((m) => ({
-    default: m.CurrentEvents,
-  }))
-);
-const EventRegistration = lazy(() =>
-  import('../portals/student/registrations/EventRegistration').then((m) => ({
-    default: m.EventRegistration,
+const MonthlyEventsMonth = lazy(() =>
+  import('../portals/student/events/monthly/MonthlyEvents').then((m) => ({
+    default: m.MonthlyEventsMonth,
   }))
 );
 const EventPass = lazy(() =>
@@ -130,9 +125,12 @@ export function AppRouter() {
           <Route path="/student" element={<StudentPortalLayout />}>
             <Route index element={<Navigate to="/student/dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
-            <Route path="upcoming" element={<UpcomingEvents />} />
-            <Route path="current" element={<CurrentEvents />} />
-            <Route path="registration" element={<EventRegistration />} />
+            {/* Monthly Events replaces the old Upcoming / Current / Registration pages */}
+            <Route path="events" element={<MonthlyEvents />} />
+            <Route path="events/:month" element={<MonthlyEventsMonth />} />
+            <Route path="upcoming" element={<Navigate to="/student/events" replace />} />
+            <Route path="current" element={<Navigate to="/student/events" replace />} />
+            <Route path="registration" element={<Navigate to="/student/events" replace />} />
             <Route path="pass" element={<EventPass />} />
             <Route path="gallery" element={<EventGallery />} />
             <Route path="certificates" element={<MyCertificates />} />
