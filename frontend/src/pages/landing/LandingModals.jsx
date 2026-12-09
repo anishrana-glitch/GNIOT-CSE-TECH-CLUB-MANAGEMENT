@@ -162,7 +162,7 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
       <h3 className={cx('modal-title')} id="authModalTitle">{su ? 'Join GNIOT CSE Tech Club' : 'Member Login'}</h3>
       <p className={cx('modal-desc')}>
         {su
-          ? 'Register your club membership. An admin will verify your account before you can log in.'
+          ? 'Create your club account to access events, certificates, and your member portal.'
           : 'Sign in with your GNIOT CSE club credentials. Admins are redirected to the Admin Console.'}
       </p>
 

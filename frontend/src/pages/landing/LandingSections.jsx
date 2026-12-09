@@ -60,7 +60,6 @@ export function Hero({ onGuest }) {
           <div className={cx('hero-cta')}>
             <a href="#events" className={cx('btn btn-gold')}>Explore</a>
             <a href="#members" className={cx('btn btn-secondary')}>Meet the Team</a>
-            {/* TEMP-GUEST: demo bypass into the student portal */}
             <button type="button" className={cx('btn btn-ghost')} onClick={onGuest}>Continue as Guest</button>
           </div>
           <div className={cx('hero-stats')}>
