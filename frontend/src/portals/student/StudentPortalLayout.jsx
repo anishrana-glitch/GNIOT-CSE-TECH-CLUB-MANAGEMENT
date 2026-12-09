@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -12,6 +12,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { PortalShell } from '../../components/layout/PortalShell';
+import { useAuth } from '../../context/AuthContext';
 import '../../styles/student-theme.css';
 
 const STUDENT_NAV_GROUPS = [
@@ -51,6 +52,9 @@ const STUDENT_MOBILE_TABS = [
 ];
 
 export function StudentPortalLayout() {
+  const { isGuest } = useAuth();
+  const navigate = useNavigate();
+
   // Landing-page palette for the student portal (see styles/student-theme.css).
   // On <html> so toasts and modals outside the shell match; layout effect avoids a flash.
   useLayoutEffect(() => {
@@ -64,6 +68,42 @@ export function StudentPortalLayout() {
       navGroups={STUDENT_NAV_GROUPS}
       mobileTabs={STUDENT_MOBILE_TABS}
     >
+      {isGuest && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+            padding: '10px 18px',
+            background: 'color-mix(in srgb, var(--gold, #FFB000) 18%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--gold, #FFB000) 50%, transparent)',
+            borderRadius: 12,
+            margin: '0 0 18px',
+            fontSize: '0.82rem',
+          }}
+        >
+          <span>🔒 <strong>Guest mode</strong> — event registration, event passes, and profile editing are locked.</span>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            style={{
+              padding: '5px 16px',
+              borderRadius: 999,
+              background: 'linear-gradient(90deg,var(--gold,#FFB000),var(--orange,#FF7A00))',
+              color: '#111',
+              fontWeight: 700,
+              fontSize: '0.76rem',
+              border: 0,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Sign Up / Log In
+          </button>
+        </div>
+      )}
       <Outlet />
     </PortalShell>
   );

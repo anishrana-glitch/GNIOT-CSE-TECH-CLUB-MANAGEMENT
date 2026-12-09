@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CLUB_HISTORY, MEMBERS, MONTHLY_EVENTS, TEAMS, cx, initials, pad2 } from './landingData';
 import { ChevronLeft, ChevronRight, Reveal } from './LandingParts';
+import { useClubData } from '../../context/ClubDataContext';
 
 /* ============================================================== Hero */
 export function Hero({ onGuest }) {
@@ -110,11 +111,38 @@ export function Hero({ onGuest }) {
   );
 }
 
+
 /* ============================================================== Events orbit */
-const N = MONTHLY_EVENTS.length;
-const STEP = 360 / N;
+
+/**
+ * Normalise an admin-portal event (from ClubDataContext) into the orbit shape.
+ * Falls back to the static MONTHLY_EVENTS when the context list is empty.
+ */
+function normaliseEvent(ev, idx) {
+  const monthMatch = String(ev.date || '').match(/^([A-Za-z]{3})/);
+  const month = monthMatch ? monthMatch[1].toUpperCase() : `EV${idx + 1}`;
+  return {
+    month,
+    title: ev.title || '',
+    date: ev.date || '',
+    venue: ev.venue || '',
+    track: ev.category || 'General',
+    summary: ev.summary || '',
+    details: '',
+  };
+}
 
 export function EventsOrbit({ onInspect }) {
+  const { events: contextEvents } = useClubData();
+
+  const DISPLAY_EVENTS =
+    contextEvents && contextEvents.length > 0
+      ? contextEvents.map(normaliseEvent)
+      : MONTHLY_EVENTS;
+
+  const N_EVENTS = DISPLAY_EVENTS.length || 1;
+  const STEP_DEG = 360 / N_EVENTS;
+
   const ringRef = useRef(null);
   const [active, setActive] = useState(0);
   const [rotation, setRotation] = useState(0);
@@ -122,6 +150,7 @@ export function EventsOrbit({ onInspect }) {
 
   useEffect(() => {
     const ring = ringRef.current;
+    if (!ring) return;
     const layout = () => {
       const W = ring.clientWidth;
       if (!W) return;
@@ -134,28 +163,27 @@ export function EventsOrbit({ onInspect }) {
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (active >= N_EVENTS) setActive(Math.max(0, N_EVENTS - 1));
+  }, [N_EVENTS, active]);
+
   const go = useCallback(
     (next) => {
-      const target = ((next % N) + N) % N;
-      let d = (target - active + N) % N;
-      if (d > N / 2) d -= N; // shortest path keeps the spin continuous
-      setRotation((r) => r - d * STEP);
+      const target = ((next % N_EVENTS) + N_EVENTS) % N_EVENTS;
+      let d = (target - active + N_EVENTS) % N_EVENTS;
+      if (d > N_EVENTS / 2) d -= N_EVENTS;
+      setRotation((r) => r - d * STEP_DEG);
       setActive(target);
     },
-    [active]
+    [active, N_EVENTS, STEP_DEG]
   );
 
   const onKeyDown = (e) => {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      go(active - 1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      go(active + 1);
-    }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
   };
 
-  const ev = MONTHLY_EVENTS[active];
+  const ev = DISPLAY_EVENTS[active] || {};
   return (
     <section className={cx('section')} id="events" aria-labelledby="eventsTitle">
       <div className={cx('container')}>
@@ -165,14 +193,14 @@ export function EventsOrbit({ onInspect }) {
             <h2 className={cx('section-title')} id="eventsTitle">Monthly Event Highlights</h2>
           </div>
           <p className={cx('section-sub')}>
-            Rotate the orbit with the arrows beside it, pick a month chip, or click a tile to inspect each month’s flagship event.
+            Rotate the orbit with the arrows beside it, pick a chip, or click a tile to inspect each event.
           </p>
         </Reveal>
 
         <Reveal className={cx('orbit-stage')}>
           <div className={cx('orbit-layout')}>
             <div className={cx('orbit-arena')} role="group" aria-roledescription="carousel" aria-label="Monthly events orbit" onKeyDown={onKeyDown}>
-              <button type="button" className={cx('icon-btn')} aria-label="Previous month" onClick={() => go(active - 1)}>
+              <button type="button" className={cx('icon-btn')} aria-label="Previous event" onClick={() => go(active - 1)}>
                 <ChevronLeft />
               </button>
               <div
@@ -183,15 +211,15 @@ export function EventsOrbit({ onInspect }) {
                 <div className={cx('orbit-track')} aria-hidden="true" />
                 <div className={cx('orbit-core')} aria-hidden="true">
                   <b>{pad2(active + 1)}</b>
-                  <span>of {pad2(N)}</span>
+                  <span>of {pad2(N_EVENTS)}</span>
                 </div>
                 <div className={cx('orbit-rotator')} style={{ transform: `rotate(${rotation}deg)` }}>
-                  {MONTHLY_EVENTS.map((m, i) => {
-                    const a = (i / N) * 2 * Math.PI - Math.PI / 2;
+                  {DISPLAY_EVENTS.map((m, i) => {
+                    const a = (i / N_EVENTS) * 2 * Math.PI - Math.PI / 2;
                     const on = i === active;
                     return (
                       <div
-                        key={m.month}
+                        key={`${m.month}-${i}`}
                         className={cx('orbit-slot', on && 'is-active')}
                         style={{ transform: `translate(${Math.cos(a) * geo.r}px, ${Math.sin(a) * geo.r}px)` }}
                       >
@@ -214,7 +242,7 @@ export function EventsOrbit({ onInspect }) {
                   })}
                 </div>
               </div>
-              <button type="button" className={cx('icon-btn')} aria-label="Next month" onClick={() => go(active + 1)}>
+              <button type="button" className={cx('icon-btn')} aria-label="Next event" onClick={() => go(active + 1)}>
                 <ChevronRight />
               </button>
             </div>
@@ -223,14 +251,14 @@ export function EventsOrbit({ onInspect }) {
               <div className={cx('badge')}>{ev.month} • {ev.date}</div>
               <h3 className={cx('orbit-headline')}>{ev.title}</h3>
               <p className={cx('orbit-summary')}>{ev.summary}</p>
-              <div className={cx('month-pills')} role="group" aria-label="Select month">
-                {MONTHLY_EVENTS.map((m, i) => (
+              <div className={cx('month-pills')} role="group" aria-label="Select event">
+                {DISPLAY_EVENTS.map((m, i) => (
                   <button
-                    key={m.month}
+                    key={`${m.month}-pill-${i}`}
                     type="button"
                     className={cx('month-pill', i === active && 'is-active')}
                     aria-pressed={i === active}
-                    aria-label={`Show ${m.month} event: ${m.title}`}
+                    aria-label={`Show ${m.month}: ${m.title}`}
                     onClick={() => go(i)}
                   >
                     {m.month}
@@ -246,14 +274,6 @@ export function EventsOrbit({ onInspect }) {
   );
 }
 
-/* ============================================================== Members */
-export function MembersSlider({ onOpenMember }) {
-  const trackRef = useRef(null);
-  const [filter, setFilter] = useState('all');
-  const [nav, setNav] = useState({ prev: true, next: false, noOverflow: false });
-
-  const update = useCallback(() => {
-    const t = trackRef.current;
     if (!t) return;
     const max = t.scrollWidth - t.clientWidth;
     setNav({ prev: t.scrollLeft <= 2, next: t.scrollLeft >= max - 2, noOverflow: max <= 2 });

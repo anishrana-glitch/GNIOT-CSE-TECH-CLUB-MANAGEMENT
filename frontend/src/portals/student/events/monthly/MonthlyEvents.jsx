@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../../context/ToastContext';
+import { useAuth } from '../../../../context/AuthContext';
 import {
   ACTION, DONE_TXT, MK, MONTH_STORE_KEY, N, STATUS_TXT,
   art, clamp, flagship, fmt, isSoundOn, labelOf, loadActed, monthEvents, range,
@@ -392,6 +393,8 @@ function Fan() {
 /* ===================================================== view B: month directory + details panel */
 function Directory({ mk }) {
   const { showToast } = useToast();
+  const { isGuest } = useAuth();
+  const navigate = useNavigate();
   const [cat, setCat] = useState('All');
   const [sel, setSel] = useState(() => flagship(mk)?.id ?? null);
   const [open, setOpen] = useState(false);
@@ -581,9 +584,25 @@ function Directory({ mk }) {
                       <div><dt>VENUE</dt><dd>{ev.venue}</dd></div>
                       <div><dt>REGISTRATION</dt><dd>{avail}</dd></div>
                     </dl>
-                    <button type="button" className={`me-act${done ? ' me-done' : ''}`} onClick={act}>
-                      {done ? DONE_TXT[st] : ACTION[st]}
-                    </button>
+                    {isGuest ? (
+                      <div style={{ marginTop: 18, padding: '14px 16px', borderRadius: 14, border: '1px dashed var(--line, rgba(255,255,255,.18))', textAlign: 'center' }}>
+                        <div style={{ fontSize: '1.3rem', marginBottom: 6 }}>🔒</div>
+                        <p style={{ margin: '0 0 10px', fontSize: '0.82rem', opacity: 0.75 }}>
+                          Event registration requires a verified student account.
+                        </p>
+                        <button
+                          type="button"
+                          style={{ padding: '8px 20px', borderRadius: 999, background: 'linear-gradient(90deg,var(--gold,#FFB000),var(--orange,#FF7A00))', color: '#111', fontWeight: 700, fontSize: '0.78rem', border: 0, cursor: 'pointer' }}
+                          onClick={() => navigate('/')}
+                        >
+                          Sign Up / Log In
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className={`me-act${done ? ' me-done' : ''}`} onClick={act}>
+                        {done ? DONE_TXT[st] : ACTION[st]}
+                      </button>
+                    )}
                   </div>
                 </div>
               </>

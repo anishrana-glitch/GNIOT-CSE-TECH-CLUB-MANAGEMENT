@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useClubData } from '../context/ClubDataContext';
+import { useAuth } from '../context/AuthContext';
 import apiClient from '../services/apiClient';
 import { HOME_GROUP, NAV_ITEMS, SECTION_IDS, cx } from './landing/landingData';
 import { BrandEmblem, Reveal } from './landing/LandingParts';
@@ -100,6 +101,7 @@ export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const { updateStudentProfile } = useClubData();
+  const { loginWithToken, loginAsGuest } = useAuth();
   const rootRef = useRef(null);
   const navRef = useRef(null);
   const active = useActiveSection();
@@ -146,14 +148,10 @@ export function LandingPage() {
   const onLogin = async ({ email, password }) => {
     try {
       const { data } = await apiClient.post('/auth/login', { email, password });
-      localStorage.setItem('gniot_auth_token', data.access_token);
-      const roleNames = (data.user?.roles || []).map((role) => role.name);
-      const isStaff = roleNames.some((name) =>
-        ['admin', 'event_manager', 'super_admin'].includes(name)
-      );
+      const sessionRole = loginWithToken(data.access_token, data.user);
       setAuthMode(null);
-      showToast(isStaff ? 'Signed in to the Admin Console' : 'Signed in to the Student Portal');
-      navigate(isStaff ? '/admin/dashboard' : '/student/dashboard');
+      showToast(sessionRole === 'admin' ? 'Signed in to the Admin Console' : 'Signed in to the Student Portal');
+      navigate(sessionRole === 'admin' ? '/admin/dashboard' : '/student/dashboard');
     } catch (error) {
       throw new Error(
         error.response?.data?.detail
@@ -164,11 +162,46 @@ export function LandingPage() {
       );
     }
   };
-  const onSignup = ({ name, roll, program, email }) => {
-    updateStudentProfile({ name, roll, program, email });
-    enterStudent(`Welcome, ${name}! Your demo profile is ready.`);
+  const onSignup = async ({ name, roll, program, email, password }) => {
+    try {
+      // Wire to real backend: register creates a "pending_verification" account.
+      await apiClient.post('/auth/register', {
+        full_name: name,
+        email,
+        password,
+        student_identifier: roll,
+        college_id: roll,
+        program,
+        department: 'CSE',
+        year: '',
+        section: '',
+        roll_no: roll,
+        phone: '',
+      });
+      // Registration succeeded — account is pending admin approval.
+      setAuthMode(null);
+      showToast(`Registration submitted! An admin will verify your account, ${name}.`);
+    } catch (error) {
+      // Surface backend validation errors back to the form.
+      const detail = error.response?.data?.detail;
+      const msg = Array.isArray(detail)
+        ? detail.map((d) => d.msg).join(', ')
+        : (typeof detail === 'string' ? detail : null);
+      throw new Error(
+        msg || (!error.response
+          ? 'Could not connect to the API. Start the backend first.'
+          : 'Registration failed. Check your details and try again.'),
+        { cause: error }
+      );
+    }
   };
-  const onGuest = () => enterStudent('Guest preview: Student Portal');
+  const onGuest = () => {
+    loginAsGuest();
+    setAuthMode(null);
+    setMenuOpen(false);
+    showToast('Browsing as guest — event registration and profile features are locked.');
+    navigate('/student/dashboard');
+  };
 
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 

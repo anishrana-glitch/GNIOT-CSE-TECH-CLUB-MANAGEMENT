@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const LandingPage = lazy(() =>
   import('../pages/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -109,6 +110,20 @@ function ScrollToTop() {
   return null;
 }
 
+/** Allows guests AND verified students — blocks unauthenticated visitors. */
+function RequireStudentOrGuest() {
+  const { session } = useAuth();
+  if (!session) return <Navigate to="/" replace />;
+  return null; // renders nothing — Outlet handles children
+}
+
+/** Allows only admin/event_manager/super_admin. */
+function RequireAdmin() {
+  const { isAdmin } = useAuth();
+  if (!isAdmin) return <Navigate to="/" replace />;
+  return null;
+}
+
 function RouteLoader() {
   return (
     <div
@@ -139,7 +154,15 @@ export function AppRouter() {
           <Route path="/verify/:verificationCode" element={<CertificateVerification />} />
 
           {/* Student Side (All 8 Required Features) */}
-          <Route path="/student" element={<StudentPortalLayout />}>
+          <Route
+            path="/student"
+            element={
+              <>
+                <RequireStudentOrGuest />
+                <StudentPortalLayout />
+              </>
+            }
+          >
             <Route index element={<Navigate to="/student/dashboard" replace />} />
             <Route path="dashboard" element={<StudentDashboard />} />
             {/* Monthly Events replaces the old Upcoming / Current / Registration pages */}
@@ -155,7 +178,15 @@ export function AppRouter() {
           </Route>
 
           {/* Admin Side */}
-          <Route path="/admin" element={<AdminPortalLayout />}>
+          <Route
+            path="/admin"
+            element={
+              <>
+                <RequireAdmin />
+                <AdminPortalLayout />
+              </>
+            }
+          >
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="events" element={<AdminEvents />} />

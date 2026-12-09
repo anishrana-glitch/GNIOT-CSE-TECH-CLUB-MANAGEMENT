@@ -94,22 +94,22 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
     if (form.password.length < (su ? 8 : 1)) {
       return fail(su ? 'Password must be at least 8 characters.' : 'Please enter your password.', 'password');
     }
-    if (su) {
-      setStatus({ msg: 'Demo profile accepted. Opening the preview…', ok: true });
-      setForm(EMPTY);
-      onSignup({ name, roll, program, email });
-      return;
-    }
 
     setSubmitting(true);
-    setStatus({ msg: 'Checking credentials…', ok: false });
+    setStatus({ msg: su ? 'Submitting registration…' : 'Checking credentials…', ok: false });
     try {
-      await onLogin({ email, password: form.password });
-      setForm(EMPTY);
-      setStatus({ msg: 'Signed in successfully.', ok: true });
+      if (su) {
+        await onSignup({ name, roll, program, email, password: form.password });
+        setForm(EMPTY);
+        setStatus({ msg: 'Registration submitted! Awaiting admin verification.', ok: true });
+      } else {
+        await onLogin({ email, password: form.password });
+        setForm(EMPTY);
+        setStatus({ msg: 'Signed in successfully.', ok: true });
+      }
     } catch (error) {
       setStatus({
-        msg: error.message || 'Sign in failed. Check your credentials and try again.',
+        msg: error.message || (su ? 'Registration failed. Try again.' : 'Sign in failed. Check your credentials and try again.'),
         ok: false,
       });
     } finally {
@@ -161,10 +161,9 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
       </div>
       <h3 className={cx('modal-title')} id="authModalTitle">{su ? 'Join GNIOT CSE Tech Club' : 'Member Login'}</h3>
       <p className={cx('modal-desc')}>
-        {su ? 'Create a member profile for workshops, sprints, and demos.' : 'Sign in with your GNIOT CSE club credentials.'}
-      </p>
-      <p className={cx('preview-note')}>
-        Sign in uses your account credentials. Sign-up and guest access are local previews only.
+        {su
+          ? 'Register your club membership. An admin will verify your account before you can log in.'
+          : 'Sign in with your GNIOT CSE club credentials. Admins are redirected to the Admin Console.'}
       </p>
 
       <form onSubmit={submit} noValidate>
@@ -172,21 +171,24 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
         {su && field('roll', 'Roll Number', { type: 'text', autoComplete: 'off', maxLength: 30, placeholder: 'Your college roll number' })}
         {su && field('program', 'Program', { type: 'text', autoComplete: 'off', maxLength: 80, placeholder: 'e.g. B.Tech CSE, Year 2' })}
         {field('email', 'College or Club Email', { type: 'email', autoComplete: 'email', placeholder: 'you@example.com' })}
-        {field('password', 'Password', {
+        {field('password', su ? 'Create Password' : 'Password', {
           type: 'password',
           autoComplete: su ? 'new-password' : 'current-password',
           placeholder: 'At least 8 characters',
         })}
         <button type="submit" disabled={submitting} className={cx('btn btn-gold')} style={{ width: '100%', minHeight: 46 }}>
-          {submitting ? 'Signing in…' : su ? 'Create Preview Profile' : 'Login'}
+          {submitting ? (su ? 'Registering…' : 'Signing in…') : su ? 'Register' : 'Login'}
         </button>
         <div className={cx('form-status', status.ok && 'ok')} role="status" aria-live="polite">{status.msg}</div>
       </form>
 
       <div style={{ borderTop: '1px solid var(--line)', marginTop: 8, paddingTop: 16 }}>
-        <div className={cx('form-label')} style={{ color: 'var(--mute)' }}>Student preview</div>
+        <div className={cx('form-label')} style={{ color: 'var(--mute)' }}>Browse without an account</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 10 }}>
-          <button type="button" className={cx('btn btn-ghost')} onClick={onGuest}>Continue as Guest</button>
+          <button type="button" className={cx('btn btn-ghost')} onClick={onGuest}>
+            Continue as Guest
+            <span style={{ fontSize: '0.72em', marginLeft: 6, opacity: 0.7 }}>(event registration locked)</span>
+          </button>
         </div>
       </div>
     </Modal>

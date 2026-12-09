@@ -4,8 +4,18 @@ import { useClubData } from '../../../context/ClubDataContext';
 import { useToast } from '../../../context/ToastContext';
 import { QrMatrix } from '../../../components/common/QrMatrix';
 import { StatusBadge } from '../../../components/common/StatusBadge';
+import { GuestGate } from '../../../components/common/GuestGate';
+import { useAuth } from '../../../context/AuthContext';
 
 export function EventPass() {
+  const { isGuest } = useAuth();
+  if (isGuest) {
+    return (
+      <div style={{ padding: 32 }}>
+        <GuestGate feature="event passes" />
+      </div>
+    );
+  }
   const {
     events,
     currentStudent,

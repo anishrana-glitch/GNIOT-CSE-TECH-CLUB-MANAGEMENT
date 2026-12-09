@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Plus, Save, UserCircle, X } from 'lucide-react';
 import { useClubData } from '../../../context/ClubDataContext';
 import { useToast } from '../../../context/ToastContext';
+import { GuestGate } from '../../../components/common/GuestGate';
+import { useAuth } from '../../../context/AuthContext';
 
 const TRACKS = [
   'Systems & Web Engineering',
@@ -11,8 +13,16 @@ const TRACKS = [
 ];
 
 export function MyProfile() {
+  const { isGuest } = useAuth();
   const { currentStudent, updateStudentProfile } = useClubData();
   const { showToast } = useToast();
+  if (isGuest) {
+    return (
+      <div style={{ padding: 32 }}>
+        <GuestGate feature="student profile" />
+      </div>
+    );
+  }
 
   const [track, setTrack] = useState(currentStudent.track);
   const [github, setGithub] = useState(currentStudent.github || '');
