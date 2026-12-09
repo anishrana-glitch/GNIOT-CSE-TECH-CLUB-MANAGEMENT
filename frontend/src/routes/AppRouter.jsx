@@ -111,17 +111,17 @@ function ScrollToTop() {
 }
 
 /** Allows guests AND verified students — blocks unauthenticated visitors. */
-function RequireStudentOrGuest() {
+function StudentGuard({ children }) {
   const { session } = useAuth();
   if (!session) return <Navigate to="/" replace />;
-  return null; // renders nothing — Outlet handles children
+  return children;
 }
 
 /** Allows only admin/event_manager/super_admin. */
-function RequireAdmin() {
+function AdminGuard({ children }) {
   const { isAdmin } = useAuth();
   if (!isAdmin) return <Navigate to="/" replace />;
-  return null;
+  return children;
 }
 
 function RouteLoader() {
@@ -157,10 +157,9 @@ export function AppRouter() {
           <Route
             path="/student"
             element={
-              <>
-                <RequireStudentOrGuest />
+              <StudentGuard>
                 <StudentPortalLayout />
-              </>
+              </StudentGuard>
             }
           >
             <Route index element={<Navigate to="/student/dashboard" replace />} />
@@ -181,10 +180,9 @@ export function AppRouter() {
           <Route
             path="/admin"
             element={
-              <>
-                <RequireAdmin />
+              <AdminGuard>
                 <AdminPortalLayout />
-              </>
+              </AdminGuard>
             }
           >
             <Route index element={<Navigate to="/admin/dashboard" replace />} />

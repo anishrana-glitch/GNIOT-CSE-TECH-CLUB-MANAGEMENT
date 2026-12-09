@@ -101,7 +101,7 @@ export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const { updateStudentProfile } = useClubData();
-  const { loginWithToken, loginAsGuest } = useAuth();
+  const { loginWithToken, loginAsGuest, logout } = useAuth();
   const rootRef = useRef(null);
   const navRef = useRef(null);
   const active = useActiveSection();
@@ -153,6 +153,8 @@ export function LandingPage() {
       showToast(sessionRole === 'admin' ? 'Signed in to the Admin Console' : 'Signed in to the Student Portal');
       navigate(sessionRole === 'admin' ? '/admin/dashboard' : '/student/dashboard');
     } catch (error) {
+      // Clear any stale session so a failed login never lets a previous session through.
+      logout();
       throw new Error(
         error.response?.data?.detail
           || (!error.response
@@ -164,7 +166,6 @@ export function LandingPage() {
   };
   const onSignup = async ({ name, roll, program, email, password }) => {
     try {
-      // Wire to real backend: register creates a "pending_verification" account.
       await apiClient.post('/auth/register', {
         full_name: name,
         email,
@@ -178,11 +179,13 @@ export function LandingPage() {
         roll_no: roll,
         phone: '',
       });
-      // Registration succeeded — account is pending admin approval.
-      setAuthMode(null);
-      showToast(`Registration submitted! An admin will verify your account, ${name}.`);
+      // Registration succeeded — account is pending_verification.
+      // Do NOT log the user in or navigate. They must wait for admin approval,
+      // then come back and use the Login tab with their credentials.
+      showToast(`Registered! Wait for admin approval, then log in with your email & password.`);
+      // Switch the modal to login mode so they know what to do next.
+      setAuthMode('login');
     } catch (error) {
-      // Surface backend validation errors back to the form.
       const detail = error.response?.data?.detail;
       const msg = Array.isArray(detail)
         ? detail.map((d) => d.msg).join(', ')

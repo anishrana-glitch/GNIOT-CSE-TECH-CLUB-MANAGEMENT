@@ -15,15 +15,14 @@ const AuthContext = createContext(null);
 
 const META_KEY = 'gniot_session_meta';
 const TOKEN_KEY = 'gniot_auth_token';
+// The old mock-data key written by ClubDataContext — we must not let it imply a session
+const MOCK_SNAPSHOT_KEY = 'gniot_cse_tech_club_v1';
 
 /** Persist session role + minimal user info so a page refresh works. */
 function saveSession(token, user, sessionRole) {
   try {
     localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(
-      META_KEY,
-      JSON.stringify({ sessionRole, user })
-    );
+    localStorage.setItem(META_KEY, JSON.stringify({ sessionRole, user }));
   } catch {/* ignore */}
 }
 
@@ -34,7 +33,10 @@ function loadSession() {
     if (!raw) return null;
     const { sessionRole, user } = JSON.parse(raw);
     if (!sessionRole) return null;
-    return { token, sessionRole, user };
+    // A real student/admin session must have a token. If there's no token, the
+    // session is stale (e.g. from the old mock system) — treat it as logged out.
+    if ((sessionRole === 'student' || sessionRole === 'admin') && !token) return null;
+    return { token: token || null, sessionRole, user };
   } catch {
     return null;
   }
@@ -90,7 +92,6 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     clearSession();
     setSession(null);
-    // Fire a no-op logout to the backend (best-effort — no server-side session)
     apiClient.post('/auth/logout').catch(() => {});
   }, []);
 
@@ -122,4 +123,13 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
+}
+
+/**
+ * Call this once at app boot to wipe the old mock-data snapshot so it can
+ * never be mistaken for a real session.  Safe to call every time — it only
+ * removes the key; it does not touch the real auth keys.
+ */
+export function purgeLegacyMockSnapshot() {
+  try { localStorage.removeItem(MOCK_SNAPSHOT_KEY); } catch {/* ignore */}
 }
