@@ -191,6 +191,31 @@ The existing backend health endpoints are:
 - `GET /`
 - `GET /api/v1/health`
 
+## Media Management Module
+
+The module is available in the existing portals:
+
+- Admin: `/admin/gallery`
+- Student: `/student/gallery`
+- Public link: `/shared/gallery/:token`
+
+FastAPI stores media metadata in SQLite and uploaded files under
+`backend/uploads/`. This supports local development; production can replace
+SQLite with MySQL and local files with S3 or Cloudinary.
+
+Media API endpoints include dashboard and gallery statistics, multi-file
+upload, approval/rejection, visibility sharing, individual downloads,
+approved-only public galleries, and gallery ZIP downloads.
+
+Supported uploads are JPEG, PNG, WEBP, and GIF images up to 20 MB, plus MP4,
+WEBM, and QuickTime videos up to 100 MB. Uploads remain pending until approved.
+Public and shared galleries expose only approved media.
+
+The current prototype does not include an implemented login system. The media
+frontend sends demo `X-Role` and `X-User` headers. Before production, connect
+these endpoints to the project's JWT authentication and real event-assignment
+RBAC; do not treat demo headers as authentication.
+
 ## Environment Configuration
 
 No root or backend `.env.example` file is currently present. Database and application environment variables must not be committed. When environment examples are added, copy the documented `.env.example` to `.env` and replace placeholder values locally.

@@ -22,6 +22,8 @@ export const apiClient = axios.create({
 // TODO (Backend Team): Attach JWT bearer token from auth storage
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('gniot_auth_token');
+  config.headers['X-Role'] = localStorage.getItem('gniot_media_role') || 'super_admin';
+  config.headers['X-User'] = localStorage.getItem('gniot_media_user') || 'GNIOT Admin';
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
