@@ -91,9 +91,9 @@ export function EventPass() {
                 style={
                   active
                     ? {
-                        background: 'linear-gradient(135deg, var(--orange), #FF3D71)',
+                        background: 'var(--grad-primary)',
                         borderColor: 'transparent',
-                        color: '#FFFFFF',
+                        color: 'var(--on-accent)',
                       }
                     : {
                         background: 'var(--surface)',

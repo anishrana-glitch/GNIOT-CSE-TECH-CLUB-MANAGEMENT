@@ -1,0 +1,134 @@
+# Module Responsibilities and Contracts
+
+**Status:** Proposed functional boundaries. Use these boundaries to coordinate frontend/backend work; do not infer that the modules or APIs are already implemented. API paths, schemas, exact screen designs, and release priorities require follow-up specifications.
+
+## Shared Rules
+
+- The backend is authoritative for state, validation, authorization, and ownership checks.
+- Every protected operation identifies the actor from the authenticated session, not a client-supplied user ID.
+- Use versioned API contracts and validated request/response schemas.
+- Return stable, actionable errors for invalid input, unauthorized access, conflicts, and missing records.
+- Multi-step changes use a database transaction and preserve an audit trail where listed below.
+- Do not return password/session secrets, private media keys, unnecessary student identifiers, or another user's private records.
+
+## Authentication, Verification, and Roles
+
+**Owns:** account registration, sign-in/out, session revocation, student verification, role assignment, and permission checks.
+
+**Behavior:** new student accounts remain pending until verification. Public registration cannot self-assign privileged roles. Role and permission changes are authorized and audited. Deactivated/suspended accounts cannot use protected student or staff operations.
+
+**Depends on:** student profile, notification (verification/update messages), audit.
+
+**Key constraints:** normalized login identity is unique; verification decisions record status, reviewer, and timestamps; session secrets are never stored in plaintext.
+
+### Student Administration
+
+Authorized staff can search/filter student accounts, view permitted profile fields, create or import accounts, update approved details, and suspend/deactivate accounts. Imports should validate each row, detect duplicates, and return a clear result report; any batch operation must record its actor and summary. Do not retain uploaded import files or collect fields beyond approved student-data policy by default.
+
+## Student Dashboard and Profile
+
+**Owns:** personal overview and permitted student profile changes.
+
+**Behavior:** aggregates upcoming registrations, relevant notifications, participation, and issued certificates from their source modules. Students may only retrieve or update permitted fields for their own account. Do not maintain a second mutable copy of event or certificate state in dashboard data.
+
+**Depends on:** identity, events/registrations, attendance, certificates, notifications.
+
+## Event Management
+
+**Owns:** event draft, publishing, event details, schedule, venue, audience/eligibility, registration window, capacity, and lifecycle.
+
+**Behavior:** authorized staff create/update drafts; publish only valid events; prevent invalid date sequences; preserve cancellation/archive state and history. Public discovery returns only published events in the permitted visibility range.
+
+**Depends on:** identity/permissions, registration, notification, media.
+
+## Registration Management
+
+**Owns:** student registration requests, approval, capacity allocation, waitlisting, cancellation, and participant lists.
+
+**Behavior:** enforce one current registration per event/student, event window and eligibility, capacity, approval and waitlist policy. Allocate seats transactionally; update history on each meaningful state change. Staff exports are permission-checked and limited to necessary fields.
+
+**Depends on:** identity, event, notification, audit.
+
+## Attendance
+
+**Owns:** check-in sessions, QR tokens, attendance records, duplicate prevention, exceptions, and corrections.
+
+**Behavior:** only authorized staff open/close sessions; QR tokens expire and are validated server-side; only eligible registered students check in; one effective check-in per registration. Manual corrections require permission and a reason and preserve before/after history.
+
+**Depends on:** identity, events, registrations, notification, audit.
+
+**Deferred options:** geolocation and face verification are not enabled by this proposal.
+
+## Certificates
+
+**Owns:** template versioning, eligibility selection, PDF generation, issuance, download authorization, public verification, reissue, and revocation.
+
+**Behavior:** one active certificate per eligible event registration unless an authorized reissue supersedes it; each public verification code is unpredictable and opaque. Public verification discloses only minimum validity information. Generated file bytes are stored outside MySQL.
+
+**Depends on:** identity, events, registrations, attendance, media/file storage, audit, optional notification.
+
+**Recommendation:** use approved templates and record the template version used for each issue.
+
+## Photography and Media Gallery
+
+**Owns:** albums, uploaded media metadata, event associations, visibility, ordering, and moderation/removal.
+
+**Behavior:** authorized upload only; validate type and size; store file bytes outside MySQL; apply access policy before returning media URLs. Define consent, moderation, retention, and deletion rules before public launch.
+
+**Depends on:** identity, events, file storage, audit.
+
+## Notification Center
+
+**Owns:** in-app notifications, recipients, read state, and delivery status.
+
+**Behavior:** provide a shared backend service for other modules to create per-user in-app notifications. The demo admin composer manually sends a notification to a previewed role, the super-admin account, or all active accounts; fan-out is transactional and audited, and each user owns their notification read state. Announcement publishing and event-triggered sends are separate integrations. Email, push, scheduled delivery, and background processing are not included in the MVP.
+
+**Depends on:** identity and event/registration/attendance/certificate/support events.
+
+## Suggestions and Query Management
+
+**Owns:** student-submitted suggestions/questions, triage, assignment, staff responses, and resolution.
+
+**Behavior:** keep requests private to the submitter and authorized support roles; record status and response history; avoid exposing records through public event APIs.
+
+**Depends on:** identity, notification, audit.
+
+**Recommendation:** begin with signed-in student submissions. Anonymous reporting needs separate abuse/privacy rules.
+
+## Reporting and Administration
+
+**Owns:** authorized operational summaries, exports, and non-secret settings.
+
+**Behavior:** reports derive from source records and publish their definitions (for example, registered vs. attended). Exports must be scoped and audited. Secrets and credentials are configured outside the application database; do not place secrets in settings rows.
+
+**Depends on:** scoped access to the modules being reported.
+
+## Cross-Module State Ownership
+
+| Fact | Owning module/source |
+| --- | --- |
+| Who the user is and whether their account is active | Identity |
+| Student verification status and student profile | Identity/student profile |
+| Event visibility, dates, and lifecycle | Event |
+| Whether a student has a place or waitlist position | Registration |
+| Whether a student checked in | Attendance |
+| Whether a certificate is valid | Certificates |
+| File metadata and media visibility | Media/file storage |
+| Whether a user's notification is read | Notification |
+| Support request status and correspondence | Suggestions/queries |
+
+## Proposed State Lifecycles
+
+These are recommended initial state names and transitions, not finalized API constants. Reject invalid transitions in the backend and record actor/reason where appropriate.
+
+| Entity | Proposed states and typical transitions |
+| --- | --- |
+| Account | `pending_verification` → `active`; active accounts may be `suspended` or `deactivated`; reactivation requires an authorized action. Verification status is tracked separately from account status. |
+| Event | `draft` → `published` → `cancelled` or `archived`; a draft may be archived. Publishing requires valid schedule and registration settings. Reopening cancelled events needs an explicit policy. |
+| Registration | `pending_approval` → `confirmed` or `rejected`; `confirmed` → `cancelled`; when enabled, `waitlisted` → `confirmed` after promotion or `cancelled`. Registration retries must respect the unique event/student record and retain history. |
+| Attendance session | `open` → `closed`; closed sessions reject new QR check-ins. Reopening requires an authorized, audited action if permitted. |
+| Attendance record | `present` may be corrected or voided only through an authorized reasoned correction; retain the effective state and correction history. |
+| Certificate | `issued` → `revoked` or `superseded`; a reissue creates a traceable replacement and invalidates the old verification code. |
+| Support request | `open` → `triaged` → `in_progress` or `waiting_on_student` → `resolved` → `closed`; reopening policy is configurable and must be approved. |
+| Notification | Unread until the recipient marks it read. Read state belongs to the individual recipient. |
+

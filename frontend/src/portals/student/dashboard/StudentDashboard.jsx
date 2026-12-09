@@ -135,7 +135,7 @@ export function StudentDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link to="/student/upcoming" className="btn-vibrant shimmer-surface px-4 py-2.5 text-xs">
+            <Link to="/student/events" className="btn-vibrant shimmer-surface px-4 py-2.5 text-xs">
               <span>Explore Events</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -231,7 +231,7 @@ export function StudentDashboard() {
                     )}
                   </button>
                   <Link
-                    to="/student/current"
+                    to="/student/events"
                     className="btn-ghost px-3 py-2 text-xs text-center"
                   >
                     Session Details
@@ -265,8 +265,8 @@ export function StudentDashboard() {
                       style={
                         active
                           ? {
-                              background: 'linear-gradient(135deg, var(--orange), #FF3D71)',
-                              color: '#FFFFFF',
+                              background: 'var(--grad-primary)',
+                              color: 'var(--on-accent)',
                             }
                           : {
                               background: 'var(--surface-alt)',
@@ -381,9 +381,7 @@ export function StudentDashboard() {
             </div>
             <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
               {[
-                { to: '/student/upcoming', label: 'Upcoming Events', color: 'var(--cyan)' },
-                { to: '/student/current', label: 'Current Events (Live)', color: 'var(--emerald)' },
-                { to: '/student/registration', label: 'Event Registration', color: 'var(--orange)' },
+                { to: '/student/events', label: 'Monthly Events', color: 'var(--orange)' },
                 { to: '/student/pass', label: 'Event Pass', color: 'var(--gold)' },
                 { to: '/student/gallery', label: 'Event Gallery', color: 'var(--violet)' },
                 { to: '/student/certificates', label: 'My Certificates', color: 'var(--pink)' },

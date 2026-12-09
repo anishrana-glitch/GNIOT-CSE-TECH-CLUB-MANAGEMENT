@@ -45,6 +45,19 @@
   --glow-orange: 0 0 28px rgba(255, 107, 0, 0.26);
   --glow-cyan: 0 0 28px rgba(34, 211, 238, 0.22);
   --glow-violet: 0 0 28px rgba(139, 92, 246, 0.24);
+
+  /* Gradient + on-accent tokens (default values = the original hard-coded colours).
+     Declared once here; var() inside resolves per theme. The student portal overrides
+     these in styles/student-theme.css. */
+  --on-accent: #ffffff;
+  --grad-primary: linear-gradient(135deg, var(--orange), #ff3d71);
+  --grad-secondary: linear-gradient(135deg, #06b6d4, #7c3aed);
+  --grad-orange: linear-gradient(135deg, #ff6b00, #ff3d71);
+  --grad-cyan: linear-gradient(135deg, #06b6d4, #3b82f6);
+  --grad-violet: linear-gradient(135deg, #8b5cf6, #ec4899);
+  --grad-emerald: linear-gradient(135deg, #10b981, #06b6d4);
+  --grad-gold: linear-gradient(135deg, #ffb800, #ff6b00);
+  --grad-pink: linear-gradient(135deg, #ec4899, #8b5cf6);
   color-scheme: dark;
 }
 
@@ -160,8 +173,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--orange), #ff3d71);
-  color: #ffffff;
+  background: var(--grad-primary);
+  color: var(--on-accent);
   border: none;
   border-radius: 10px;
   font-weight: 600;
@@ -184,8 +197,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #06b6d4, #7c3aed);
-  color: #ffffff;
+  background: var(--grad-secondary);
+  color: var(--on-accent);
   border: none;
   border-radius: 10px;
   font-weight: 600;

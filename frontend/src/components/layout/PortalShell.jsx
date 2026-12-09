@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   GraduationCap,
   Home,
+  LogOut,
   RotateCcw,
   Sparkles,
   Check,
@@ -18,6 +19,97 @@ import { useTheme } from '../../context/ThemeContext';
 import { useClubData } from '../../context/ClubDataContext';
 import { useToast } from '../../context/ToastContext';
 import { BrandMark } from '../common/BrandMark';
+import apiClient from '../../services/apiClient';
+
+function apiErrorMessage(error, fallback) {
+  const detail = error.response?.data?.detail;
+  if (Array.isArray(detail)) {
+    return detail.map((issue) => issue.msg).join(' ');
+  }
+  return detail || fallback;
+}
+
+function NotificationPopover({
+  isOpen,
+  mobile = false,
+  unreadCount,
+  notifications,
+  authToken,
+  error,
+  onMarkAllRead,
+  onSelect,
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className={`absolute ${mobile ? 'right-0 top-11 max-w-[calc(100vw-2rem)]' : 'right-0 top-12'} w-80 rounded-2xl border shadow-2xl z-50 overflow-hidden anim-modal-enter`}
+      style={{ background: 'var(--surface)', borderColor: 'var(--border-strong)' }}
+    >
+      <div
+        className="px-4 py-3 border-b flex items-center justify-between"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        <span className="text-xs font-bold flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--gold)' }} />
+          Notifications ({unreadCount})
+        </span>
+        <button
+          type="button"
+          onClick={onMarkAllRead}
+          className="text-[11px] font-medium flex items-center gap-1 hover:underline"
+          style={{ color: 'var(--cyan)' }}
+        >
+          <Check className="w-3 h-3" />
+          Mark read
+        </button>
+      </div>
+      <div className="divide-y max-h-72 overflow-y-auto" style={{ borderColor: 'var(--border)' }}>
+        {error && (
+          <p role="alert" className="px-4 py-3 text-xs" style={{ color: 'var(--danger)' }}>
+            {error}
+          </p>
+        )}
+        {notifications.length === 0 && !error && (
+          <p className="px-4 py-5 text-xs" style={{ color: 'var(--text-mute)' }}>
+            No notifications yet.
+          </p>
+        )}
+        {notifications.slice(0, 5).map((notification) => (
+          <button
+            key={notification.id}
+            type="button"
+            onClick={() => onSelect(notification)}
+            className="w-full text-left px-4 py-3 text-xs transition hover:opacity-85 flex items-start gap-2.5"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <span
+              className="w-2 h-2 rounded-full mt-1 shrink-0"
+              style={{
+                background: (authToken ? !notification.read_at : notification.unread)
+                  ? 'var(--orange)'
+                  : 'var(--border-strong)',
+              }}
+            />
+            <div>
+              <div className="font-medium leading-snug">{notification.title}</div>
+              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-mute)' }}>
+                {notification.created_at
+                  ? new Date(notification.created_at).toLocaleString()
+                  : notification.time}
+              </div>
+              {notification.body && (
+                <div className="mt-1 text-[11px] leading-relaxed line-clamp-2" style={{ color: 'var(--text-mute)' }}>
+                  {notification.body}
+                </div>
+              )}
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function PortalShell({
   portalType = 'student',
@@ -36,9 +128,15 @@ export function PortalShell({
   const { showToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
+  const authToken = localStorage.getItem('gniot_auth_token');
 
   const [drawerPath, setDrawerPath] = useState(null);
   const [notifPath, setNotifPath] = useState(null);
+  const [accountNotifications, setAccountNotifications] = useState(
+    authToken ? [] : null
+  );
+  const [accountUnreadCount, setAccountUnreadCount] = useState(0);
+  const [notificationError, setNotificationError] = useState('');
 
   const drawerOpen = drawerPath === location.pathname;
   const notifOpen = notifPath === location.pathname;
@@ -53,8 +151,23 @@ export function PortalShell({
   const currentItem =
     allItems.find((item) => location.pathname === item.to) || allItems[0];
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  const visibleNotifications = authToken
+    ? accountNotifications || []
+    : notifications;
+  const unreadCount = authToken
+    ? accountUnreadCount
+    : visibleNotifications.filter((notification) => notification.unread).length;
   const pendingJoinCount = joinRequests.filter((r) => r.status === 'pending').length;
+  const refreshAccountNotifications = useCallback(async () => {
+    try {
+      const { data } = await apiClient.get('/notifications', { params: { page_size: 5 } });
+      setAccountNotifications(data.items);
+      setAccountUnreadCount(data.unread_count);
+      setNotificationError('');
+    } catch (error) {
+      setNotificationError(apiErrorMessage(error, 'Could not load your notifications.'));
+    }
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -67,9 +180,91 @@ export function PortalShell({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    if (!authToken) {
+      return undefined;
+    }
+
+    const initialRefreshId = window.setTimeout(refreshAccountNotifications, 0);
+    const intervalId = window.setInterval(refreshAccountNotifications, 15000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refreshAccountNotifications();
+    };
+    window.addEventListener('notification-inbox-refresh', refreshAccountNotifications);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      window.clearTimeout(initialRefreshId);
+      window.clearInterval(intervalId);
+      window.removeEventListener('notification-inbox-refresh', refreshAccountNotifications);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [authToken, refreshAccountNotifications]);
+
+  const handleMarkAllNotificationsRead = async () => {
+    if (!authToken) {
+      markAllNotificationsRead();
+      return;
+    }
+    try {
+      await apiClient.post('/notifications/mark-all-read');
+      setAccountNotifications((current) =>
+        (current || []).map((notification) => ({
+          ...notification,
+          read_at: notification.read_at || new Date().toISOString(),
+        }))
+      );
+      setAccountUnreadCount(0);
+      setNotificationError('');
+    } catch (error) {
+      setNotificationError(apiErrorMessage(error, 'Could not mark notifications as read.'));
+    }
+  };
+
+  const handleNotificationClick = async (notification) => {
+    if (authToken && !notification.read_at) {
+      try {
+        await apiClient.post('/notifications/mark-read', {
+          notification_ids: [notification.id],
+        });
+        setAccountNotifications((current) =>
+          (current || []).map((item) =>
+            item.id === notification.id
+              ? { ...item, read_at: new Date().toISOString() }
+              : item
+          )
+        );
+        if (!notification.read_at) {
+          setAccountUnreadCount((count) => Math.max(0, count - 1));
+        }
+        setNotificationError('');
+      } catch (error) {
+        setNotificationError(apiErrorMessage(error, 'Could not mark this notification as read.'));
+        return;
+      }
+    }
+    setNotifOpen(false);
+    if (authToken && notification.action_url) {
+      navigate(notification.action_url);
+    } else if (!authToken && !isAdmin && notification.target) {
+      navigate(`/student/${notification.target}`);
+    }
+  };
+
+  const toggleNotifications = () => {
+    const opening = !notifOpen;
+    setNotifOpen(opening);
+    if (opening && authToken) refreshAccountNotifications();
+  };
+
   const handleReset = () => {
     resetDemoData();
     showToast('Demo state reset to default seed data', 'info');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('gniot_auth_token');
+    showToast('Signed out', 'info');
+    navigate('/');
   };
 
   return (
@@ -279,7 +474,7 @@ export function PortalShell({
       <div className="flex-1 min-w-0 flex flex-col relative z-10">
         {/* DESKTOP STICKY HEADER */}
         <header
-          className="hidden lg:flex h-16 px-8 border-b sticky top-0 z-25 items-center justify-between gap-4 glass-panel"
+          className="hidden lg:flex h-16 px-8 border-b sticky top-0 z-30 items-center justify-between gap-4 glass-panel"
           style={{ borderColor: 'var(--border)' }}
         >
           <div className="flex items-center gap-2 text-xs">
@@ -296,7 +491,7 @@ export function PortalShell({
             {/* Notification Bell */}
             <button
               type="button"
-              onClick={() => setNotifOpen((prev) => !prev)}
+              onClick={toggleNotifications}
               aria-label="Notifications"
               className="btn-ghost w-9 h-9 relative"
             >
@@ -309,61 +504,15 @@ export function PortalShell({
               )}
             </button>
 
-            {notifOpen && (
-              <div
-                className="absolute right-0 top-12 w-80 rounded-2xl border shadow-2xl z-50 overflow-hidden anim-modal-enter"
-                style={{
-                  background: 'var(--surface)',
-                  borderColor: 'var(--border-strong)',
-                }}
-              >
-                <div
-                  className="px-4 py-3 border-b flex items-center justify-between"
-                  style={{ borderColor: 'var(--border)' }}
-                >
-                  <span className="text-xs font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--gold)' }} />
-                    Notifications ({unreadCount})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={markAllNotificationsRead}
-                    className="text-[11px] font-medium flex items-center gap-1 hover:underline"
-                    style={{ color: 'var(--cyan)' }}
-                  >
-                    <Check className="w-3 h-3" />
-                    Mark read
-                  </button>
-                </div>
-                <div className="divide-y max-h-72 overflow-y-auto" style={{ borderColor: 'var(--border)' }}>
-                  {notifications.slice(0, 5).map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => {
-                        setNotifOpen(false);
-                        if (!isAdmin && n.target) navigate(`/student/${n.target}`);
-                      }}
-                      className="w-full text-left px-4 py-3 text-xs transition hover:opacity-85 flex items-start gap-2.5"
-                      style={{ borderColor: 'var(--border)' }}
-                    >
-                      <span
-                        className="w-2 h-2 rounded-full mt-1 shrink-0"
-                        style={{
-                          background: n.unread ? 'var(--orange)' : 'var(--border-strong)',
-                        }}
-                      />
-                      <div>
-                        <div className="font-medium leading-snug">{n.title}</div>
-                        <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-mute)' }}>
-                          {n.time}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            <NotificationPopover
+              isOpen={notifOpen}
+              unreadCount={unreadCount}
+              notifications={visibleNotifications}
+              authToken={authToken}
+              error={notificationError}
+              onMarkAllRead={handleMarkAllNotificationsRead}
+              onSelect={handleNotificationClick}
+            />
 
             {/* Quick Action Pill */}
             {!isAdmin ? (
@@ -422,6 +571,17 @@ export function PortalShell({
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
+            {authToken && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign out"
+                aria-label="Sign out"
+                className="btn-ghost w-9 h-9"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </header>
 
@@ -454,6 +614,33 @@ export function PortalShell({
             >
               <QrCode className="w-4 h-4" />
             </Link>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={toggleNotifications}
+                aria-label="Notifications"
+                aria-expanded={notifOpen}
+                className="btn-ghost w-9 h-9 relative"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span
+                    className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                    style={{ background: 'var(--orange)' }}
+                  />
+                )}
+              </button>
+              <NotificationPopover
+                isOpen={notifOpen}
+                mobile
+                unreadCount={unreadCount}
+                notifications={visibleNotifications}
+                authToken={authToken}
+                error={notificationError}
+                onMarkAllRead={handleMarkAllNotificationsRead}
+                onSelect={handleNotificationClick}
+              />
+            </div>
             <button
               type="button"
               onClick={toggleTheme}
@@ -470,6 +657,16 @@ export function PortalShell({
             >
               <Menu className="w-4 h-4" />
             </button>
+            {authToken && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Sign out"
+                className="btn-ghost w-9 h-9"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </header>
 

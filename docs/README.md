@@ -1,31 +1,24 @@
-# Documentation
+# Project Documentation
 
-This directory contains project documentation that is intended to remain useful as the repository evolves.
+This directory is the home for project documentation. The architecture pages below describe a proposed target design for team review; they are not evidence that the features or database already exist. Decisions marked **Proposed** require project approval before implementation.
 
-## Team Documentation
+## Architecture and Product Behavior
 
-- [Team Onboarding](TEAM_ONBOARDING.md)
+1. [Architecture overview](./ARCHITECTURE.md) - system boundaries, layers, security principles, and deployment shape.
+2. [User flows](./USER_FLOWS.md) - proposed student, administrator, and public flows with expected outcomes.
+3. [Module behavior](./MODULES.md) - module responsibilities, boundaries, dependencies, and key rules.
+4. [Conceptual MySQL model](./DATABASE.md) - entities, relationships, invariants, and operational guidance.
+5. [Open decisions](./DECISIONS.md) - recommendations that need approval before they become implementation contracts.
 
-The hierarchical workstream branching rules are internal team guidance in `TEAM_ONBOARDING.md`; they are not a mandatory ownership structure for external contributors.
+## Team and Development
 
-## Developer Workflow
+- [Team onboarding](./TEAM_ONBOARDING.md) - internal responsibilities, workstream hierarchy, Git workflow, and MVP scope.
+- Frontend and backend dependency management is documented in the root [README](../README.md) and [contribution guide](../CONTRIBUTING.md).
+- The root `Makefile` provides common setup, development, test, and build targets; run `make help`.
 
-- The frontend uses npm with `frontend/package.json` and `frontend/package-lock.json`.
-- The backend uses Python requirements files with `backend/.venv/` as a local virtual environment.
-- The root `Makefile` provides common setup, development, test, and build commands.
-- Run `make help` for available targets and see the root README for Windows and Unix-like setup instructions.
+## Documentation Rules
 
-## Future Documentation Areas
-
-Add documentation to these locations when the relevant work is established:
-
-- `docs/architecture/` - system and component architecture
-- `docs/database/` - schema, migrations, and data conventions
-- `docs/api/` - API usage and endpoint documentation
-- `docs/frontend/` - frontend structure and implementation conventions
-- `docs/backend/` - backend structure and implementation conventions
-- `docs/deployment/` - deployment and infrastructure procedures
-- `docs/development/` - local setup and developer workflows
-- `docs/decisions/` - approved architecture decision records
-
-Do not create placeholder documents for areas that do not yet have content. Keep documentation synchronized with implementation and clearly label proposed or under-development features.
+- Treat architecture and data design as proposals until the decisions are approved and recorded.
+- Update the relevant flow, module, database, and decision pages together when behavior changes.
+- Keep these documents aligned with the implementation; call out implemented, planned, and undecided behavior separately.
+- Add future API, deployment, or detailed design documents here only when there is established content to document.

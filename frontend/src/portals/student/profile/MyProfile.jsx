@@ -184,7 +184,7 @@ export function MyProfile() {
                   style={{
                     background: 'var(--cyan-soft)',
                     color: 'var(--cyan)',
-                    border: '1px solid rgba(34, 211, 238, 0.28)',
+                    border: '1px solid color-mix(in srgb, var(--cyan) 28%, transparent)',
                   }}
                 >
                   <span>{sk}</span>
@@ -239,7 +239,7 @@ export function MyProfile() {
                 type="checkbox"
                 checked={notifyEvents}
                 onChange={(e) => setNotifyEvents(e.target.checked)}
-                className="w-4 h-4 accent-[#FF6B00]"
+                className="w-4 h-4 accent-[var(--orange)]"
               />
               <span>Upcoming workshop &amp; hackathon announcements</span>
             </label>
@@ -248,7 +248,7 @@ export function MyProfile() {
                 type="checkbox"
                 checked={notifyCheckIn}
                 onChange={(e) => setNotifyCheckIn(e.target.checked)}
-                className="w-4 h-4 accent-[#FF6B00]"
+                className="w-4 h-4 accent-[var(--orange)]"
               />
               <span>Room check-in &amp; seat assignment alerts</span>
             </label>
