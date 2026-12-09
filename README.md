@@ -33,7 +33,8 @@ These access levels describe the product direction. Features that are not yet pr
 - Registration management and administrative reporting
 - PWA installation (P1)
 - Attendance and QR-based attendance (P1; attendance design is not yet finalized)
-- Certificate generation and background jobs (P2)
+- Certificate workflows: a standalone system and partial club API exist, but the approved website integration is not implemented yet
+- Background jobs (P2 proposal; Redis and Celery are not configured)
 
 ## Technology Stack
 
@@ -65,43 +66,35 @@ These access levels describe the product direction. Features that are not yet pr
 ### Data and infrastructure
 
 - MySQL 8
-- Docker for deployment
+- Docker Compose + MySQL 8 is the approved team development standard; the root Compose configuration is not yet present
+- SQLite is reserved for isolated tests; the legacy media API and standalone certificate app have separate database configurations
 - Redis and Celery are proposed for Phase 2 background jobs
-- Pytest and Vitest are the agreed test tools
+- Pytest is used for backend tests; Vitest is the agreed frontend test tool but is not configured in the frontend package yet
 
 Additional frameworks should not be introduced without project approval.
 
 ## Repository Structure
 
 ```text
-backend/                  Python, FastAPI, SQLAlchemy, Alembic, Pydantic, and MySQL 8.
+backend/                  Python, FastAPI, SQLAlchemy, Alembic, and Pydantic
   app/
     api/v1/               FastAPI API modules
     main.py               FastAPI application entry point
+    event_certificate/    Separate legacy certificate application; not integrated into the root website
   requirements.txt        Runtime dependencies only
   requirements-dev.txt    Development AND runtime dependencies
-frontend/                 React, Vite, Tailwind CSS, Axios or Fetch, TanStack Query, React Hook Form, Zod, FullCalendar, & Vite PWA.
+frontend/                 React and Vite application
   src/
   public/
   package.json
   package-lock.json
-docs/
-  architecture/
-  database/
-  api/
-  frontend/
-  backend/
-  deployment/
-  development/
-  decisions/
-  TEAM_ONBOARDING.md
-  README.md
+docs/                     Current architecture, database, API, decision, and onboarding documents
 .github/                 Context management
   instructions/
   ISSUE_TEMPLATE/
 ```
 
-The proposed documentation folders may be created as needed; only existing documentation should be treated as current project guidance.
+The standalone certificate application has its own frontend, Python API, database configuration, and Docker Compose file. Its Compose file does not configure the root club website.
 
 ## Development Setup
 
@@ -109,12 +102,12 @@ Prerequisites:
 
 - Node.js and npm
 - Python 3
-- MySQL 8 for database-backed development
+- Docker with Docker Compose v2
 - Git
 - GNU Make if using the root Makefile
 - An existing Node.js package-lock file for reproducible frontend installs
 
-Clone the repository and use the setup instructions below.
+The team approved Docker Compose with MySQL 8 as the database-backed development standard, but this repository does not yet contain a root Compose configuration. A reproducible Compose-based full-stack setup is still pending. Do not use an arbitrary host database for shared development.
 
 ## Dependency Management
 
@@ -165,6 +158,7 @@ Windows PowerShell:
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
@@ -173,6 +167,7 @@ Windows Command Prompt:
 ```bat
 .\.venv\Scripts\activate.bat
 python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
@@ -181,6 +176,7 @@ Linux or macOS:
 ```bash
 source .venv/bin/activate
 python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
@@ -191,6 +187,8 @@ The existing backend health endpoints are:
 - `GET /`
 - `GET /api/v1/health`
 
+The club API requires `DATABASE_URL` and a `SECRET_KEY` of at least 32 characters. A database server must be running separately; the root repository currently has no Compose configuration to start the approved MySQL 8 service. The health endpoint is static and does not verify database connectivity or migration state.
+
 ## Media Management Module
 
 The module is available in the existing portals:
@@ -199,9 +197,7 @@ The module is available in the existing portals:
 - Student: `/student/gallery`
 - Public link: `/shared/gallery/:token`
 
-FastAPI stores media metadata in SQLite and uploaded files under
-`backend/uploads/`. This supports local development; production can replace
-SQLite with MySQL and local files with S3 or Cloudinary.
+The legacy `/api/v1/media` routes in `backend/app/main.py` store metadata in a separate SQLite database and uploaded files under `backend/uploads/`. This database is independent of the SQLAlchemy/Alembic database used by the versioned club API. A separate SQLAlchemy-backed `/api/v1/gallery` route also exists; these media paths have not yet been consolidated.
 
 Media API endpoints include dashboard and gallery statistics, multi-file
 upload, approval/rejection, visibility sharing, individual downloads,
@@ -211,18 +207,22 @@ Supported uploads are JPEG, PNG, WEBP, and GIF images up to 20 MB, plus MP4,
 WEBM, and QuickTime videos up to 100 MB. Uploads remain pending until approved.
 Public and shared galleries expose only approved media.
 
-The current prototype does not include an implemented login system. The media
-frontend sends demo `X-Role` and `X-User` headers. Before production, connect
-these endpoints to the project's JWT authentication and real event-assignment
-RBAC; do not treat demo headers as authentication.
+The media frontend sends demo `X-Role` and `X-User` headers to the legacy media routes; these headers are not authentication. Before production, connect those routes to the project's authentication and event-assignment permissions.
 
 ## Environment Configuration
 
-No root or backend `.env.example` file is currently present. Database and application environment variables must not be committed. When environment examples are added, copy the documented `.env.example` to `.env` and replace placeholder values locally.
+No root or backend `.env.example` file is currently present. The club API requires `DATABASE_URL` and `SECRET_KEY`; database and application environment variables must not be committed. Keep local values in an ignored `.env` file and replace placeholders locally.
 
 ## Project Status
 
-The repository contains an initial React/Vite frontend and a minimal FastAPI application. Core MVP modules are under development or planned and should not be described as complete until implemented and tested.
+The repository contains a React/Vite frontend and a FastAPI application with mounted, versioned routes for authentication, events, students, registrations, certificates, attendance, profiles, gallery, and notifications. SQLAlchemy models and Alembic migrations exist, but the API's presence does not mean every module is complete or used by the frontend:
+
+- The frontend's shared club data, event and certificate screens currently use seeded data and `localStorage`; notifications is connected to the API.
+- The root certificate API is partial. A separate Next.js/Python application remains under `backend/app/event_certificate/`, with its own authentication, database, and certificate workflows. Website integration is an approved direction but is not present in this checkout; standalone data will not be migrated.
+- The legacy media API uses a separate SQLite database and demo headers, while `/api/v1/gallery` is a separate SQLAlchemy route.
+- Docker Compose + MySQL 8 is the approved team development standard, but root Compose configuration is pending. SQLite is for isolated tests only.
+
+Run the API server and Vite frontend as separate processes. Database-backed API use additionally requires the configured database and applied Alembic migrations; the health endpoint alone does not establish that the database is ready.
 
 ## Contributing
 

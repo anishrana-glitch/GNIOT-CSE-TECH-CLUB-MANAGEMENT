@@ -1,8 +1,10 @@
 # Database Prototype: ER Diagrams and Comparison
 
-This document compares the database represented by the backend SQLAlchemy models with the recommended conceptual model in [DATABASE.md](./DATABASE.md). The first diagram reflects the models currently registered in `backend/app/models/`; the second reflects the planned entities and relationships in `DATABASE.md`.
+This document compares the database represented by the club backend's SQLAlchemy models with the requirements-based conceptual model in [DATABASE.md](./DATABASE.md). The first diagram reflects the model registry in this checkout; the second reflects the proposed entities and relationships in `DATABASE.md`.
 
-These are model-level diagrams, not a live inspection of a deployed database. The planned diagram is a proposal, not an approved migration target.
+These are model-level diagrams, not a live inspection of a deployed database. They do not prove which migrations have been applied or what data exists. The conceptual diagram is a proposal, not an approved migration target.
+
+The separate `backend/app/event_certificate/` application has its own MySQL tables and is not represented in this club-backend model diagram. Certificate data from that application is not planned for migration.
 
 ## Current backend model
 
@@ -363,7 +365,7 @@ erDiagram
 
 | Area | Backend models currently present | Planned model in `DATABASE.md` |
 | --- | --- | --- |
-| Status | SQLAlchemy models and migrations are present in the repository. | Recommended conceptual schema; not an approved schema or migration target. Its statement that no models or migrations exist is outdated for this repository. |
+| Status | SQLAlchemy model classes and Alembic migrations are present in the repository; this is a code snapshot, not deployed-schema evidence. | Requirements-based conceptual schema; not an approved schema or migration target. |
 | IDs and timestamps | Models use integer IDs and a shared timestamp mixin; field declarations use timezone-aware datetimes where defined. | Recommends unsigned `BIGINT` IDs and UTC `DATETIME(6)` timestamps. |
 | Student registration | Contains both `registrations` (linked to `student_profiles`) and `event_registrations` (linked to `users`). | Defines one `event_registrations` model linked to the user. |
 | Attendance | Has event attendance sessions and records; sessions contain `qr_code_data`. Records are unique per session and student. | Adds hashed, expiring/revocable QR-token records and append-only correction history. |
@@ -372,5 +374,6 @@ erDiagram
 | Notifications | Stores user notifications with a polymorphic related-entity type and ID; the manual notification demo stores one row per recipient and does not create announcement records. | Adds optional per-channel delivery records, which remain deferred until a non-in-app channel is approved. |
 | Other planned tables | No import-batch or system-settings model is registered. | Proposes optional `student_import_batches` and `system_settings`. |
 | Prototype-only detail | Has fields such as `college_id`, `roll_no`, `seat`, and notification `action_url`; certificate reissues link to a prior certificate. | Keeps profile fields subject to policy approval and does not specify those implementation details in the diagrammed relationships. |
+| Certificate applications | The club backend has its own certificate models and API. The standalone Campus Certificate Desk has a separate schema and remains outside this model registry. | The approved integration will reuse club events, registrations, attendance, and shared authentication while retaining template review and SMTP delivery. Existing standalone certificate data, templates, uploaded designs, and sender accounts will not be migrated. |
 
 The backend is therefore a partial implementation with some additional transitional and implementation-specific structures; it is not a direct realization of every planned entity. In particular, reconcile the two registration tables and decide on the attendance, certificate-template, media, and notification differences before treating the conceptual model as the migration target.

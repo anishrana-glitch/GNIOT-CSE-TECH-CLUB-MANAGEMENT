@@ -1,6 +1,8 @@
 # Conceptual MySQL Data Model
 
-**Status:** Recommended conceptual model, not a complete or authoritative migration target. SQLAlchemy models and Alembic migrations are partially implemented; compare them with [the prototype and current implementation differences](./DB_PROTOTYPE.md). Confirm [Open decisions](./DECISIONS.md) before adding behavior outside an approved MVP.
+**Status:** Requirements-based conceptual target, not a current implementation snapshot or authoritative migration target. The registered SQLAlchemy models and migration history are summarized separately in [DB_PROTOTYPE.md](./DB_PROTOTYPE.md). This document captures desired domain concepts; it does not mean every entity, relationship, or rule here has been approved or implemented.
+
+The team approved Docker Compose with MySQL 8 as the standard database-backed development environment, with SQLite reserved for isolated tests. The root Compose configuration is still pending. The separate certificate application has its own schema and uploaded assets; its existing data, templates, and sender accounts will not be migrated as part of the approved integration.
 
 ## Database Conventions
 
@@ -144,13 +146,15 @@ erDiagram
 
 ## Docker and Operations
 
+- Use Docker Compose with MySQL 8 for team development; this is approved project direction, but root Compose configuration has not yet been added.
+- Keep SQLite to isolated tests; do not treat the tracked `backend/dev.db` or legacy media SQLite database as the team development database.
 - Run MySQL as a separate service/container with a named persistent volume; never rely on the writable container layer for database persistence.
 - Keep application and migration credentials least-privileged and separate from administrative credentials.
 - Apply schema migrations as a controlled deployment step; do not have every API replica independently create or mutate schema at startup.
 - Back up the database and separately back up file/object storage; test restore procedures.
 - Keep database ports private in deployed environments. Local developer exposure is a separate configuration decision.
-- A Docker Compose file, production topology, backup schedule, and file-storage provider are not yet established.
+- Root Compose configuration, production topology, backup schedule, and file-storage provider are not yet established.
 
 ## Not Yet in the Initial Model
 
-No payment/fee records, face templates, geolocation history, external SSO integration, Redis/Celery task tables, or email credentials are proposed for the MVP schema. Add them only after product, security, and operational approval.
+No payment/fee records, face templates, geolocation history, external SSO integration, or Redis/Celery task tables are proposed for the MVP schema. The conceptual model does not yet include storage for SMTP sender accounts; the approved certificate workflow requires a fresh, reviewed design for those credentials, without migrating standalone accounts. Add any additional data structures only after product, security, and operational approval.

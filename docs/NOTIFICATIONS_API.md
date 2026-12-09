@@ -13,70 +13,47 @@ This document describes the implemented in-app notification API, the shared back
 
 ## Run locally
 
-SQLite is used for local development and does not require a separate database server.
+The approved team database standard is Docker Compose with MySQL 8; SQLite is reserved for isolated tests. The root repository does not yet include a Compose configuration, so a reproducible local database setup under the approved standard is pending. The separate Compose file under `backend/app/event_certificate/` belongs to the standalone certificate application and must not be used as the club API database.
 
-### 1. Install backend dependencies
+After the root Compose configuration is added and MySQL is available, the club API setup is:
 
-From the repository root, create and activate a virtual environment and install the backend packages:
+1. From `backend/`, create/activate `.venv` and install the required packages:
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend\requirements.txt
-```
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt -r requirements-dev.txt
+   ```
 
-If the virtual environment already exists, activate it and continue.
+2. Set `DATABASE_URL` to the MySQL 8 service provided by the root Compose configuration and configure a private `SECRET_KEY` of at least 32 characters. Keep both out of source control. The repository currently has no root/backend `.env.example`.
 
-### 2. Configure the backend
+3. From `backend/`, apply migrations and bootstrap the first super-admin:
 
-Create `backend/.env` with:
+   ```powershell
+   python -m alembic upgrade head
+   python -m app.bootstrap_super_admin
+   ```
 
-```dotenv
-DATABASE_URL=sqlite:///./dev.db
-SECRET_KEY=<a-random-secret-at-least-32-characters-long>
-```
+   The bootstrap command asks for the first super-admin email and prompts for a password without displaying it. The password must be 16-72 UTF-8 bytes. If the email already belongs to an active account, the script requires confirmation before granting super-admin access.
 
-Generate a secret with:
+4. Start the FastAPI server from `backend/`:
 
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
+   ```powershell
+   python -m uvicorn app.main:app --reload
+   ```
 
-Keep the generated value private and do not commit `.env`. The relative SQLite URL stores the database at `backend/dev.db` when backend commands are run from `backend/`.
+   The API base URL is `http://127.0.0.1:8000/api/v1`. Interactive API documentation is at `http://127.0.0.1:8000/docs`.
 
-### 3. Migrate the database and create an admin
+5. In another terminal, start the frontend from `frontend/`:
 
-From the repository root:
+   ```powershell
+   npm.cmd ci
+   npm.cmd run dev
+   ```
 
-```powershell
-Set-Location backend
-python -m alembic upgrade head
-python -m app.bootstrap_super_admin
-```
+   Open the Vite URL (normally `http://localhost:5173`), sign in with the super-admin account, and open **Admin Console → Notifications**. Preview the audience before sending. Selecting **Super admin account** sends a notification to the signed-in admin, which can be seen in the header notification bell. The bell refreshes after a same-session send and polls for new notifications while signed in.
 
-The bootstrap command asks for the first super-admin email and prompts for a password without displaying it. The password must be 16-72 UTF-8 bytes. If the email already belongs to an active account, the script requires confirmation before granting super-admin access.
-
-### 4. Start the API and frontend
-
-Keep the API running in a terminal opened at `backend/`:
-
-```powershell
-python -m uvicorn app.main:app --reload
-```
-
-The API base URL is `http://127.0.0.1:8000/api/v1`. Check that it is running at `http://127.0.0.1:8000/api/v1/health`; interactive API documentation is at `http://127.0.0.1:8000/docs`.
-
-In another terminal, start the frontend from `frontend/`:
-
-```powershell
-Set-Location frontend
-npm.cmd install
-npm.cmd run dev
-```
-
-`npm.cmd install` is only needed when the frontend dependencies have not already been installed. Open the Vite URL (normally `http://localhost:5173`), sign in with the super-admin account, and open **Admin Console → Notifications**. Preview the audience before sending. Selecting **Super admin account** sends a notification to the signed-in admin, which can be seen in the header notification bell. The bell refreshes after a same-session send and polls for new notifications while signed in.
-
-The backend permits the default Vite origin `http://localhost:5173`. If Vite starts on a different port, update the CORS allowlist in `backend/app/main.py` for that development origin.
+Until the root Compose setup exists, the database-backed local run is not reproducible from this repository according to the approved team standard. The backend permits the default Vite origin `http://localhost:5173`; if Vite starts on a different port, update the CORS allowlist in `backend/app/main.py`.
 
 ## Authentication
 

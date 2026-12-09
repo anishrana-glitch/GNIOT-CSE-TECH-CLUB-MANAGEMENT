@@ -1,6 +1,6 @@
 # User Flows
 
-**Status:** Proposed behavior for discussion. These flows describe intended outcomes, not currently implemented functionality. Decisions identified as open must be approved before they become API or UI requirements.
+**Status:** Mostly proposed target behavior. The notifications flow has a working API-backed implementation; most other flows are not fully connected end-to-end. The root certificate API is partial, and the standalone certificate application remains separate from the club website. Decisions identified as open must be approved before they become API or UI requirements.
 
 ## Access Classes
 
@@ -56,6 +56,8 @@ flowchart TD
 
 ## Certificate
 
+The flow below is the approved integration target, not the current website behavior. The legacy Campus Certificate Desk has its own event/attendee database and separate admin credentials; it has not been integrated into the root frontend or shared authentication. Existing standalone data, templates, uploaded designs, and sender accounts will not be migrated.
+
 1. A staff member selects the event and eligible participants after attendance/eligibility review.
 2. The backend generates an individual PDF from an approved template and stores the file outside MySQL.
 3. The database records the recipient, event, template version, file key, issue time, and opaque verification code.
@@ -63,7 +65,7 @@ flowchart TD
 5. A verifier scans the certificate QR or enters its code; a public verification page returns only the minimum certificate validity details.
 6. Authorized staff may revoke or reissue a certificate; the action is recorded and the old code no longer validates as active.
 
-**Recommended default:** attendance-confirmed participation is the eligibility baseline, configurable per event if needed. Email delivery is optional and separate from issuance; certificate availability must not depend on email being configured.
+**Recommended default:** attendance-confirmed participation is the eligibility baseline, configurable per event if needed. SMTP delivery is a retained certificate workflow and remains separate from issuance; certificate availability should not depend on email delivery succeeding.
 
 ## Notifications
 
