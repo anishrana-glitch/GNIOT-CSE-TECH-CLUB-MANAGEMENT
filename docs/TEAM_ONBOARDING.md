@@ -173,6 +173,10 @@ Frontend dependencies are managed independently with npm; `package.json` declare
 
 From the repository root, use GNU Make for `make help`, `make install`, `make dev-frontend`, `make dev-backend`, `make test`, and `make build`. Run development servers in separate terminals. Windows, Linux, and macOS developers should not commit generated virtual environments or node modules.
 
+`make dev-backend` starts only the FastAPI process; it does not start a database or apply migrations. The backend requires `DATABASE_URL` and `SECRET_KEY`, and Alembic migrations must be applied before database-backed workflows are used. Docker Compose with MySQL 8 is the approved team development standard, but the root Compose configuration is still pending. SQLite is for isolated tests only; the standalone certificate app's Compose file is not the club website setup.
+
+The root frontend's shared club data and most event, registration, and certificate screens currently use seeded data and `localStorage`. Notifications is API-connected. The root FastAPI app has versioned routers and SQLAlchemy/Alembic support, but each module still needs end-to-end implementation and verification.
+
 ## MVP Scope
 
 ### P0 - Required for first release
@@ -187,12 +191,12 @@ From the repository root, use GNU Make for `make help`, `make install`, `make de
 - Student event registration
 - Event timelines
 - Registration management
-- Automated certificate generation
+- Integrated certificate workflows: the standalone Campus Certificate Desk exists, but website integration with shared authentication and club event/registration/attendance data is approved and pending
 
 ### P1 - Additional planned features
 
-- Attendance management
-- Notifications
+- Attendance management (backend routes/models exist; frontend integration remains incomplete)
+- Notifications (API-backed workflow exists)
 - Basic reporting
 - PWA installation
 - QR-based attendance, subject to an approved attendance design decision

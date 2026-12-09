@@ -1,6 +1,8 @@
 # Application Architecture
 
-**Status:** Proposed target architecture for review. The current backend is a FastAPI health-check scaffold; it does not yet include authentication, persistence, feature APIs, or database models. The frontend has React routes and portal UI, but those routes do not by themselves establish backend behavior or authorization.
+**Status:** Target architecture with a partial implementation. The repository has a real FastAPI application with versioned routers, SQLAlchemy models, Alembic migrations, and authentication. The React frontend is only partly connected: notifications uses the club API, while many event, registration, attendance, profile, and certificate screens still use seeded/local data. A mounted API route or model is not evidence that a workflow is complete.
+
+The certificate area is split: a partial root `/api/v1/certificates` API exists, while `backend/app/event_certificate/` remains a separate Next.js/Python application with its own authentication, database, and certificate workflows. Integrating the certificate workflows into the club frontend and shared access model is approved, but is not implemented in this checkout.
 
 ## Goals
 
@@ -54,11 +56,11 @@ The API owns:
 - Auditable administrative actions and student-data access controls.
 - Stable API responses that do not expose internal database fields or secrets.
 
-These are architectural recommendations. The repository contains partially implemented versioned API routes and database migrations; treat each module as incomplete until its contracts, authorization, and tests are verified.
+These are architectural recommendations. The repository contains versioned API routes and database migrations for several modules; treat each module as incomplete until its contracts, authorization, frontend integration, and tests are verified. The API also contains a legacy `/api/v1/media` implementation backed by a separate SQLite database and demo role headers, in addition to the SQLAlchemy-backed `/api/v1/gallery` route.
 
 ### MySQL
 
-MySQL 8 is the proposed system of record for users, permissions, event operations, attendance, certificates, media metadata, notifications, support requests, and audit history. SQLAlchemy models and Alembic migrations are partially implemented; compare the deployed model with the conceptual entities in [Conceptual MySQL model](./DATABASE.md) and [database prototype](./DB_PROTOTYPE.md) before treating the conceptual schema as authoritative.
+MySQL 8 is the intended system of record for users, permissions, event operations, attendance, certificates, media metadata, notifications, support requests, and audit history. SQLAlchemy models and Alembic migrations are partially implemented; compare the code model with the conceptual entities in [Conceptual MySQL model](./DATABASE.md) and [database prototype](./DB_PROTOTYPE.md) before treating the conceptual schema as authoritative. The current SQLAlchemy models do not prove which schema is deployed or whether a database has been migrated.
 
 ### File storage
 
@@ -66,7 +68,9 @@ Store references, ownership, MIME type, size, checksums, and lifecycle state in 
 
 ### Deployment boundary
 
-The intended containerized shape is a frontend web container, FastAPI container, and MySQL 8 container with persistent database storage. Local development may use Docker Compose once the team defines it. No Docker deployment or Compose configuration is currently established. Secrets belong in deployment environment/secret management, never in images or committed files. Redis/Celery may be evaluated for Phase 2.
+The approved team development direction is Docker Compose with MySQL 8. The root repository does not yet contain that Compose configuration, so the standard database-backed setup is not currently reproducible from the repo. The intended containerized deployment shape is a frontend web container, FastAPI container, and MySQL 8 container with persistent database storage. The standalone certificate application's Compose file is not the root website setup. Secrets belong in deployment environment/secret management, never in images or committed files. Redis/Celery may be evaluated for Phase 2.
+
+The club API requires `DATABASE_URL`; authentication also requires `SECRET_KEY`. Alembic migrations must be applied before database-backed API workflows are used. `GET /api/v1/health` is a static liveness response and does not check the database. Importing `backend/app/main.py` also initializes the separate SQLite database used by legacy media routes.
 
 ## Main Request Flow
 
@@ -106,6 +110,6 @@ For externally visible side effects (email, file generation, or delivery), persi
 3. Create migrations and database constraints for identity, events, and registrations.
 4. Connect existing frontend screens to versioned API contracts and protect access server-side.
 5. Add attendance, certificates, media, notifications, and support as cohesive modules.
-6. Define Docker development and deployment configuration, backups, and operational checks before deployment.
+6. Add the approved root Docker Compose + MySQL 8 development configuration, then define deployment backups and operational checks before deployment.
 
 Do not treat this sequence as a release commitment; prioritize against the approved MVP and team capacity.

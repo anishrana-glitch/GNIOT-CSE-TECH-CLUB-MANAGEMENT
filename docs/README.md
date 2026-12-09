@@ -1,6 +1,6 @@
 # Project Documentation
 
-This directory is the home for project documentation. The architecture pages below describe a proposed target design for team review; they are not evidence that the features or database already exist. Decisions marked **Proposed** require project approval before implementation.
+This directory is the home for project documentation. Some pages describe target behavior; they are not evidence that features or database structures exist. Check the implementation snapshot and decision status before using a proposal as a build contract. Rows marked **Open** require approval; rows marked approved record settled direction.
 
 ## Architecture and Product Behavior
 
@@ -8,11 +8,12 @@ This directory is the home for project documentation. The architecture pages bel
 2. [User flows](./USER_FLOWS.md) - proposed student, administrator, and public flows with expected outcomes.
 3. [Module behavior](./MODULES.md) - module responsibilities, boundaries, dependencies, and key rules.
 4. [Conceptual MySQL model](./DATABASE.md) - entities, relationships, invariants, and operational guidance.
-5. [Open decisions](./DECISIONS.md) - recommendations that need approval before they become implementation contracts.
+5. [Architecture decisions and open questions](./DECISIONS.md) - approved directions and recommendations that still need approval.
 
-## Implemented API Guides
+## API and implementation guides
 
 - [Notifications API](./NOTIFICATIONS_API.md) - current endpoints, audiences, shared backend service, and local setup/run instructions.
+- [Certificate systems and integration status](./CERTIFICATES_API.md) - distinguishes the partial club API from the separate legacy certificate app and records the approved integration direction.
 
 ## Team and Development
 
