@@ -18,6 +18,7 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 import { useClubData } from '../../context/ClubDataContext';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { BrandMark } from '../common/BrandMark';
 import apiClient from '../../services/apiClient';
 
@@ -126,6 +127,7 @@ export function PortalShell({
     resetDemoData,
   } = useClubData();
   const { showToast } = useToast();
+  const { logout, isGuest, sessionRole } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const authToken = localStorage.getItem('gniot_auth_token');
@@ -261,11 +263,14 @@ export function PortalShell({
     showToast('Demo state reset to default seed data', 'info');
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('gniot_auth_token');
+  const handleLogout = async () => {
+    await logout();
     showToast('Signed out', 'info');
     navigate('/');
   };
+
+  // Show the logout button for any real session (student or admin), not for guests.
+  const showLogout = sessionRole === 'student' || sessionRole === 'admin';
 
   return (
     <div className="min-h-screen flex relative" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
@@ -571,7 +576,7 @@ export function PortalShell({
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
-            {authToken && (
+            {showLogout && (
               <button
                 type="button"
                 onClick={handleLogout}
