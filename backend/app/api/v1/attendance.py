@@ -2,13 +2,14 @@
 
 from datetime import datetime
 from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_user, require_role
 from app.database import get_db
 from app.models.attendance import AttendanceSession, AttendanceRecord
+from app.models.certificate import Certificate
 from app.models.event import Event
 from app.models.event_registration import EventRegistration
 from app.models.user import User
@@ -28,6 +29,8 @@ from app.schemas.attendance import (
     RosterItem,
 )
 from app.schemas.base import MessageResponse
+from app.certificates.mail import send_certificate_email
+from app.certificates.service import issue_certificate as create_attendance_certificate
 
 router = APIRouter(tags=["attendance"])
 
@@ -319,6 +322,7 @@ def list_attendance_records(
 @router.post("/records", response_model=AttendanceRecordResponse, status_code=status.HTTP_201_CREATED)
 def create_attendance_record(
     record_data: AttendanceRecordCreate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(require_role("admin", "event_manager")),
     db: Session = Depends(get_db),
 ):
@@ -330,6 +334,8 @@ def create_attendance_record(
     registration = db.query(EventRegistration).filter(EventRegistration.id == record_data.registration_id).first()
     if not registration:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
+    if registration.event_id != session.event_id:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Registration does not belong to this attendance session's event")
 
     # Check if already exists
     existing = db.query(AttendanceRecord).filter(
@@ -349,8 +355,28 @@ def create_attendance_record(
         notes=record_data.notes,
     )
     db.add(record)
-    db.commit()
+    pdf_path = None
+    certificate = None
+    try:
+        db.flush()
+        if record.status == "present":
+            existing_certificate = db.query(Certificate).filter(
+                Certificate.registration_id == registration.id,
+                Certificate.issue_state == "issued",
+            ).first()
+            if not existing_certificate:
+                certificate, pdf_path = create_attendance_certificate(
+                    db, registration, current_user.id
+                )
+        db.commit()
+    except Exception:
+        db.rollback()
+        if pdf_path:
+            pdf_path.unlink(missing_ok=True)
+        raise
     db.refresh(record)
+    if certificate and certificate.email_status == "pending":
+        background_tasks.add_task(send_certificate_email, certificate.id)
 
     student_name = None
     student_identifier = None
@@ -478,6 +504,7 @@ def get_attendance_roster(
 @router.post("/check-in", response_model=CheckInResponse)
 def student_check_in(
     request: CheckInRequest,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -525,7 +552,26 @@ def student_check_in(
         status="present",
     )
     db.add(record)
-    db.commit()
+    pdf_path = None
+    certificate = None
+    try:
+        db.flush()
+        existing_certificate = db.query(Certificate).filter(
+            Certificate.registration_id == registration.id,
+            Certificate.issue_state == "issued",
+        ).first()
+        if not existing_certificate:
+            certificate, pdf_path = create_attendance_certificate(
+                db, registration, current_user.id
+            )
+        db.commit()
+    except Exception:
+        db.rollback()
+        if pdf_path:
+            pdf_path.unlink(missing_ok=True)
+        raise
+    if certificate and certificate.email_status == "pending":
+        background_tasks.add_task(send_certificate_email, certificate.id)
 
     seat = current_user.student_profile.seat if current_user.student_profile else None
 

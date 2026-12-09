@@ -1,1555 +1,630 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GNIOT Tech Club | Student Portal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Hanken Grotesk', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* ==========================================================================
-       BRAND COLOR SYSTEM: LIGHT MODE (DEFAULT) & DARK MODE
-    ========================================================================== */
-    :root,
-    [data-theme="light"] {
-      --bg: #F6F4EF;
-      --surface: #FFFFFF;
-      --surface-alt: #EFECE5;
-      --surface-tint: #FBF7EE;
-      --text: #151311;
-      --text-mute: #615B52;
-      --border: #E2DDD3;
-      --border-strong: #CEC7B9;
-      --gold: #B07400;
-      --gold-soft: rgba(176, 116, 0, 0.10);
-      --orange: #D95F00;
-      --orange-hover: #BD5200;
-      --orange-soft: rgba(217, 95, 0, 0.10);
-      --inv-text: #FFFFFF;
-      --grid-line: rgba(21, 19, 17, 0.05);
-      color-scheme: light;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GNIOT CSE Tech Club — Student Portal</title>
+<meta name="claude:search" content="A student portal for the GNIOT CSE Tech Club. Students see a custom member ID card, and see a dashboard with a contribution graph, attendance, certificates, event registration, event passes whose QR is scanned by an admin inside a venue geofence to mark attendance, a gallery and a profile page. Dark glassy dashboard, similar to a developer profile page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{--bg:#F7F6F3;--surface:#FFF;--surface-2:#EFECE6;--text:#181614;--gold:#B57B00;--orange:#D65E00;--mute:rgba(24,22,20,.64);--line:rgba(24,22,20,.14);--cta-ink:#110E0B;--nav-bg:rgba(255,255,255,.82);--shadow:0 14px 34px rgba(24,22,20,.1);--backdrop:rgba(24,22,20,.5);--glow:rgba(214,94,0,.10);color-scheme:light}
+[data-theme="dark"]{--bg:#000;--surface:#110E0B;--surface-2:#17100A;--text:#F3EDE4;--gold:#FFB000;--orange:#FF7A00;--mute:rgba(243,237,228,.64);--line:rgba(255,255,255,.16);--cta-ink:#110E0B;--nav-bg:rgba(10,8,6,.78);--shadow:0 18px 40px rgba(0,0,0,.55);--backdrop:rgba(0,0,0,.7);--glow:rgba(255,122,0,.12);color-scheme:dark}
+:root{--display:"Space Grotesk","Inter",sans-serif;--ed:"Figtree","Inter",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--pad:clamp(16px,4vw,40px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:"Inter",-apple-system,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%;transition:background-color .25s,color .25s}
+body{overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav-bg);backdrop-filter:blur(14px);z-index:90}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:80;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad)}
+.brand{font:700 .8rem var(--display);letter-spacing:.06em;text-decoration:none}
+.brand small{display:block;font:700 .56rem var(--display);letter-spacing:.16em;color:var(--orange)}
+.tbtn{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.75rem;font-weight:600}
+.tbtn:hover{border-color:var(--orange)}
+/* ---------- Experience A: fan ---------- */
+#viewFan{background:radial-gradient(circle at 50% 38%,var(--glow),transparent 55%)}
+.wrap{height:calc(100svh + var(--n,6)*58svh)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;padding-top:56px}
+.frames{position:relative;flex:1 1 auto;min-height:0}
+.frame{--fw:clamp(150px,17.5vw,270px);position:absolute;left:50%;top:50%;width:var(--fw);aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--surface-2);box-shadow:var(--shadow);transform-origin:50% 90%;will-change:transform,opacity}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.frame .lbl{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--text);font:500 .64rem var(--mono);letter-spacing:.08em}
+.arrow{position:absolute;top:50%;z-index:200;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(8px);display:grid;place-items:center;transition:transform .15s,border-color .15s,opacity .2s}
+.arrow:hover{border-color:var(--orange)}.arrow:active{transform:scale(.92)}
+.arrow[aria-disabled="true"]{opacity:.28;pointer-events:none}
+.arrow.prev{left:var(--pad)}.arrow.next{right:var(--pad)}
+.intro{flex:0 0 auto;text-align:center;padding:0 var(--pad) clamp(18px,4vh,44px);transition:opacity .25s,transform .25s}
+.intro.swap{opacity:0;transform:translateY(6px)}
+.kick{font:500 .72rem var(--mono);letter-spacing:.14em;color:var(--orange)}
+.intro h1{margin:10px auto 8px;max-width:20ch;font:500 clamp(1.9rem,4.6vw,3.6rem)/1.05 var(--ed);letter-spacing:-.025em;text-wrap:balance}
+.meta{color:var(--mute);font-size:.88rem}
+.cta{display:inline-flex;margin-top:14px;min-height:42px;align-items:center;padding:0 22px;border-radius:999px;background:var(--gold);color:var(--cta-ink);font-weight:700;font-size:.85rem;text-decoration:none}
+/* ---------- Experience B: directory ---------- */
+#viewMonth{padding:calc(56px + 28px) var(--pad) 64px;max-width:1360px;margin:0 auto}
+.back{font:500 .74rem var(--mono);letter-spacing:.1em;text-decoration:none;color:var(--mute)}.back:hover{color:var(--orange)}
+.mh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 22px}
+.mh h2{font:500 clamp(2.2rem,5vw,3.8rem)/1 var(--ed);letter-spacing:-.025em}
+.mh p{font:500 .76rem var(--mono);letter-spacing:.1em;color:var(--mute)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:26px}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font:600 .72rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.chip:hover{border-color:var(--orange);color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--cta-ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
+.grp h3{font:600 .72rem var(--display);letter-spacing:.16em;color:var(--orange);margin:0 0 14px;display:flex;gap:10px;align-items:center}
+.grp h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 22px;margin-bottom:38px}
+.card{text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;border-radius:12px;padding:8px;margin:-8px;transition:background .2s}
+.card:hover{background:var(--surface-2)}
+.card[aria-current="true"]{background:var(--surface);box-shadow:0 0 0 2px var(--orange)}
+.cimg{position:relative;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:var(--surface-2)}
+.cimg img{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block}
+.pill{position:absolute;bottom:10px;padding:4px 12px;border-radius:999px;background:var(--surface);color:var(--text);font:600 .6rem var(--display);letter-spacing:.12em}
+.pill.s{left:10px}.pill.p{right:10px;background:var(--gold);color:var(--cta-ink)}
+.card h4{margin:12px 0 6px;font:600 1.08rem/1.25 var(--display)}
+.cm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.76rem;color:var(--mute)}
+.cm b{color:var(--orange);font:600 .66rem var(--display);letter-spacing:.1em;text-transform:uppercase}
+.card p{margin-top:8px;font-size:.83rem;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.empty{padding:40px 0;color:var(--mute)}
+.panel{position:fixed;z-index:120;left:50%;top:50%;width:min(880px,calc(100% - 24px));max-height:calc(100svh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 24px;transform:translate(-50%,-46%) scale(.94);opacity:0;visibility:hidden;transition:transform .38s cubic-bezier(.34,1.35,.64,1),opacity .25s,visibility 0s .38s}
+.panel.open{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .38s cubic-bezier(.34,1.35,.64,1),opacity .25s,visibility 0s}
+.pbar{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end;overflow:visible}
+.pgrid{display:grid;gap:0 32px}
+@media (min-width:760px){.panel{padding:24px 28px 30px}.pgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.pgrid .pr{padding-top:40px}.pgrid .pr .sh:first-child{margin-top:0}}
+.scrim{position:fixed;inset:0;z-index:110;background:var(--backdrop);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.pclose{display:flex;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.18);align-items:center;justify-content:center;margin:8px 8px 0 0;transition:border-color .2s,transform .2s}.pclose:hover{border-color:var(--orange);transform:rotate(90deg)}
+.pcover{aspect-ratio:16/10;border-radius:10px;overflow:hidden}.pcover img{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block}
+.panel h4{font:600 1.4rem/1.2 var(--display);margin:16px 0 10px}
+.panel .desc{font-size:.9rem;color:var(--mute);max-width:60ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tag{padding:4px 10px;background:var(--surface-2);font:600 .64rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sh{margin:18px 0 6px;font:700 .64rem var(--display);letter-spacing:.14em}
+.shr{display:flex;gap:8px}
+.shr button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:.76rem;font-weight:600}
+.shr button:hover{border-color:var(--orange)}
+dl{margin-top:6px}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line);font-size:.85rem}
+dt{font:700 .62rem var(--display);letter-spacing:.14em;color:var(--mute);padding-top:3px}dd{text-align:right}
+.act{width:100%;min-height:48px;margin-top:18px;border-radius:999px;background:var(--gold);color:var(--cta-ink);font:700 .82rem var(--display);letter-spacing:.1em}
+.act.done{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:300;padding:10px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+body.lock{overflow:hidden}
+@media (max-width:700px){.frame{--fw:46vw}.arrow{width:38px;height:38px;margin-top:-19px}.intro h1{font-size:clamp(1.7rem,8vw,2.4rem)}.grid{grid-template-columns:1fr}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.ghost,.ghostm{position:absolute;font:700 clamp(9rem,30vw,28rem)/1 var(--display);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px var(--line);pointer-events:none;user-select:none;white-space:nowrap}
+.ghost{left:50%;top:42%;transform:translate(-50%,-50%);animation:gh .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes gh{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}
+.ghostm{right:-2vw;top:60px;font-size:clamp(8rem,22vw,20rem);z-index:-1;animation:gh2 1s cubic-bezier(.22,1,.36,1) both}
+@keyframes gh2{from{opacity:0;transform:translateX(30px)}}
+#viewMonth{position:relative;z-index:0}
+.stage::before{content:"";position:absolute;left:50%;top:42%;width:min(760px,90vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);animation:breathe 9s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.12);opacity:.6}}
+.frame{animation:bob 6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.9s)}
+@keyframes bob{50%{translate:0 -7px}}
+.frame::after,.cimg::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s;pointer-events:none}
+.frame:hover::after,.card:hover .cimg::after{transform:translateX(120%)}
+.frame img,.cimg img{transition:transform .6s}.frame:hover img,.card:hover .cimg img{transform:scale(1.06)}
+.frame[aria-current]{box-shadow:0 0 0 2px var(--orange),var(--shadow)}
+.card{animation:up .55s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*70ms);transition:background .2s,transform .2s}.card:hover{transform:translateY(-3px)}
+.panel>*{animation:up .45s cubic-bezier(.22,1,.36,1) backwards}.panel>*:nth-child(2){animation-delay:.05s}.panel>*:nth-child(3){animation-delay:.1s}.panel>*:nth-child(n+4){animation-delay:.15s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.sfx{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:150;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(8px);font-size:.9rem;opacity:.55;transition:opacity .2s,border-color .2s}.sfx:hover{opacity:1;border-color:var(--orange)}.sfx[aria-pressed="false"]{opacity:.3;text-decoration:line-through}
 
-    [data-theme="dark"] {
-      --bg: #000000;
-      --surface: #0E0B08;
-      --surface-alt: #17100A;
-      --surface-tint: #1A120A;
-      --text: #F3EDE4;
-      --text-mute: rgba(243, 237, 228, 0.62);
-      --border: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.24);
-      --gold: #FFB000;
-      --gold-soft: rgba(255, 176, 0, 0.12);
-      --orange: #FF7A00;
-      --orange-hover: #E66D00;
-      --orange-soft: rgba(255, 122, 0, 0.14);
-      --inv-text: #0A0805;
-      --grid-line: rgba(255, 255, 255, 0.05);
-      color-scheme: dark;
-    }
+/* ===== portal layer (prefixed p-, shares tokens with the events page) ===== */
+.p-side{position:fixed;z-index:80;left:0;top:env(safe-area-inset-top,0px);bottom:0;width:250px;padding:20px 14px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-right:1px solid var(--line)}
+.p-brand{font:700 .92rem var(--display);letter-spacing:.06em;padding:4px 10px 16px}.p-brand small{display:block;font:700 .58rem var(--display);letter-spacing:.18em;color:var(--orange)}
+.p-nav{display:flex;flex-direction:column;gap:2px}
+.p-nav a{display:flex;gap:11px;align-items:center;height:42px;padding:0 12px;border-radius:12px;font:600 .84rem var(--display);color:var(--mute);text-decoration:none;transition:.2s}
+.p-nav a:hover{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--text)}
+.p-nav a[aria-current="page"]{background:linear-gradient(90deg,var(--gold),var(--orange));color:var(--cta-ink);box-shadow:0 10px 26px -10px var(--orange)}
+.p-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.p-me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.p-me b{display:block;font:600 .82rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}.p-me small{font:500 .58rem var(--mono);color:var(--mute)}
+.p-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));display:grid;place-items:center;font:700 .85rem var(--display);color:var(--cta-ink);flex:none}
+#theme{position:fixed;z-index:95;top:calc(12px + env(safe-area-inset-top,0px));right:16px;height:38px;padding:0 16px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+#theme::before{content:"☾  "}html[data-theme="light"] #theme::before{content:"☀  "}#theme::after{content:" mode"}
+.p-lk{display:block;padding:8px 12px;font:600 .74rem var(--display);color:var(--mute);text-decoration:none}.p-lk:hover{color:var(--orange)}
+.p-main{margin-left:250px;min-width:0}
+#pv{padding:64px var(--pad) 90px;max-width:1240px;margin:0 auto}
+#viewMonth{padding-top:64px!important}.stage{padding-top:8px!important}
+.sfx{left:auto!important;right:14px}
+.p-k{font:500 .7rem var(--mono);letter-spacing:.16em;color:var(--orange);text-transform:uppercase}
+.p-h1{font:500 clamp(2rem,4.4vw,3.5rem)/1.04 var(--ed);letter-spacing:-.03em;margin:8px 0 6px}
+.p-h1 em,.p-stat b{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.p-sub{color:var(--mute);margin-bottom:24px;max-width:60ch}
+.p-sec{font:600 .72rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin:34px 0 14px;display:flex;gap:10px;align-items:center}.p-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.p-glass{position:relative;background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:border-color .25s,transform .25s}
+.p-glass:hover{border-color:color-mix(in srgb,var(--orange) 55%,var(--line))}
+.p-in>*{animation:pup .6s cubic-bezier(.22,1,.36,1) backwards}.p-in>*:nth-child(2){animation-delay:.06s}.p-in>*:nth-child(3){animation-delay:.12s}.p-in>*:nth-child(4){animation-delay:.18s}.p-in>*:nth-child(n+5){animation-delay:.24s}
+@keyframes pup{from{opacity:0;transform:translateY(18px)}}
+.p-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:center}
+.p-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.p-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.p-stat span{display:block;font:600 .66rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.p-stat b{display:block;font:600 2.6rem/1.1 var(--display);margin-top:6px}
+.p-g2{align-items:start;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.p-idg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.p-idg div{min-width:0}.p-idg small{display:block;font:600 .6rem var(--display);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}.p-idg b{display:block;font:500 .95rem var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-ok{color:var(--ok);font:700 .62rem var(--display);letter-spacing:.1em}
+.p-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 22px;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--orange));color:var(--cta-ink);font:700 .82rem var(--display);border:0;cursor:pointer;text-decoration:none;box-shadow:0 10px 24px -12px var(--orange);transition:transform .15s}
+.p-btn:hover{transform:translateY(-2px)}.p-btn.g{background:none;color:var(--text);border:1px solid var(--line);box-shadow:none}.p-btn:disabled{opacity:.45;cursor:default;transform:none}
+.p-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.p-card{text-align:left;display:flex;flex-direction:column;width:100%;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;animation:pup .55s cubic-bezier(.22,1,.36,1) backwards}
+.p-card:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:var(--shadow)}
+.p-img{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--surface-2)}.p-img img{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block;transition:transform .6s}.p-card:hover img{transform:scale(1.06)}
+.p-pill{position:absolute;bottom:10px;left:10px;padding:4px 12px;border-radius:999px;background:var(--surface);font:600 .6rem var(--display);letter-spacing:.12em}.p-pill.live{background:var(--orange);color:#fff}.p-pill.r{left:auto;right:10px;background:var(--gold);color:var(--cta-ink)}
+.p-card h4{margin:12px 4px 4px;font:600 1.05rem/1.25 var(--display)}.p-cm{margin:0 4px;font-size:.76rem;color:var(--mute)}.p-card p{margin:8px 4px 4px;font-size:.82rem;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-empty{border:1px dashed var(--line);border-radius:18px;padding:36px 20px;text-align:center;color:var(--mute)}
+.p-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}.p-chip{flex:none;height:34px;padding:0 15px;border-radius:999px;border:1px solid var(--line);font:600 .7rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:none;cursor:pointer}.p-chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--cta-ink)}
+.p-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.p-f .full{grid-column:1/-1}
+.p-f label{display:flex;flex-direction:column;gap:6px;font:600 .68rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.p-f input,.p-f select,.p-f textarea{border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:12px;padding:11px 13px;font:400 .95rem "Inter",sans-serif;color:var(--text);text-transform:none;letter-spacing:0}
+.p-f input[readonly]{opacity:.6}.p-f input:focus,.p-f select:focus,.p-f textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
+.p-otp{font:500 1.8rem var(--mono)!important;letter-spacing:.5em;text-align:center}
+.p-note{font-size:.76rem;color:var(--mute)}.p-demo{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid var(--gold);font:500 .85rem var(--mono)}
+/* member card */
+.p-mc{position:relative;width:min(100%,390px);aspect-ratio:1.586;border-radius:22px;padding:20px;color:#F3EDE4;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#1c1209,#33190a 50%,#110E0B);box-shadow:0 34px 60px -24px rgba(255,122,0,.5),inset 0 0 0 1px rgba(255,176,0,.35);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s;animation:flt 7s ease-in-out infinite}
+@keyframes flt{50%{translate:0 -8px}}
+.p-mc::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,15%),rgba(255,176,0,.5),transparent 52%),repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.05) 14px 15px);pointer-events:none}
+.p-mc>*{position:relative}.p-mc .t{display:flex;justify-content:space-between;align-items:center;font:700 .62rem var(--display);letter-spacing:.18em;color:#FFB000}
+.p-mc .id{font:500 1.35rem var(--mono);letter-spacing:.08em}.p-mc .n{font:600 1.1rem var(--display);margin-top:2px}.p-mc .m{font:500 .64rem var(--mono);color:rgba(243,237,228,.7);letter-spacing:.08em}
+.p-mc .b{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.p-mc .qr{width:56px;height:56px;border-radius:6px;padding:3px;background:#fff}
+.p-mc .v{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:rgba(76,194,127,.18);color:#4CC27F;font:700 .56rem var(--display);letter-spacing:.12em}
+/* heatmap + donut + badges */
+.p-hw{padding-bottom:6px}.p-heat{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;width:100%}
+.p-c{display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--text) 9%,transparent)}
+.p-c.l1{background:color-mix(in srgb,var(--orange) 30%,var(--surface-2))}.p-c.l2{background:color-mix(in srgb,var(--orange) 55%,var(--surface-2))}.p-c.l3{background:var(--orange)}.p-c.l4{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.p-leg .p-c{width:12px;height:12px;aspect-ratio:auto;display:inline-block}.p-leg{display:flex;gap:4px;align-items:center;font-size:.7rem;color:var(--mute);margin-top:10px}
+.p-don{display:flex;gap:18px;align-items:center}.p-don svg{width:120px;height:120px;flex:none;transform:rotate(-90deg)}.p-don circle{fill:none;stroke-width:10;stroke-linecap:round}
+.p-li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:.84rem}.p-li small{color:var(--mute)}
+.p-badges{display:flex;flex-wrap:wrap;gap:8px}.p-bd{padding:6px 12px;border-radius:999px;border:1px solid var(--gold);font:600 .68rem var(--display);letter-spacing:.08em;color:var(--gold)}.p-bd.off{border-color:var(--line);color:var(--mute);opacity:.6}
+/* pass + cert */
+.p-pass{display:grid;grid-template-columns:1fr auto;border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);max-width:680px;position:relative}
+.p-pass .l{padding:24px}.p-pass .r{padding:22px;border-left:2px dashed var(--line);display:grid;place-items:center;gap:8px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent)}
+.p-pass h4{font:600 1.35rem/1.2 var(--display);margin:6px 0 14px}.p-pass .qr{width:124px;height:124px;background:#fff;padding:6px;border-radius:10px}.p-pass .pid{font:500 .72rem var(--mono);letter-spacing:.1em}
+.p-kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:.84rem}.p-kv i{font-style:normal;color:var(--mute)}
+.p-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.p-gal button{aspect-ratio:1;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--surface-2);transition:transform .25s}.p-gal button:hover{transform:scale(1.04) rotate(-.6deg)}.p-gal svg{width:100%;height:100%;display:block}
+.p-cert{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}.p-cert b{font:600 1rem var(--display)}.p-cert small{display:block;color:var(--mute)}
+.p-scrim{position:fixed;inset:0;z-index:200;background:var(--backdrop);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px;overflow:auto}.p-scrim.on{display:grid}
+.p-modal{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);animation:pup .35s cubic-bezier(.22,1,.36,1)}
+.p-modal h3{font:600 1.45rem/1.2 var(--display);margin:6px 0}.p-modal p{color:var(--mute);margin:8px 0}.p-modal .p-img{margin-bottom:14px}
+.p-certp{border:6px double var(--gold);border-radius:8px;padding:28px 18px;text-align:center;background:var(--bg)}.p-certp h3{font:500 1.8rem var(--ed)}.p-certp .nm{font:600 1.6rem var(--display);margin:10px 0;color:var(--orange)}
+#ob{z-index:300;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--orange) 30%,transparent),transparent 50%),var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}#ob .p-modal{max-width:620px}
+.p-steps{display:flex;gap:6px;margin-bottom:12px}.p-steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.p-steps i.on{background:linear-gradient(90deg,var(--gold),var(--orange))}
+@media (max-width:900px){
+ .p-side{top:auto;width:auto;right:0;bottom:0;flex-direction:row;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent)}
+ .p-brand,.p-me,.p-lk{display:none}.p-nav{flex-direction:row;overflow-x:auto;width:100%;scrollbar-width:none}.p-nav a{flex:none;flex-direction:column;gap:2px;height:52px;padding:0 11px;font-size:.6rem}
+ .p-main{margin-left:0}#pv{padding-bottom:120px}.stage{padding-bottom:70px}
+ .p-hero,.p-g2{grid-template-columns:1fr}.p-pass{grid-template-columns:1fr}.p-pass .r{border-left:0;border-top:2px dashed var(--line)}
+ .p-mtop{display:flex!important}
+}
+.p-mtop{display:none;justify-content:space-between;align-items:center;margin-bottom:16px}
+@media (prefers-reduced-motion:reduce){.p-mc,.p-in>*,.p-card{animation:none}}
 
-    * { box-sizing: border-box; }
+/* current-event highlight + subtle motion */
+.p-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;color:var(--orange);margin-left:auto;animation:pdot 2s infinite}.p-k .p-dot{margin:0 4px 1px 0}.p-dot.ok{color:var(--ok)}
+@keyframes pdot{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.p-live{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:22px;align-items:center;border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),0 24px 50px -26px var(--orange)}
+.p-live h3{font:600 1.6rem/1.2 var(--display);margin:6px 0 4px}
+.p-state{display:inline-block;margin:12px 0;padding:5px 12px;border-radius:999px;border:1px solid var(--line);font:700 .66rem var(--display);letter-spacing:.1em;color:var(--mute)}
+.p-state.on{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--ok)}.p-state.mid{border-color:var(--gold);color:var(--gold)}
+.p-prog{display:flex;gap:6px;margin:4px 0 16px}.p-prog span{flex:1;padding-top:6px;border-top:3px solid var(--line);font:600 .6rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);transition:border-color .4s}.p-prog span.on{border-color:var(--orange);color:var(--text)}
+#pv>*:not(.p-in){animation:pup .5s cubic-bezier(.22,1,.36,1) backwards}
+.p-nav a:hover{transform:translateX(3px)}.p-btn:active,.p-chip:active{transform:scale(.97)}
+.p-stat{overflow:hidden}.p-stat::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,176,0,.14) 50%,transparent 65%);transform:translateX(-120%);transition:transform .9s;pointer-events:none}.p-stat:hover::after{transform:translateX(120%)}
+.p-c{animation:cell .6s cubic-bezier(.22,1,.36,1) backwards}@keyframes cell{from{opacity:0;transform:scale(.4)}}
+.p-don circle+circle{animation:ring 1.4s cubic-bezier(.22,1,.36,1) .3s backwards}@keyframes ring{from{stroke-dasharray:0 264}}
+.p-av{animation:breath 5s ease-in-out infinite}@keyframes breath{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--orange) 20%,transparent)}}
+.p-pass,.p-gal button{transition:transform .3s}.p-pass:hover{transform:translateY(-3px)}
+@media (max-width:900px){.p-live{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.p-c,.p-dot,.p-av,.p-don circle+circle,#pv>*{animation:none}}
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
-      font-variant-numeric: tabular-nums;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 150ms ease, color 150ms ease;
-    }
-
-    button, input, select {
-      font-family: inherit;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
-
-    .hairline-grid {
-      background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* ==========================================================================
-       RESPONSIVE LAYOUT ARCHITECTURE (> 860px DESKTOP | <= 860px MOBILE)
-    ========================================================================== */
-    .portal-shell {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    /* Desktop Left Navigation Rail */
-    .desktop-sidebar {
-      width: 220px;
-      flex-shrink: 0;
-      background-color: var(--surface-alt);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      z-index: 20;
-    }
-
-    .main-column {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .desktop-header {
-      height: 56px;
-      padding: 0 32px;
-      border-bottom: 1px solid var(--border);
-      background-color: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .mobile-header,
-    .mobile-bottom-nav {
-      display: none;
-    }
-
-    .main-content {
-      flex: 1;
-      width: 100%;
-      max-width: 1200px;
-      padding: 28px 32px 48px;
-    }
-
-    /* Asymmetric Dashboard Grid (1.7fr / 1fr) */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .mobile-only-block {
-      display: none;
-    }
-
-    .desktop-only-block {
-      display: block;
-    }
-
-    /* Buttons */
-    .btn-orange {
-      background-color: var(--orange);
-      color: #FFFFFF;
-      border: 1px solid var(--orange);
-      border-radius: 5px;
-      transition: background-color 150ms ease, border-color 150ms ease;
-    }
-    .btn-orange:hover {
-      background-color: var(--orange-hover);
-      border-color: var(--orange-hover);
-    }
-
-    .btn-gold {
-      background-color: var(--gold);
-      color: var(--inv-text);
-      border: 1px solid var(--gold);
-      border-radius: 5px;
-      transition: opacity 150ms ease;
-    }
-    .btn-gold:hover {
-      opacity: 0.9;
-    }
-
-    .btn-outline {
-      background-color: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 5px;
-      transition: background-color 150ms ease, border-color 150ms ease;
-    }
-    .btn-outline:hover {
-      background-color: var(--surface-alt);
-    }
-
-    /* Mobile Breakpoint (<= 860px) */
-    @media (max-width: 860px) {
-      .desktop-sidebar,
-      .desktop-header {
-        display: none;
-      }
-
-      .mobile-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 52px;
-        padding: 0 16px;
-        border-bottom: 1px solid var(--border);
-        background-color: var(--bg);
-        position: sticky;
-        top: 0;
-        z-index: 30;
-      }
-
-      .mobile-bottom-nav {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        height: 56px;
-        border-top: 1px solid var(--border);
-        background-color: var(--surface);
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 30;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-
-      .main-content {
-        padding: 16px 16px 80px;
-      }
-
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-      }
-
-      .mobile-only-block {
-        display: block;
-      }
-
-      .desktop-only-block {
-        display: none;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-      }
-    }
-  </style>
+:root,[data-theme="light"]{--ok:#1E7A46}[data-theme="dark"]{--ok:#4CC27F}
+.p-mc .mm{display:flex;justify-content:space-between;align-items:center;gap:14px}.p-mc .mi{min-width:0}.p-mc .id{font-size:clamp(1rem,2.2vw,1.3rem)}.p-mc .n{font-size:1.3rem;margin:4px 0}.p-mc .mq{flex:none;text-align:center}.p-mc .mq .qr{width:96px;height:96px;padding:5px;border-radius:10px;display:block}.p-mc .mq small{display:block;margin-top:5px;font:600 .5rem var(--mono);letter-spacing:.14em;color:rgba(243,237,228,.6)}.p-mc .b{align-items:center;padding-top:10px;border-top:1px solid rgba(255,176,0,.22)}
+</style>
 </head>
 <body>
-  <div id="app"></div>
-
-  <script>
-    (function () {
-      'use strict';
-
-      /* ======================================================================
-         INLINE 1.5PX STROKE SVG ICONS
-      ====================================================================== */
-      const ICONS = {
-        sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
-        moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
-        bell: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
-        qr: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>`,
-        arrowRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
-        menu: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`,
-        close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
-        check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M20 6L9 17l-5-5"/></svg>`,
-        home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/><path d="M9 21v-7h6v7"/></svg>`,
-        calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="17"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>`,
-        copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/></svg>`,
-        printer: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
-        search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`
-      };
-
-      /* ======================================================================
-         MANDATORY 8 SECTIONS (GROUPED NAVIGATION)
-      ====================================================================== */
-      const NAV_GROUPS = [
-        {
-          label: 'OVERVIEW',
-          items: [
-            { id: 'dashboard', label: 'Dashboard' }
-          ]
-        },
-        {
-          label: 'EVENTS',
-          items: [
-            { id: 'upcoming', label: 'Upcoming Events' },
-            { id: 'current', label: 'Current Events' },
-            { id: 'registration', label: 'Event Registration' }
-          ]
-        },
-        {
-          label: 'RECORDS',
-          items: [
-            { id: 'pass', label: 'Event Pass' },
-            { id: 'gallery', label: 'Event Gallery' },
-            { id: 'certificates', label: 'My Certificates' }
-          ]
-        },
-        {
-          label: 'ACCOUNT',
-          items: [
-            { id: 'profile', label: 'My Profile' }
-          ]
-        }
-      ];
-
-      const ALL_SECTIONS = NAV_GROUPS.flatMap(g => g.items);
-
-      /* ======================================================================
-         SAMPLE STUDENT & CLUB DATA
-      ====================================================================== */
-      const CURRENT_EVENT = {
-        id: 'EVT-LIVE',
-        title: 'Systems Hackathon: Linux Kernel & CLI',
-        date: 'Dec 03, 2026',
-        time: '10:00 AM to 05:00 PM',
-        venue: 'Block II Lab 304',
-        category: 'Systems',
-        schedule: [
-          { slot: '10:00 AM', item: 'Kickoff and Repository Setup' },
-          { slot: '12:30 PM', item: 'Mentor Checkpoints and Kernel Lab' },
-          { slot: '04:00 PM', item: 'Demos and Final Evaluation' }
-        ]
-      };
-
-      const UPCOMING_EVENTS = [
-        {
-          id: 'EVT-01',
-          title: 'WebGL & Canvas Architecture Lab',
-          date: 'Dec 12, 2026',
-          time: '02:00 PM to 04:30 PM',
-          venue: 'Seminar Hall B',
-          category: 'Web/3D',
-          seatsLeft: 14,
-          summary: 'Hands-on session covering 2D and 3D canvas rendering loops, coordinate math, and frame pacing.'
-        },
-        {
-          id: 'EVT-02',
-          title: 'Applied ML Quantization Workshop',
-          date: 'Dec 19, 2026',
-          time: '11:00 AM to 02:00 PM',
-          venue: 'Block II Lab 304',
-          category: 'AI/ML',
-          seatsLeft: 22,
-          summary: 'Practical guide to 4-bit and 8-bit model quantization for local inference on student laptops.'
-        },
-        {
-          id: 'EVT-03',
-          title: 'Embedded Rust & Firmware Clinic',
-          date: 'Dec 26, 2026',
-          time: '01:00 PM to 04:00 PM',
-          venue: 'Block II Lab 304',
-          category: 'Systems',
-          seatsLeft: 18,
-          summary: 'Memory-safe microcontroller programming, GPIO interrupts, and serial debugging.'
-        },
-        {
-          id: 'EVT-04',
-          title: 'Winter Open Source Sprint',
-          date: 'Jan 09, 2027',
-          time: '10:00 AM to 04:00 PM',
-          venue: 'Main Auditorium',
-          category: 'Web/3D',
-          seatsLeft: 40,
-          summary: 'Full-day collaborative pull request sprint across GNIOT Tech Club web and tooling repositories.'
-        }
-      ];
-
-      const GALLERY_ITEMS = [
-        {
-          code: 'ARC-11',
-          title: 'Linux Install Fest',
-          date: 'Nov 14, 2026',
-          venue: 'Block II Lab 304',
-          photos: 24,
-          summary: 'Dual-boot setup clinic, partition management, and shell configuration for first-year and second-year members.'
-        },
-        {
-          code: 'ARC-10',
-          title: 'Frontend Architecture Jam',
-          date: 'Oct 28, 2026',
-          venue: 'Seminar Hall B',
-          photos: 18,
-          summary: 'Component layout critique, CSS grid systems, and accessible keyboard navigation exercises.'
-        },
-        {
-          code: 'ARC-09',
-          title: 'Robotics PCB Workshop',
-          date: 'Oct 09, 2026',
-          venue: 'Block II Lab 304',
-          photos: 31,
-          summary: 'Schematic capture, KiCad routing fundamentals, and sensor board assembly.'
-        },
-        {
-          code: 'ARC-08',
-          title: 'Cloud Native Day',
-          date: 'Sep 19, 2026',
-          venue: 'Main Auditorium',
-          photos: 27,
-          summary: 'Container builds, local cluster networking, and CI pipeline troubleshooting.'
-        }
-      ];
-
-      const CERTIFICATES = [
-        {
-          id: 'CERT-2026-088',
-          title: 'Linux Systems Workshop',
-          date: 'Nov 14, 2026',
-          venue: 'Block II Lab 304',
-          issuer: 'GNIOT Tech Club Technical Board'
-        },
-        {
-          id: 'CERT-2026-041',
-          title: 'Web Architecture Track',
-          date: 'Oct 18, 2026',
-          venue: 'Seminar Hall B',
-          issuer: 'GNIOT Tech Club Technical Board'
-        }
-      ];
-
-      const NOTIFICATIONS = [
-        { id: 'N-1', title: 'Check-In Open: Block II Lab 304', time: '10:00 AM', unread: true },
-        { id: 'N-2', title: 'Seat L304-14 assigned for Systems Hackathon', time: 'Yesterday', unread: true },
-        { id: 'N-3', title: 'Certificate CERT-2026-088 verified', time: 'Nov 15', unread: false }
-      ];
-
-      /* ======================================================================
-         INITIAL THEME FROM LOCALSTORAGE (DEFAULT: LIGHT)
-      ====================================================================== */
-      function getSavedTheme() {
-        try {
-          const stored = localStorage.getItem('gniot_portal_theme');
-          if (stored === 'dark' || stored === 'light') return stored;
-        } catch (err) {
-          // Storage unavailable
-        }
-        return 'light';
-      }
-
-      const initialTheme = getSavedTheme();
-      document.documentElement.setAttribute('data-theme', initialTheme);
-
-      /* ======================================================================
-         APPLICATION STATE
-      ====================================================================== */
-      const state = {
-        theme: initialTheme,
-        activeSection: 'dashboard',
-        drawerOpen: false,
-        notifOpen: false,
-        categoryFilter: 'All',
-        searchQuery: '',
-        checkedIn: false,
-        registered: {
-          'EVT-01': true,
-          'EVT-02': false,
-          'EVT-03': false,
-          'EVT-04': false
-        },
-        regFormEventId: 'EVT-02',
-        regFormMode: 'Solo',
-        regFormUrl: 'https://github.com/aarav-gniot',
-        copiedId: false,
-        galleryModalCode: null,
-        certModalId: null,
-        toastMessage: '',
-        toastTimer: null,
-        student: {
-          name: 'Aarav Sharma',
-          program: 'B.Tech CSE, Year 2',
-          roll: '2401320100042',
-          campus: 'GNIOT Greater Noida',
-          memberId: 'GTC-2026-019',
-          seat: 'L304-14',
-          track: 'Systems & Web Engineering',
-          github: 'https://github.com/aarav-gniot',
-          attended: 3,
-          certificates: 2,
-          notifyEvents: true,
-          notifyCheckIn: true
-        }
-      };
-
-      /* ======================================================================
-         HELPERS
-      ====================================================================== */
-      function pad2(n) {
-        return String(n).padStart(2, '0');
-      }
-
-      function getRegisteredCount() {
-        const upcomingCount = Object.values(state.registered).filter(Boolean).length;
-        return 1 + upcomingCount;
-      }
-
-      function showToast(msg) {
-        state.toastMessage = msg;
-        if (state.toastTimer) clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(() => {
-          state.toastMessage = '';
-          render();
-        }, 2800);
-        render();
-      }
-
-      function getFilteredUpcomingEvents() {
-        return UPCOMING_EVENTS.filter(ev => {
-          const matchesCat = state.categoryFilter === 'All' || ev.category === state.categoryFilter;
-          const q = state.searchQuery.trim().toLowerCase();
-          const matchesQuery = !q ||
-            ev.title.toLowerCase().includes(q) ||
-            ev.venue.toLowerCase().includes(q) ||
-            ev.category.toLowerCase().includes(q);
-          return matchesCat && matchesQuery;
-        });
-      }
-
-      function qrMatrixSvg(size) {
-        return `
-          <svg width="${size}" height="${size}" viewBox="0 0 72 72" aria-label="QR Code for ${state.student.memberId}" class="shrink-0">
-            <rect x="0.5" y="0.5" width="71" height="71" fill="var(--bg)" stroke="var(--border-strong)"/>
-            <rect x="6" y="6" width="18" height="18" fill="none" stroke="var(--text)" stroke-width="2.5"/>
-            <rect x="11" y="11" width="8" height="8" fill="var(--orange)"/>
-            <rect x="48" y="6" width="18" height="18" fill="none" stroke="var(--text)" stroke-width="2.5"/>
-            <rect x="53" y="11" width="8" height="8" fill="var(--gold)"/>
-            <rect x="6" y="48" width="18" height="18" fill="none" stroke="var(--text)" stroke-width="2.5"/>
-            <rect x="11" y="53" width="8" height="8" fill="var(--gold)"/>
-            <path d="M30 6h4v12h-4zm8 4h4v12h-4zM28 29h15v4H28zm19 2h19v4H47zM6 30h16v4H6zm24 10h4v18h-4zm8 5h11v4H38zm15 6h13v15H53zM30 62h16v4H30z" fill="var(--text)"/>
-          </svg>
-        `;
-      }
-
-      function galleryCoverSvg(index) {
-        const patterns = [
-          `<rect x="12" y="14" width="60" height="44" fill="none" stroke="var(--border-strong)"/><rect x="84" y="14" width="84" height="44" fill="none" stroke="var(--gold)"/><line x1="12" y1="70" x2="168" y2="70" stroke="var(--border-strong)"/>`,
-          `<circle cx="48" cy="42" r="24" fill="none" stroke="var(--gold)"/><rect x="88" y="18" width="80" height="48" fill="none" stroke="var(--border-strong)"/><line x1="88" y1="42" x2="168" y2="42" stroke="var(--border-strong)"/>`,
-          `<path d="M16 62 L56 22 L96 62 L136 22 L164 50" fill="none" stroke="var(--gold)" stroke-width="1.5"/><rect x="16" y="16" width="148" height="52" fill="none" stroke="var(--border-strong)"/>`,
-          `<rect x="16" y="16" width="44" height="52" fill="none" stroke="var(--border-strong)"/><rect x="68" y="16" width="44" height="52" fill="none" stroke="var(--gold)"/><rect x="120" y="16" width="44" height="52" fill="none" stroke="var(--border-strong)"/>`
-        ];
-        return `<svg viewBox="0 0 180 84" class="w-full h-24" aria-hidden="true">${patterns[index % patterns.length]}</svg>`;
-      }
-
-      function regBtnClass(isReg) {
-        return isReg
-          ? 'border rounded-[5px] text-xs font-medium transition duration-150'
-          : 'btn-gold text-xs font-semibold';
-      }
-
-      function regBtnStyle(isReg) {
-        return isReg
-          ? 'background: var(--gold-soft); border-color: var(--gold); color: var(--gold);'
-          : '';
-      }
-
-      /* ======================================================================
-         GLOBAL ACTIONS
-      ====================================================================== */
-      window.toggleTheme = function () {
-        state.theme = state.theme === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', state.theme);
-        try {
-          localStorage.setItem('gniot_portal_theme', state.theme);
-        } catch (err) {
-          // Ignore storage error
-        }
-        render();
-      };
-
-      window.navigate = function (sectionId) {
-        state.activeSection = sectionId;
-        state.drawerOpen = false;
-        state.notifOpen = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        render();
-      };
-
-      window.toggleDrawer = function (open) {
-        state.drawerOpen = typeof open === 'boolean' ? open : !state.drawerOpen;
-        state.notifOpen = false;
-        render();
-      };
-
-      window.toggleNotif = function () {
-        state.notifOpen = !state.notifOpen;
-        render();
-      };
-
-      window.setCategoryFilter = function (cat) {
-        state.categoryFilter = cat;
-        render();
-      };
-
-      window.updateSearchQuery = function (val) {
-        state.searchQuery = val;
-        render();
-        const input = document.getElementById('upcoming-search-input');
-        if (input) {
-          input.focus();
-          input.setSelectionRange(val.length, val.length);
-        }
-      };
-
-      window.toggleEventReg = function (eventId) {
-        state.registered[eventId] = !state.registered[eventId];
-        const ev = UPCOMING_EVENTS.find(e => e.id === eventId);
-        if (ev) {
-          showToast(state.registered[eventId]
-            ? 'Registered for ' + ev.title
-            : 'Cancelled registration for ' + ev.title);
-        } else {
-          render();
-        }
-      };
-
-      window.toggleCheckIn = function () {
-        state.checkedIn = !state.checkedIn;
-        showToast(state.checkedIn
-          ? 'Checked in at ' + CURRENT_EVENT.venue + ' (Seat ' + state.student.seat + ')'
-          : 'Check-in status cleared');
-      };
-
-      window.copyMemberId = function () {
-        try {
-          const el = document.createElement('textarea');
-          el.value = state.student.memberId;
-          el.setAttribute('readonly', '');
-          el.style.position = 'absolute';
-          el.style.left = '-9999px';
-          document.body.appendChild(el);
-          el.select();
-          document.execCommand('copy');
-          document.body.removeChild(el);
-        } catch (err) {
-          // Fallback ignored
-        }
-        state.copiedId = true;
-        render();
-        setTimeout(() => {
-          state.copiedId = false;
-          render();
-        }, 2000);
-      };
-
-      window.submitRegistration = function (e) {
-        e.preventDefault();
-        const evSelect = document.getElementById('reg-event-select');
-        const modeSelect = document.getElementById('reg-mode-select');
-        const urlInput = document.getElementById('reg-url-input');
-        if (!evSelect) return;
-
-        const chosenId = evSelect.value;
-        state.regFormEventId = chosenId;
-        state.regFormMode = modeSelect ? modeSelect.value : 'Solo';
-        state.regFormUrl = urlInput ? urlInput.value.trim() : '';
-        state.registered[chosenId] = true;
-
-        const evObj = UPCOMING_EVENTS.find(item => item.id === chosenId);
-        showToast('Registration confirmed (' + state.regFormMode + '): ' + (evObj ? evObj.title : chosenId));
-      };
-
-      window.openGalleryModal = function (code) {
-        state.galleryModalCode = code;
-        render();
-      };
-
-      window.closeGalleryModal = function () {
-        state.galleryModalCode = null;
-        render();
-      };
-
-      window.openCertModal = function (certId) {
-        state.certModalId = certId;
-        render();
-      };
-
-      window.closeCertModal = function () {
-        state.certModalId = null;
-        render();
-      };
-
-      window.printCertificate = function () {
-        window.print();
-      };
-
-      window.saveProfile = function (e) {
-        e.preventDefault();
-        const trackEl = document.getElementById('prof-track');
-        const githubEl = document.getElementById('prof-github');
-        const evNotifEl = document.getElementById('prof-notif-events');
-        const ciNotifEl = document.getElementById('prof-notif-checkin');
-
-        if (trackEl) state.student.track = trackEl.value;
-        if (githubEl) state.student.github = githubEl.value.trim();
-        if (evNotifEl) state.student.notifyEvents = evNotifEl.checked;
-        if (ciNotifEl) state.student.notifyCheckIn = ciNotifEl.checked;
-
-        showToast('Profile preferences saved.');
-      };
-
-      /* ======================================================================
-         SHARED PERSONAL ACTIVITY SUMMARY (HAIRLINE-RULED)
-      ====================================================================== */
-      function renderPersonalActivitySummary() {
-        const regCount = getRegisteredCount();
-        return `
-          <section aria-label="Personal Activity Summary" class="border-t border-b py-4" style="border-color: var(--border);">
-            <div class="text-xs font-medium mb-3" style="color: var(--text-mute);">
-              Personal Activity Summary
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div>
-                <div class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--gold);">${pad2(state.student.attended)}</div>
-                <div class="text-xs mt-1.5" style="color: var(--text-mute);">Attended</div>
-              </div>
-              <div>
-                <div class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--text);">${pad2(state.student.certificates)}</div>
-                <div class="text-xs mt-1.5" style="color: var(--text-mute);">Certificates</div>
-              </div>
-              <div>
-                <div class="text-[22px] font-bold leading-none tabular-nums" style="color: var(--orange);">${pad2(regCount)}</div>
-                <div class="text-xs mt-1.5" style="color: var(--text-mute);">Registered</div>
-              </div>
-            </div>
-          </section>
-        `;
-      }
-
-      /* ======================================================================
-         1. DASHBOARD VIEW
-      ====================================================================== */
-      function renderDashboard() {
-        const filteredEvents = state.categoryFilter === 'All'
-          ? UPCOMING_EVENTS
-          : UPCOMING_EVENTS.filter(ev => ev.category === state.categoryFilter);
-
-        return `
-          <!-- Welcome Header -->
-          <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <div>
-              <h1 class="text-2xl font-bold leading-tight tracking-[-0.015em]">
-                Welcome back, ${state.student.name}
-              </h1>
-              <p class="text-xs mt-1" style="color: var(--text-mute);">
-                Sample Member: ${state.student.program} | Roll <span class="font-mono">${state.student.roll}</span>
-              </p>
-            </div>
-            <button onclick="navigate('upcoming')" class="desktop-only-block btn-gold px-4 py-2 text-xs font-semibold">
-              Explore Events
-            </button>
-          </div>
-
-          <!-- Mobile-only top Personal Activity Summary -->
-          <div class="mobile-only-block mb-5">
-            ${renderPersonalActivitySummary()}
-          </div>
-
-          <div class="dashboard-grid">
-            <!-- LEFT COLUMN (1.7fr) -->
-            <div class="space-y-6 min-w-0">
-              <!-- Current Event Highlight Box -->
-              <section aria-label="Current Event" class="p-5 rounded-[5px] border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                style="background: var(--surface-tint); border-color: var(--border); border-left: 3px solid var(--orange);">
-                <div class="min-w-0">
-                  <div class="text-xs font-medium" style="color: var(--orange);">
-                    Current Event | ${CURRENT_EVENT.venue}
-                  </div>
-                  <h2 class="text-lg font-semibold mt-1 leading-snug">
-                    ${CURRENT_EVENT.title}
-                  </h2>
-                  <div class="text-xs mt-1" style="color: var(--text-mute);">
-                    ${CURRENT_EVENT.date} | ${CURRENT_EVENT.time}
-                  </div>
-                </div>
-                <button onclick="toggleCheckIn()" class="px-4 py-2.5 text-xs font-semibold shrink-0 w-full sm:w-auto ${state.checkedIn ? 'border rounded-[5px]' : 'btn-orange'}"
-                  style="${state.checkedIn ? 'background: var(--gold-soft); border-color: var(--gold); color: var(--gold);' : ''}">
-                  ${state.checkedIn ? 'Checked In' : 'Check In'}
-                </button>
-              </section>
-
-              <!-- Mobile-only compact 48x48 QR Event Pass Strip -->
-              <section aria-label="Event Pass Strip" class="mobile-only-block p-3.5 rounded-[5px] border"
-                style="background: var(--surface); border-color: var(--border);">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    ${qrMatrixSvg(48)}
-                    <div class="min-w-0">
-                      <div class="text-xs font-semibold" style="color: var(--gold);">Event Pass</div>
-                      <div class="text-xs mt-0.5">
-                        <span class="font-mono font-medium">${state.student.memberId}</span> | Seat <span class="font-mono">${state.student.seat}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <button onclick="navigate('pass')" class="btn-outline px-3 py-1.5 text-xs font-medium shrink-0">
-                    Open Pass
-                  </button>
-                </div>
-              </section>
-
-              <!-- Upcoming Events Panel -->
-              <section aria-label="Upcoming Events" class="rounded-[5px] border" style="background: var(--surface); border-color: var(--border);">
-                <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border);">
-                  <h2 class="text-sm font-semibold">Upcoming Events</h2>
-                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs" role="tablist" aria-label="Event Categories">
-                    ${['All', 'Systems', 'Web/3D', 'AI/ML'].map(cat => {
-                      const active = state.categoryFilter === cat;
-                      return `
-                        <button onclick="setCategoryFilter('${cat}')" role="tab" aria-selected="${active}"
-                          class="px-2.5 py-1 rounded-[4px] border shrink-0 transition duration-150"
-                          style="${active
-                            ? 'background: var(--gold); color: var(--inv-text); border-color: var(--gold); font-weight: 600;'
-                            : 'background: transparent; color: var(--text-mute); border-color: var(--border); font-weight: 500;'}">
-                          ${cat}
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-
-                <div class="divide-y" style="border-color: var(--border);">
-                  ${filteredEvents.map(ev => {
-                    const isReg = !!state.registered[ev.id];
-                    return `
-                      <div class="px-5 py-4 flex items-center justify-between gap-3" style="border-color: var(--border);">
-                        <div class="min-w-0">
-                          <div class="text-sm font-semibold leading-snug">${ev.title}</div>
-                          <div class="text-xs mt-1" style="color: var(--text-mute);">
-                            ${ev.date} | ${ev.venue} | ${ev.category}
-                          </div>
-                        </div>
-                        <button onclick="toggleEventReg('${ev.id}')" class="px-3.5 py-1.5 shrink-0 ${regBtnClass(isReg)}" style="${regBtnStyle(isReg)}">
-                          ${isReg ? 'Registered' : 'Register'}
-                        </button>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </section>
-            </div>
-
-            <!-- RIGHT COLUMN (1fr) -->
-            <aside class="space-y-6">
-              <!-- Desktop-only Personal Activity Summary -->
-              <div class="desktop-only-block">
-                ${renderPersonalActivitySummary()}
-              </div>
-
-              <!-- Desktop-only Event Pass Panel -->
-              <section aria-label="Event Pass" class="desktop-only-block p-4 rounded-[5px] border space-y-3.5"
-                style="background: var(--surface); border-color: var(--border);">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold" style="color: var(--gold);">Event Pass</span>
-                  <span style="color: var(--text-mute);">Seat <span class="font-mono">${state.student.seat}</span></span>
-                </div>
-                <div class="flex items-center gap-3.5">
-                  ${qrMatrixSvg(64)}
-                  <div class="text-xs space-y-1 min-w-0">
-                    <div class="font-mono font-medium">${state.student.memberId}</div>
-                    <div style="color: var(--text-mute);">${CURRENT_EVENT.venue}</div>
-                    <button onclick="navigate('pass')" class="underline text-left block pt-0.5 font-medium" style="color: var(--gold);">
-                      Open Pass
-                    </button>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Quick Access List -->
-              <section aria-label="Quick Access" class="rounded-[5px] border" style="background: var(--surface); border-color: var(--border);">
-                <div class="px-4 py-2.5 border-b text-xs font-medium" style="color: var(--text-mute); border-color: var(--border);">
-                  Quick Access
-                </div>
-                <div class="divide-y" style="border-color: var(--border);">
-                  ${[
-                    { id: 'registration', label: 'Event Registration' },
-                    { id: 'pass', label: 'Event Pass' },
-                    { id: 'gallery', label: 'Event Gallery' },
-                    { id: 'certificates', label: 'My Certificates' },
-                    { id: 'profile', label: 'My Profile' }
-                  ].map(link => `
-                    <button onclick="navigate('${link.id}')" class="w-full px-4 py-3 flex items-center justify-between text-left text-sm font-medium hover:opacity-80"
-                      style="border-color: var(--border);">
-                      <span>${link.label}</span>
-                      <span style="color: var(--gold);">${ICONS.arrowRight}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              </section>
-            </aside>
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         2. UPCOMING EVENTS VIEW
-      ====================================================================== */
-      function renderUpcomingEvents() {
-        const filteredEvents = getFilteredUpcomingEvents();
-        return `
-          <div class="pb-4 mb-6 border-b space-y-3" style="border-color: var(--border);">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <div class="text-xs font-medium" style="color: var(--gold);">Club Schedule</div>
-                <h1 class="text-2xl font-bold mt-0.5">Upcoming Events</h1>
-              </div>
-              <div class="relative w-full sm:w-64">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-mute);">${ICONS.search}</span>
-                <input id="upcoming-search-input" type="text" value="${state.searchQuery}" oninput="updateSearchQuery(this.value)"
-                  placeholder="Search events or venue..."
-                  class="w-full pl-8 pr-3 py-2 rounded-[5px] border text-xs"
-                  style="background: var(--surface); border-color: var(--border-strong); color: var(--text);" />
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
-              ${['All', 'Systems', 'Web/3D', 'AI/ML'].map(cat => {
-                const active = state.categoryFilter === cat;
-                return `
-                  <button onclick="setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-[4px] border shrink-0"
-                    style="${active
-                      ? 'background: var(--gold); color: var(--inv-text); border-color: var(--gold); font-weight: 600;'
-                      : 'background: var(--surface); color: var(--text-mute); border-color: var(--border); font-weight: 500;'}">
-                    ${cat}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="rounded-[5px] border divide-y" style="background: var(--surface); border-color: var(--border);">
-            ${filteredEvents.length ? filteredEvents.map(ev => {
-              const isReg = !!state.registered[ev.id];
-              return `
-                <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="border-color: var(--border);">
-                  <div class="space-y-1">
-                    <div class="text-xs font-medium" style="color: var(--gold);">${ev.date} | ${ev.time}</div>
-                    <h2 class="text-base font-semibold">${ev.title}</h2>
-                    <p class="text-xs leading-relaxed" style="color: var(--text-mute);">${ev.summary}</p>
-                    <div class="text-xs pt-0.5" style="color: var(--text-mute);">
-                      ${ev.venue} | ${ev.category} | ${ev.seatsLeft} seats left
-                    </div>
-                  </div>
-                  <button onclick="toggleEventReg('${ev.id}')" class="px-4 py-2 shrink-0 w-full sm:w-auto ${regBtnClass(isReg)}" style="${regBtnStyle(isReg)}">
-                    ${isReg ? 'Registered' : 'Register'}
-                  </button>
-                </div>
-              `;
-            }).join('') : `
-              <div class="p-8 text-center text-sm" style="color: var(--text-mute);">No upcoming events match your search.</div>
-            `}
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         3. CURRENT EVENTS VIEW
-      ====================================================================== */
-      function renderCurrentEvents() {
-        return `
-          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
-            <div class="text-xs font-medium" style="color: var(--orange);">Live Session</div>
-            <h1 class="text-2xl font-bold mt-0.5">Current Events</h1>
-          </div>
-
-          <div class="p-5 rounded-[5px] border space-y-5" style="background: var(--surface); border-color: var(--border); border-left: 3px solid var(--orange);">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b text-xs" style="border-color: var(--border);">
-              <span class="font-medium" style="color: var(--orange);">Status: ${state.checkedIn ? 'Checked In' : 'Check-In Open'}</span>
-              <span style="color: var(--text-mute);">${CURRENT_EVENT.date} | ${CURRENT_EVENT.time}</span>
-            </div>
-
-            <div>
-              <h2 class="text-xl font-bold">${CURRENT_EVENT.title}</h2>
-              <div class="text-xs mt-1" style="color: var(--text-mute);">
-                Venue: ${CURRENT_EVENT.venue} | Assigned Seat: <span class="font-mono">${state.student.seat}</span>
-              </div>
-            </div>
-
-            <div class="border-t pt-4" style="border-color: var(--border);">
-              <div class="text-xs font-medium mb-2.5" style="color: var(--text-mute);">Room Schedule</div>
-              <div class="divide-y border-t border-b" style="border-color: var(--border);">
-                ${CURRENT_EVENT.schedule.map(row => `
-                  <div class="py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 text-xs" style="border-color: var(--border);">
-                    <span class="font-semibold w-24 shrink-0" style="color: var(--gold);">${row.slot}</span>
-                    <span>${row.item}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <button onclick="toggleCheckIn()" class="px-4 py-2.5 text-xs font-semibold ${state.checkedIn ? 'border rounded-[5px]' : 'btn-orange'}"
-                style="${state.checkedIn ? 'background: var(--gold-soft); border-color: var(--gold); color: var(--gold);' : ''}">
-                ${state.checkedIn ? 'Checked In (Seat ' + state.student.seat + ')' : 'Check In Now'}
-              </button>
-              <button onclick="navigate('pass')" class="btn-outline px-4 py-2.5 text-xs font-medium">
-                Open Event Pass
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         4. EVENT REGISTRATION VIEW
-      ====================================================================== */
-      function renderEventRegistration() {
-        return `
-          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
-            <div class="text-xs font-medium" style="color: var(--gold);">Member Enrollment</div>
-            <h1 class="text-2xl font-bold mt-0.5">Event Registration</h1>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <form onsubmit="submitRegistration(event)" class="lg:col-span-7 p-5 rounded-[5px] border space-y-4" style="background: var(--surface); border-color: var(--border);">
-              <div>
-                <label for="reg-event-select" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">Select Open Event</label>
-                <select id="reg-event-select" class="w-full px-3 py-2.5 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);">
-                  ${UPCOMING_EVENTS.map(ev => `
-                    <option value="${ev.id}" ${state.regFormEventId === ev.id ? 'selected' : ''}>${ev.date} | ${ev.title}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <div>
-                <label for="reg-mode-select" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">Participation Mode</label>
-                <select id="reg-mode-select" class="w-full px-3 py-2.5 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);">
-                  <option value="Solo" ${state.regFormMode === 'Solo' ? 'selected' : ''}>Solo Participant</option>
-                  <option value="Team (2 to 4)" ${state.regFormMode === 'Team (2 to 4)' ? 'selected' : ''}>Team (2 to 4 Members)</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="reg-url-input" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">GitHub or Portfolio URL</label>
-                <input id="reg-url-input" type="url" value="${state.regFormUrl}" placeholder="https://github.com/username"
-                  class="w-full px-3 py-2.5 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);" />
-              </div>
-
-              <button type="submit" class="btn-gold w-full px-4 py-2.5 text-xs font-semibold">
-                Submit Registration
-              </button>
-            </form>
-
-            <div class="lg:col-span-5 p-5 rounded-[5px] border space-y-3 h-fit" style="background: var(--surface); border-color: var(--border);">
-              <div class="text-xs font-medium pb-2.5 border-b" style="color: var(--text-mute); border-color: var(--border);">
-                Your Active Registrations (${pad2(getRegisteredCount())})
-              </div>
-              <div class="divide-y" style="border-color: var(--border);">
-                <div class="py-2.5 flex items-center justify-between text-xs" style="border-color: var(--border);">
-                  <span class="font-medium">${CURRENT_EVENT.title}</span>
-                  <span class="font-medium" style="color: var(--orange);">Live</span>
-                </div>
-                ${UPCOMING_EVENTS.filter(ev => state.registered[ev.id]).map(ev => `
-                  <div class="py-2.5 flex items-center justify-between gap-2 text-xs" style="border-color: var(--border);">
-                    <span>${ev.title}</span>
-                    <button onclick="toggleEventReg('${ev.id}')" class="underline shrink-0" style="color: var(--text-mute);">Remove</button>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         5. EVENT PASS VIEW
-      ====================================================================== */
-      function renderEventPass() {
-        return `
-          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
-            <div class="text-xs font-medium" style="color: var(--gold);">Digital Entry Pass</div>
-            <h1 class="text-2xl font-bold mt-0.5">Event Pass</h1>
-          </div>
-
-          <div class="max-w-md mx-auto rounded-[5px] border p-6 space-y-5" style="background: var(--surface); border-color: var(--border-strong);">
-            <div class="flex items-center justify-between text-xs pb-3 border-b" style="border-color: var(--border);">
-              <span class="font-semibold" style="color: var(--gold);">GNIOT Tech Club</span>
-              <span>Seat <span class="font-mono font-medium">${state.student.seat}</span></span>
-            </div>
-
-            <div class="flex flex-col items-center text-center space-y-3 py-2">
-              ${qrMatrixSvg(144)}
-              <div>
-                <div class="text-lg font-bold">${state.student.name}</div>
-                <div class="font-mono text-xs mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 pt-4 border-t text-xs" style="border-color: var(--border);">
-              <div>
-                <div style="color: var(--text-mute);">Roll Number</div>
-                <div class="font-mono mt-0.5">${state.student.roll}</div>
-              </div>
-              <div>
-                <div style="color: var(--text-mute);">Check-In Status</div>
-                <div class="mt-0.5 font-medium" style="color: ${state.checkedIn ? 'var(--gold)' : 'var(--orange)'};">
-                  ${state.checkedIn ? 'Checked In' : 'Not Checked In'}
-                </div>
-              </div>
-              <div class="col-span-2">
-                <div style="color: var(--text-mute);">Active Session</div>
-                <div class="mt-0.5 font-medium">${CURRENT_EVENT.title} | ${CURRENT_EVENT.venue}</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 pt-2">
-              <button onclick="copyMemberId()" class="btn-gold px-3 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5">
-                ${state.copiedId ? ICONS.check : ICONS.copy}
-                <span>${state.copiedId ? 'Copied' : 'Copy ID'}</span>
-              </button>
-              <button onclick="toggleCheckIn()" class="btn-outline px-3 py-2.5 text-xs font-medium">
-                ${state.checkedIn ? 'Clear Check-In' : 'Mark Checked In'}
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         6. EVENT GALLERY VIEW
-      ====================================================================== */
-      function renderEventGallery() {
-        return `
-          <div class="pb-4 mb-6 border-b flex items-end justify-between gap-3" style="border-color: var(--border);">
-            <div>
-              <div class="text-xs font-medium" style="color: var(--gold);">Past Sessions</div>
-              <h1 class="text-2xl font-bold mt-0.5">Event Gallery</h1>
-            </div>
-            <span class="text-xs" style="color: var(--text-mute);">${GALLERY_ITEMS.length} Archives</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            ${GALLERY_ITEMS.map((item, idx) => `
-              <button onclick="openGalleryModal('${item.code}')" class="text-left rounded-[5px] border overflow-hidden transition duration-150 hover:opacity-90"
-                style="background: var(--surface); border-color: var(--border);">
-                <div class="p-4 border-b hairline-grid" style="border-color: var(--border); background: var(--surface-alt);">
-                  <div class="flex items-center justify-between text-xs mb-2">
-                    <span class="font-mono" style="color: var(--gold);">${item.code}</span>
-                    <span style="color: var(--text-mute);">${item.photos} Photos</span>
-                  </div>
-                  ${galleryCoverSvg(idx)}
-                </div>
-                <div class="p-4">
-                  <h2 class="text-sm font-semibold">${item.title}</h2>
-                  <div class="text-xs mt-1" style="color: var(--text-mute);">${item.date} | ${item.venue}</div>
-                </div>
-              </button>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         7. MY CERTIFICATES VIEW
-      ====================================================================== */
-      function renderMyCertificates() {
-        return `
-          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
-            <div class="text-xs font-medium" style="color: var(--gold);">Earned Credentials</div>
-            <h1 class="text-2xl font-bold mt-0.5">My Certificates</h1>
-          </div>
-
-          <div class="rounded-[5px] border divide-y" style="background: var(--surface); border-color: var(--border);">
-            ${CERTIFICATES.map(cert => `
-              <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color: var(--border);">
-                <div>
-                  <div class="text-xs" style="color: var(--gold);">
-                    <span class="font-mono">${cert.id}</span> | Issued ${cert.date}
-                  </div>
-                  <h2 class="text-base font-semibold mt-0.5">${cert.title}</h2>
-                  <div class="text-xs mt-0.5" style="color: var(--text-mute);">${cert.venue} | ${cert.issuer}</div>
-                </div>
-                <button onclick="openCertModal('${cert.id}')" class="btn-outline px-4 py-2 text-xs font-medium shrink-0 w-full sm:w-auto">
-                  View Certificate
-                </button>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         8. MY PROFILE VIEW
-      ====================================================================== */
-      function renderMyProfile() {
-        return `
-          <div class="pb-4 mb-6 border-b" style="border-color: var(--border);">
-            <div class="text-xs font-medium" style="color: var(--gold);">Member Account</div>
-            <h1 class="text-2xl font-bold mt-0.5">My Profile</h1>
-          </div>
-
-          <form onsubmit="saveProfile(event)" class="max-w-xl rounded-[5px] border p-5 space-y-5" style="background: var(--surface); border-color: var(--border);">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pb-4 border-b" style="border-color: var(--border);">
-              <div>
-                <div style="color: var(--text-mute);">Student Name</div>
-                <div class="text-sm font-semibold mt-0.5">${state.student.name}</div>
-              </div>
-              <div>
-                <div style="color: var(--text-mute);">Program</div>
-                <div class="text-sm font-medium mt-0.5">${state.student.program}</div>
-              </div>
-              <div>
-                <div style="color: var(--text-mute);">Roll Number</div>
-                <div class="font-mono text-xs mt-0.5">${state.student.roll}</div>
-              </div>
-              <div>
-                <div style="color: var(--text-mute);">Member ID</div>
-                <div class="font-mono text-xs mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
-              </div>
-            </div>
-
-            <div class="space-y-4">
-              <div>
-                <label for="prof-track" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">Primary Track</label>
-                <select id="prof-track" class="w-full px-3 py-2 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);">
-                  ${['Systems & Web Engineering', 'Applied AI & Machine Learning', 'Embedded & Hardware'].map(t => `
-                    <option value="${t}" ${state.student.track === t ? 'selected' : ''}>${t}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <div>
-                <label for="prof-github" class="block text-xs font-medium mb-1.5" style="color: var(--text-mute);">GitHub Handle or URL</label>
-                <input id="prof-github" type="text" value="${state.student.github}"
-                  class="w-full px-3 py-2 rounded-[5px] border text-sm" style="background: var(--bg); border-color: var(--border-strong); color: var(--text);" />
-              </div>
-            </div>
-
-            <div class="border-t pt-4 space-y-2.5" style="border-color: var(--border);">
-              <div class="text-xs font-medium" style="color: var(--text-mute);">Notification Preferences</div>
-              <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-                <input id="prof-notif-events" type="checkbox" ${state.student.notifyEvents ? 'checked' : ''} class="w-4 h-4 accent-[#B07400]" />
-                <span>Upcoming workshop and sprint announcements</span>
-              </label>
-              <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-                <input id="prof-notif-checkin" type="checkbox" ${state.student.notifyCheckIn ? 'checked' : ''} class="w-4 h-4 accent-[#B07400]" />
-                <span>Room check-in and seat assignment alerts</span>
-              </label>
-            </div>
-
-            <div class="pt-1">
-              <button type="submit" class="btn-gold px-5 py-2.5 text-xs font-semibold">
-                Save Changes
-              </button>
-            </div>
-          </form>
-        `;
-      }
-
-      function renderActiveSection() {
-        switch (state.activeSection) {
-          case 'upcoming': return renderUpcomingEvents();
-          case 'current': return renderCurrentEvents();
-          case 'registration': return renderEventRegistration();
-          case 'pass': return renderEventPass();
-          case 'gallery': return renderEventGallery();
-          case 'certificates': return renderMyCertificates();
-          case 'profile': return renderMyProfile();
-          default: return renderDashboard();
-        }
-      }
-
-      /* ======================================================================
-         MODALS & TOAST
-      ====================================================================== */
-      function renderGalleryModal() {
-        if (!state.galleryModalCode) return '';
-        const idx = GALLERY_ITEMS.findIndex(g => g.code === state.galleryModalCode);
-        if (idx === -1) return '';
-        const item = GALLERY_ITEMS[idx];
-        return `
-          <div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.65);" onclick="if(event.target===this) closeGalleryModal();">
-            <div class="w-full max-w-lg rounded-[5px] border overflow-hidden" style="background: var(--surface); border-color: var(--border-strong);">
-              <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border);">
-                <span class="font-mono text-xs" style="color: var(--gold);">${item.code}</span>
-                <button onclick="closeGalleryModal()" aria-label="Close modal" style="color: var(--text-mute);">${ICONS.close}</button>
-              </div>
-              <div class="p-6 border-b hairline-grid" style="border-color: var(--border); background: var(--surface-alt);">
-                ${galleryCoverSvg(idx)}
-              </div>
-              <div class="p-5 space-y-2">
-                <h2 class="text-lg font-bold">${item.title}</h2>
-                <div class="text-xs" style="color: var(--text-mute);">${item.date} | ${item.venue} | ${item.photos} Photos</div>
-                <p class="text-sm leading-relaxed pt-1" style="color: var(--text-mute);">${item.summary}</p>
-                <div class="pt-4 flex justify-end">
-                  <button onclick="closeGalleryModal()" class="btn-gold px-4 py-2 text-xs font-semibold">Close</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderCertModal() {
-        if (!state.certModalId) return '';
-        const cert = CERTIFICATES.find(c => c.id === state.certModalId);
-        if (!cert) return '';
-        return `
-          <div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.65);" onclick="if(event.target===this) closeCertModal();">
-            <div class="w-full max-w-md rounded-[5px] border p-6 space-y-4" style="background: var(--surface); border-color: var(--gold);">
-              <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border);">
-                <span class="font-mono text-xs" style="color: var(--gold);">${cert.id}</span>
-                <button onclick="closeCertModal()" aria-label="Close modal" style="color: var(--text-mute);">${ICONS.close}</button>
-              </div>
-              <div class="space-y-1.5 py-2">
-                <div class="text-xs font-medium" style="color: var(--text-mute);">GNIOT Tech Club | Certificate of Participation</div>
-                <h2 class="text-xl font-bold pt-1">${cert.title}</h2>
-                <div class="text-sm pt-1">Awarded to <span class="font-semibold">${state.student.name}</span> (<span class="font-mono text-xs">${state.student.roll}</span>)</div>
-                <div class="text-xs pt-2" style="color: var(--text-mute);">Issued ${cert.date} | ${cert.venue}</div>
-                <div class="text-xs" style="color: var(--text-mute);">${cert.issuer}</div>
-              </div>
-              <div class="pt-3 border-t flex items-center justify-end gap-2" style="border-color: var(--border);">
-                <button onclick="printCertificate()" class="btn-outline px-3.5 py-2 text-xs font-medium flex items-center gap-1.5">
-                  ${ICONS.printer}
-                  <span>Print / Save PDF</span>
-                </button>
-                <button onclick="closeCertModal()" class="btn-gold px-4 py-2 text-xs font-semibold">Close</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderToast() {
-        if (!state.toastMessage) return '';
-        return `
-          <div role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 px-4 py-2.5 rounded-[5px] border text-xs font-medium flex items-center gap-2"
-            style="background: var(--surface); border-color: var(--gold); color: var(--text);">
-            <span style="color: var(--gold);">${ICONS.check}</span>
-            <span>${state.toastMessage}</span>
-          </div>
-        `;
-      }
-
-      /* ======================================================================
-         ROOT RENDER
-      ====================================================================== */
-      function render() {
-        const currentSectionObj = ALL_SECTIONS.find(s => s.id === state.activeSection) || ALL_SECTIONS[0];
-        const isEventsTab = ['upcoming', 'current', 'registration'].includes(state.activeSection);
-
-        document.getElementById('app').innerHTML = `
-          <div class="portal-shell">
-            <!-- DESKTOP LEFT NAVIGATION RAIL (> 860px) -->
-            <aside class="desktop-sidebar" aria-label="Primary Navigation">
-              <div>
-                <div class="px-5 py-5 border-b" style="border-color: var(--border);">
-                  <div class="font-bold text-[15px] tracking-[-0.01em]">GNIOT Tech Club</div>
-                  <div class="flex items-center gap-2 mt-1 text-xs" style="color: var(--text-mute);">
-                    <span class="w-1.5 h-1.5 rounded-full inline-block" style="background: var(--gold);"></span>
-                    <span>Portal Active</span>
-                  </div>
-                </div>
-
-                <nav class="p-3.5 space-y-5">
-                  ${NAV_GROUPS.map(group => `
-                    <div>
-                      <div class="px-2.5 mb-1.5 text-[11px] font-semibold tracking-wider" style="color: var(--text-mute);">${group.label}</div>
-                      <div class="space-y-0.5">
-                        ${group.items.map(item => {
-                          const active = state.activeSection === item.id;
-                          return `
-                            <button onclick="navigate('${item.id}')"
-                              class="w-full px-2.5 py-2 rounded-[4px] text-left text-[13px] font-medium transition duration-150"
-                              style="${active
-                                ? 'background: var(--orange-soft); color: var(--text); border-left: 2px solid var(--orange);'
-                                : 'color: var(--text-mute); border-left: 2px solid transparent;'}">
-                              ${item.label}
-                            </button>
-                          `;
-                        }).join('')}
-                      </div>
-                    </div>
-                  `).join('')}
-                </nav>
-              </div>
-
-              <div class="px-5 py-4 border-t text-xs" style="border-color: var(--border);">
-                <div class="font-semibold">${state.student.name}</div>
-                <div class="mt-0.5" style="color: var(--text-mute);">${state.student.program}</div>
-                <div class="font-mono text-[11px] mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
-              </div>
-            </aside>
-
-            <!-- MAIN COLUMN -->
-            <div class="main-column">
-              <!-- DESKTOP STICKY HEADER (> 860px) -->
-              <header class="desktop-header">
-                <div class="text-xs font-medium" style="color: var(--text-mute);">
-                  Portal / <span style="color: var(--text);">${currentSectionObj.label}</span>
-                </div>
-
-                <div class="flex items-center gap-2.5 relative">
-                  <!-- Notification Button & Dropdown -->
-                  <button onclick="toggleNotif()" aria-label="Notifications" aria-expanded="${state.notifOpen}"
-                    class="btn-outline w-8 h-8 flex items-center justify-center relative">
-                    ${ICONS.bell}
-                    <span class="w-1.5 h-1.5 rounded-full absolute top-1.5 right-1.5" style="background: var(--orange);"></span>
-                  </button>
-
-                  ${state.notifOpen ? `
-                    <div class="absolute right-0 top-10 w-72 rounded-[5px] border z-40" style="background: var(--surface); border-color: var(--border-strong);">
-                      <div class="px-3.5 py-2.5 border-b flex items-center justify-between text-xs font-semibold" style="border-color: var(--border);">
-                        <span>Notifications</span>
-                        <button onclick="toggleNotif()" aria-label="Close notifications" style="color: var(--text-mute);">${ICONS.close}</button>
-                      </div>
-                      <div class="divide-y" style="border-color: var(--border);">
-                        ${NOTIFICATIONS.map(n => `
-                          <div class="px-3.5 py-2.5 text-xs" style="border-color: var(--border);">
-                            <div class="font-medium">${n.title}</div>
-                            <div class="mt-0.5" style="color: var(--text-mute);">${n.time}</div>
-                          </div>
-                        `).join('')}
-                      </div>
-                    </div>
-                  ` : ''}
-
-                  <!-- Quick Pass ID Button -->
-                  <button onclick="navigate('pass')" class="px-3 py-1.5 rounded-[5px] border font-mono text-xs flex items-center gap-1.5"
-                    style="border-color: var(--gold); color: var(--gold); background: var(--surface);">
-                    ${ICONS.qr}
-                    <span>${state.student.memberId}</span>
-                  </button>
-
-                  <!-- Theme Toggle -->
-                  <button onclick="toggleTheme()" class="btn-outline px-3 py-1.5 text-xs font-medium flex items-center gap-1.5">
-                    ${state.theme === 'light' ? ICONS.moon : ICONS.sun}
-                    <span>${state.theme === 'light' ? 'Dark' : 'Light'}</span>
-                  </button>
-                </div>
-              </header>
-
-              <!-- MOBILE STICKY TOP BAR (<= 860px) -->
-              <header class="mobile-header">
-                <button onclick="navigate('dashboard')" class="flex items-center gap-2 text-left">
-                  <span class="w-1.5 h-1.5 rounded-full inline-block" style="background: var(--gold);"></span>
-                  <span class="font-bold text-[15px] tracking-[-0.01em]">GNIOT Tech Club</span>
-                </button>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="navigate('pass')" aria-label="Open Event Pass" class="btn-outline w-9 h-9 flex items-center justify-center" style="color: var(--gold);">
-                    ${ICONS.qr}
-                  </button>
-                  <button onclick="toggleTheme()" aria-label="Toggle Theme" class="btn-outline w-9 h-9 flex items-center justify-center">
-                    ${state.theme === 'light' ? ICONS.moon : ICONS.sun}
-                  </button>
-                  <button onclick="toggleDrawer(true)" aria-label="Open Navigation Menu" class="btn-outline w-9 h-9 flex items-center justify-center">
-                    ${ICONS.menu}
-                  </button>
-                </div>
-              </header>
-
-              <!-- ACTIVE VIEW CONTENT -->
-              <main class="main-content">
-                ${renderActiveSection()}
-              </main>
-            </div>
-
-            <!-- MOBILE FIXED BOTTOM NAV (<= 860px) -->
-            <nav aria-label="Mobile Navigation" class="mobile-bottom-nav">
-              ${[
-                { id: 'dashboard', label: 'Dashboard', icon: ICONS.home, active: state.activeSection === 'dashboard' && !state.drawerOpen, action: "navigate('dashboard')" },
-                { id: 'upcoming', label: 'Events', icon: ICONS.calendar, active: isEventsTab && !state.drawerOpen, action: "navigate('upcoming')" },
-                { id: 'pass', label: 'Pass', icon: ICONS.qr, active: state.activeSection === 'pass' && !state.drawerOpen, action: "navigate('pass')" },
-                { id: 'menu', label: 'Menu', icon: ICONS.menu, active: state.drawerOpen, action: 'toggleDrawer(true)' }
-              ].map(tab => `
-                <button onclick="${tab.action}" class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium"
-                  style="color: ${tab.active ? 'var(--gold)' : 'var(--text-mute)'};">
-                  ${tab.active ? '<span class="absolute top-0 left-3 right-3 h-[2px]" style="background: var(--gold);"></span>' : ''}
-                  ${tab.icon}
-                  <span>${tab.label}</span>
-                </button>
-              `).join('')}
-            </nav>
-
-            <!-- MOBILE SLIDE-OVER NAVIGATION DRAWER -->
-            ${state.drawerOpen ? `
-              <div class="fixed inset-0 z-50 flex">
-                <div class="w-[280px] max-w-[85%] h-full border-r flex flex-col justify-between overflow-y-auto"
-                  style="background: var(--surface-alt); border-color: var(--border);">
-                  <div>
-                    <div class="h-[52px] px-4 border-b flex items-center justify-between" style="border-color: var(--border);">
-                      <span class="font-semibold text-sm">Portal Menu</span>
-                      <button onclick="toggleDrawer(false)" aria-label="Close Menu" class="w-8 h-8 flex items-center justify-center" style="color: var(--text-mute);">
-                        ${ICONS.close}
-                      </button>
-                    </div>
-                    <div class="p-3.5 space-y-4">
-                      ${NAV_GROUPS.map(group => `
-                        <div>
-                          <div class="px-2.5 mb-1 text-[11px] font-semibold tracking-wider" style="color: var(--text-mute);">${group.label}</div>
-                          <div class="space-y-0.5">
-                            ${group.items.map(item => {
-                              const active = state.activeSection === item.id;
-                              return `
-                                <button onclick="navigate('${item.id}')" class="w-full px-2.5 py-2 rounded-[4px] text-left text-sm font-medium"
-                                  style="${active
-                                    ? 'background: var(--orange-soft); color: var(--text); border-left: 2px solid var(--orange);'
-                                    : 'color: var(--text-mute); border-left: 2px solid transparent;'}">
-                                  ${item.label}
-                                </button>
-                              `;
-                            }).join('')}
-                          </div>
-                        </div>
-                      `).join('')}
-                    </div>
-                  </div>
-                  <div class="px-4 py-3.5 border-t text-xs" style="border-color: var(--border);">
-                    <div class="font-semibold">${state.student.name}</div>
-                    <div class="mt-0.5" style="color: var(--text-mute);">${state.student.program}</div>
-                    <div class="font-mono text-[11px] mt-0.5" style="color: var(--gold);">${state.student.memberId}</div>
-                  </div>
-                </div>
-                <div class="flex-1" style="background: rgba(0, 0, 0, 0.45);" onclick="toggleDrawer(false)"></div>
-              </div>
-            ` : ''}
-
-            ${renderGalleryModal()}
-            ${renderCertModal()}
-            ${renderToast()}
-          </div>
-        `;
-      }
-
-      window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-          state.drawerOpen = false;
-          state.notifOpen = false;
-          state.galleryModalCode = null;
-          state.certModalId = null;
-          render();
-        }
-      });
-
-      render();
-    })();
-  </script>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="p-app">
+<aside class="p-side"><div class="p-brand">GNIOT CSE<small>STUDENT PORTAL</small></div><nav class="p-nav" id="nav" aria-label="Portal"></nav><a class="p-lk" href="https://claude.ai/artifact/5mNz7h3PDrS1K438K54Gt2" target="_blank" rel="noopener">← Landing page</a><div class="p-me" id="me"></div></aside>
+<button class="tbtn" id="theme" aria-label="Switch to dark theme">Light</button>
+<div class="p-main"><div id="pv"></div><div id="v-events" hidden>
+<div id="viewFan">
+  <div class="wrap" id="wrap">
+    <div class="stage">
+      <div class="ghost" id="ghost" aria-hidden="true"></div>
+      <div class="frames" id="frames" role="list" aria-label="Months">
+        <button class="arrow prev" id="prev" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="arrow next" id="next" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="intro" id="intro" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<div id="viewMonth" hidden></div>
+</div></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-label="Event details" role="dialog" aria-modal="true"></aside>
+<div class="toast" id="toast" role="status"></div>
+<div class="p-scrim" id="ps"><div class="p-modal" id="pm" role="dialog" aria-modal="true"></div></div>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const MONTH = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/* ---------- Event data: one source for both experiences ----------
+   Real club events (Jan–Jun 2027) from the club site; `sample:true` entries are placeholders
+   so filters, groups and multi-month logic are visible. Add `registrationUrl` / `price` when known. */
+const EVENTS = []; /* empty for now: add events here later */
+const FLAG = {};
+
+/* ---------- date + status logic ---------- */
+const D = s => new Date(s + "T00:00:00"), E = s => new Date(s + "T23:59:59");
+const status = e => { const n = new Date(); return n < D(e.start) ? "upcoming" : n > E(e.end) ? "completed" : "ongoing"; };
+const mkey = (y, m) => y + "-" + String(m + 1).padStart(2, "0");
+const inMonth = (e, k) => { const [y, m] = k.split("-").map(Number); return D(e.start) <= new Date(y, m, 0, 23, 59, 59) && E(e.end) >= new Date(y, m - 1, 1); };
+const stamps = EVENTS.flatMap(e => [D(e.start), D(e.end)]);
+const lo = new Date(Math.min(...stamps)), hi = new Date(Math.max(...stamps));
+const MK = Array.from({ length: 11 }, (_, i) => mkey(2027, i + 1)); /* Feb to Dec 2027 */
+const N = MK.length;
+const monthEvents = k => EVENTS.filter(e => inMonth(e, k));
+const flagship = k => { const L = monthEvents(k);
+  return L.find(e => e.id === FLAG[k]) || L.find(e => status(e) === "ongoing") ||
+         L.filter(e => status(e) === "upcoming").sort((a, b) => D(a.start) - D(b.start))[0] || L[0]; };
+const labelOf = k => { const [y, m] = k.split("-").map(Number); return { short: MON[m - 1] + " " + y, long: MONTH[m - 1] + " " + y, upper: MONTH[m - 1].toUpperCase() + " " + y }; };
+const fmt = s => { const d = D(s); return MON[d.getMonth()][0] + MON[d.getMonth()].slice(1).toLowerCase() + " " + d.getDate() + ", " + d.getFullYear(); };
+const range = e => e.start === e.end ? fmt(e.start) : fmt(e.start) + " – " + fmt(e.end);
+
+/* ---------- generated cover art (no remote images): swap `art()` for real photos via an `image` field ---------- */
+const MOTIF = {
+  ai: (k, a, i) => { const L = [[-90, [-60, 0, 60]], [0, [-90, -30, 30, 90]], [90, [-30, 30]]]; let o = "";
+    for (let n = 0; n < 2; n++) for (const y1 of L[n][1]) for (const y2 of L[n + 1][1]) o += `<line x1="${L[n][0]}" y1="${y1}" x2="${L[n + 1][0]}" y2="${y2}" stroke="${i}" stroke-width="2.5" opacity=".35"/>`;
+    L.forEach(([x, ys]) => ys.forEach(y => o += `<circle cx="${x}" cy="${y}" r="15" fill="${a}" stroke="${i}" stroke-width="4"/>`));
+    return o + `<circle cx="0" cy="-30" r="24" fill="${i}"/><circle cx="0" cy="-30" r="9" fill="${a}"/>`; },
+  api: (k, a, i) => [-95, -35, 25].map(y => `<rect x="-85" y="${y}" width="170" height="46" rx="10" fill="${i}"/><circle cx="-60" cy="${y + 23}" r="7" fill="${a}"/><rect x="-40" y="${y + 17}" width="${70 + y % 40}" height="12" rx="6" fill="${a}" opacity=".55"/>`).join("") + `<text y="112" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="58" fill="${i}">{ }</text>`,
+  cc: (k, a, i) => `<rect x="-100" y="-90" width="200" height="150" rx="14" fill="${i}"/><circle cx="-80" cy="-72" r="5" fill="${a}"/><circle cx="-64" cy="-72" r="5" fill="${a}" opacity=".6"/><circle cx="-48" cy="-72" r="5" fill="${a}" opacity=".3"/>` + [[-80, 150], [-60, 100], [-60, 130], [-40, 70], [-20, 160]].map(([y, w], n) => `<rect x="${n % 2 ? -76 : -88}" y="${y + 8}" width="${w * .8}" height="10" rx="5" fill="${n % 2 ? a : k}" opacity=".85"/>`).join("") + `<circle cx="62" cy="62" r="42" fill="${k}" stroke="${i}" stroke-width="5"/><circle cx="62" cy="62" r="30" fill="none" stroke="${a}" stroke-width="10" stroke-dasharray="140 200" transform="rotate(-90 62 62)"/><text x="62" y="69" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="20" fill="${i}">24h</text>`,
+  oss: (k, a, i) => `<path d="M-40 -100V105" stroke="${i}" stroke-width="7" fill="none"/><path d="M-40 -55C45 -55 45 -15 45 20S45 70 -40 70" stroke="${a}" stroke-width="7" fill="none"/>` + [-100, -55, 70, 105].map(y => `<circle cx="-40" cy="${y}" r="14" fill="${k}" stroke="${i}" stroke-width="6"/>`).join("") + `<circle cx="45" cy="20" r="18" fill="${a}" stroke="${i}" stroke-width="6"/><text x="45" y="26" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="16" fill="${i}">PR</text>`,
+  cloud: (k, a, i) => `<circle cx="-50" cy="-40" r="40" fill="${i}"/><circle cx="5" cy="-62" r="50" fill="${i}"/><circle cx="58" cy="-34" r="38" fill="${i}"/><rect x="-92" y="-40" width="184" height="52" rx="26" fill="${i}"/><rect x="-72" y="8" width="144" height="92" rx="12" fill="${k}" stroke="${i}" stroke-width="6"/><text x="-54" y="52" font-family="JetBrains Mono,monospace" font-weight="700" font-size="26" fill="${a}">$ _</text><rect x="-54" y="68" width="90" height="9" rx="4.5" fill="${i}" opacity=".35"/>`,
+  demo: (k, a, i) => `<polygon points="0,-110 -105,100 105,100" fill="${a}" opacity=".28"/><rect x="-65" y="45" width="130" height="58" rx="8" fill="${i}"/><text y="26" text-anchor="middle" font-size="86" fill="${i}">★</text><rect x="-95" y="-70" width="46" height="30" rx="5" fill="${i}" opacity=".85"/><rect x="49" y="-70" width="46" height="30" rx="5" fill="${i}" opacity=".85"/>`,
+  s1: (k, a, i) => `<path d="M-90 90C-40 20 30 110 85 30" stroke="${i}" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" fill="none"/><path d="M0 70C-52 8-50-70 0-70S52 8 0 70Z" fill="${i}"/><circle cx="0" cy="-34" r="19" fill="${a}"/>`,
+  s3: (k, a, i) => `<rect x="-26" y="-100" width="52" height="96" rx="26" fill="${i}"/><path d="M-52 -34C-52 28 52 28 52 -34M0 24V82M-34 84H34" stroke="${i}" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="-100" y="-20" width="38" height="24" rx="8" fill="${a}"/><rect x="62" y="-52" width="38" height="24" rx="8" fill="${a}"/>`
+};
+MOTIF.s2 = MOTIF.oss;
+const PAL = { ai: 0, api: 1, cc: 3, oss: 4, cloud: 2, demo: 1, s1: 3, s2: 4, s3: 0 };
+const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+/* generated cover art (no remote images: the page can only load embedded data). Set `image` on an event to use your own photo. */
+function art(e, wide) {
+  if (e.image) return e.image;
+  const [bg, ac, ink] = [["#F3E4D0","#D65E00","#181614"],["#181614","#FFB000","#FF7A00"],["#EFE3CF","#B57B00","#2B2118"],["#D65E00","#FFB000","#181614"],["#F7F1E6","#FF7A00","#181614"]][PAL[e.id] ?? hash(e.id) % 5];
+  const W = wide ? 600 : 300, m = (MOTIF[e.id] || MOTIF.s1)(bg, ac, ink), k = wide ? 1.2 : 1, dots = Array.from({ length: 24 }, (_, n) => `<circle cx="${20 + (n % 6) * (W - 40) / 5}" cy="${24 + Math.floor(n / 6) * 14}" r="2" fill="${ink}" opacity=".25"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 400" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="400" fill="${bg}"/><circle cx="${W / 2}" cy="175" r="${wide ? 150 : 128}" fill="${ac}" opacity=".9"/><path d="M0 330Q${W / 2} 280 ${W} 325V400H0Z" fill="${ink}" opacity=".14"/>${dots}<g transform="translate(${W / 2} 190) scale(${k})">${m}</g></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+/* ---------- theme ---------- */
+const themeBtn = $("#theme");
+themeBtn.onclick = () => { const dark = document.documentElement.dataset.theme !== "dark"; document.documentElement.dataset.theme = dark ? "dark" : "light"; themeBtn.textContent = dark ? "Dark" : "Light"; themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+let userTheme = false; const _tg = themeBtn.onclick; themeBtn.onclick = ev => { userTheme = true; _tg(ev); };
+const forceLight = () => { if (userTheme || document.documentElement.dataset.theme === "light") return; document.documentElement.dataset.theme = "light"; themeBtn.textContent = "Light"; themeBtn.setAttribute("aria-label", "Switch to dark theme"); };
+
+const reduce = false; /* animations always on */
+let toastT; const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2600); };
+
+/* ================= EXPERIENCE A: fan ================= */
+const nowKey = mkey(new Date().getFullYear(), new Date().getMonth());
+const startIdx = (() => { const i = MK.findIndex(k => k >= nowKey); return i < 0 ? N - 1 : i; })();
+const wrap = $("#wrap"), framesEl = $("#frames"), intro = $("#intro"), prevB = $("#prev"), nextB = $("#next");
+wrap.style.setProperty("--n", N - 1);
+const frames = MK.map((k, i) => { const e = flagship(k), b = document.createElement("button");
+  b.className = "frame"; b.style.setProperty("--i", i); b.setAttribute("role", "listitem");
+  b.setAttribute("aria-label", labelOf(k).long + ": " + (e ? e.title : "no events yet"));
+  b.innerHTML = `<img src="${art(e || { id: Object.keys(MOTIF)[i % Object.keys(MOTIF).length] })}" alt="" draggable="false"><span class="lbl">${labelOf(k).short}</span>`;
+  b.onclick = () => { if (i === Math.round(cur)) openMonth(i); else goIdx(i); };
+  framesEl.appendChild(b); return b; });
+let cur = startIdx, tgt = startIdx, raf = 0, shown = -1, view = "fan", lastIdx = startIdx;
+const maxS = () => Math.max(1, wrap.offsetHeight - innerHeight);
+const yOf = i => i / Math.max(1, N - 1) * maxS();
+function layout() {
+  if (!frames.length) { intro.innerHTML = `<div class="kick">NO EVENTS YET</div><h1>Nothing scheduled</h1><p class="meta">Events appear here once the club admin publishes them.</p>`; return; }
+  const fw = frames[0].offsetWidth, step = fw * (innerWidth < 700 ? .9 : 1.2);
+  frames.forEach((f, i) => {
+    const d = i - cur, a = Math.abs(d), s = Math.sign(d);
+    const x = s * (Math.min(a, 1) * step + Math.max(0, a - 1) * step * .92);
+    const rot = clamp(d, -2.4, 2.4) * 12, y = a * a * 20;
+    f.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px),calc(-50% + ${y.toFixed(1)}px)) rotate(${rot.toFixed(2)}deg) scale(${(1 - .09 * Math.min(a, 2.2)).toFixed(3)})`;
+    f.style.opacity = Math.max(.35, 1 - .2 * a).toFixed(3);
+    f.style.zIndex = 100 - Math.round(a * 10);
+  });
+  setActive(clamp(Math.round(cur), 0, N - 1));
+}
+function setActive(i) {
+  if (i === shown) return; const first = shown < 0; shown = i; if (!first) sfx.tick(); ghostSet(i);
+  const k = MK[i], e = flagship(k), run = () => {
+    intro.innerHTML = !e ? `<div class="kick">${labelOf(k).upper}</div><h1>${MONTH[+k.slice(5) - 1]} events</h1><p class="meta">No events yet.</p><a class="cta" href="#m-${k}">View ${MONTH[+k.slice(5) - 1]}</a>` : `<div class="kick">${labelOf(k).upper} / FEATURED EVENT</div><h1>${e.title}</h1><p class="meta">${range(e)} · ${e.venue} · ${e.track}</p><a class="cta" href="#m-${k}">View ${MONTH[+k.slice(5) - 1]} events</a>`;
+    intro.classList.remove("swap"); };
+  if (first || reduce) run(); else { intro.classList.add("swap"); setTimeout(run, 160); }
+  frames.forEach((f, j) => f.toggleAttribute("aria-current", j === i));
+  const dis = (b, v) => b.setAttribute("aria-disabled", v); dis(prevB, i === 0); dis(nextB, i === N - 1);
+}
+function tick() { raf = 0; cur += (tgt - cur) * (reduce ? 1 : .16); if (Math.abs(tgt - cur) < .002) cur = tgt; layout(); if (cur !== tgt) raf = requestAnimationFrame(tick); }
+function onScroll() { if (view !== "fan") return; tgt = clamp(scrollY / maxS()) * (N - 1); if (!raf) raf = requestAnimationFrame(tick); }
+/* scroll position is the single source of truth: arrows, clicks and keys all just move the page */
+function goIdx(i) { i = clamp(i, 0, N - 1); scrollTo({ top: yOf(i), behavior: reduce ? "auto" : "smooth" }); }
+prevB.onclick = () => goIdx(Math.round(tgt) - 1);
+nextB.onclick = () => goIdx(Math.round(tgt) + 1);
+function openMonth(i) { lastIdx = i; try { sessionStorage.setItem("gniotMonth", i); } catch (_) {} location.hash = "m-" + MK[i]; }
+addEventListener("storage", e => { if (e.key === "gniot-events-v1") location.reload(); });
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", () => { if (view === "fan") { scrollTo(0, yOf(Math.round(tgt))); onScroll(); layout(); } });
+addEventListener("keydown", e => {
+  if (view !== "fan") return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); goIdx(Math.round(tgt) - 1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); goIdx(Math.round(tgt) + 1); }
+  else if (e.key === "Enter" && document.activeElement === document.body) openMonth(Math.round(cur));
+});
+
+/* ================= EXPERIENCE B: directory ================= */
+const vm = $("#viewMonth"), scrim = $("#scrim");
+let mk = null, cat = "All", sel = null; const acted = new Proxy({}, { get: (t, k) => window.portalHas ? window.portalHas(String(k)) : false });
+const STATUS_TXT = { ongoing: "ONGOING", upcoming: "UPCOMING", completed: "COMPLETED" };
+const ACTION = { ongoing: "SHOW PASS TO ADMIN", upcoming: "REGISTER NOW", completed: "VIEW ARCHIVE" };
+function renderMonth() {
+  const all = monthEvents(mk), shownEvents = all.filter(e => cat === "All" || e.cat === cat);
+  const cats = ["All", ...new Set(all.map(e => e.cat))], active = all.filter(e => status(e) !== "completed").length;
+  if (!shownEvents.find(e => e.id === sel)) sel = shownEvents[0] ? shownEvents[0].id : null;
+  const groups = ["ongoing", "upcoming", "completed"].map(g => [g, shownEvents.filter(e => status(e) === g)]).filter(x => x[1].length);
+  vm.innerHTML = `<div class="ghostm" aria-hidden="true">${MON[+mk.slice(5) - 1]}</div><a class="back" href="#fan">← ALL MONTHS</a>
+  <div class="mh"><h2>${labelOf(mk).long}</h2><p>${active} ACTIVE · ${all.length} TOTAL</p></div>
+  <div class="filters" role="group" aria-label="Filter by category">${cats.map(c => `<button class="chip" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("")}</div>
+  <div class="layout"><div>${groups.length ? groups.map(([g, L]) => `<section class="grp"><h3>${STATUS_TXT[g]}</h3><div class="grid">${L.map(e => `
+    <button class="card" data-id="${e.id}" aria-current="${e.id === sel}">
+      <div class="cimg"><img src="${art(e, true)}" alt=""><span class="pill s">${STATUS_TXT[g]}</span>${e.price ? `<span class="pill p">${e.price}</span>` : ""}</div>
+      <h4>${e.title}</h4><div class="cm"><b>${e.cat}</b><span>${range(e)}</span><span>${e.venue}</span></div><p>${e.summary}</p></button>`).join("")}</div></section>`).join("") : `<p class="empty">No ${cat === "All" ? "" : cat.toLowerCase() + " "}events this month.</p>`}</div></div>`;
+  renderPanel();
+}
+function renderPanel() {
+  const p = $("#panel"), e = EVENTS.find(x => x.id === sel); if (!p) return;
+  if (!e) { p.innerHTML = `<p class="empty">Select an event to see its details.</p>`; return; }
+  const st = status(e), done = acted[e.id];
+  const avail = st === "upcoming" ? "Open" : st === "ongoing" ? "Admin scan at venue" : "Closed";
+  p.innerHTML = `<div class="pbar"><button class="pclose" id="pclose" aria-label="Close details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pgrid"><div class="pl"><div class="pcover"><img src="${art(e, true)}" alt=""></div>
+  <h4>${e.title}</h4><p class="desc">${e.summary} ${e.details}</p>
+  <div class="tags"><span class="tag">${e.cat}</span><span class="tag">${e.track}</span><span class="tag">${STATUS_TXT[st]}</span>${e.sample ? `<span class="tag">Sample</span>` : ""}</div>
+  <div class="sh">SHARE THIS EVENT</div><div class="shr"><button id="copy">Copy link</button>${navigator.share ? `<button id="nshare">Share…</button>` : ""}</div></div>
+  <div class="pr"><div class="sh">EVENT DETAILS</div>
+  <dl><div><dt>START DATE</dt><dd>${fmt(e.start)}</dd></div><div><dt>END DATE</dt><dd>${fmt(e.end)}</dd></div>
+  <div><dt>START TIME</dt><dd>${e.startTime || "To be announced"}</dd></div><div><dt>END TIME</dt><dd>${e.endTime || "To be announced"}</dd></div>
+  <div><dt>STATUS</dt><dd>${STATUS_TXT[st]}</dd></div><div><dt>VENUE</dt><dd>${e.venue}</dd></div><div><dt>REGISTRATION</dt><dd>${avail}</dd></div></dl>
+  <button class="act ${done ? "done" : ""}" id="act">${done ? (st === "ongoing" ? "PRESENT ✓" : st === "upcoming" ? "REGISTERED ✓" : "ARCHIVE OPENED") : ACTION[st]}</button></div></div>`;
+}
+let lastCard = null;
+function openDrawer() { const p = $("#panel"); p.classList.add("open"); p.scrollTop = 0; scrim.classList.add("on"); document.body.classList.add("lock"); setTimeout(() => $("#pclose") && $("#pclose").focus({ preventScroll: true }), 60); }
+function closeDrawer() { const p = $("#panel"); if (!p || !p.classList.contains("open")) return; p.classList.remove("open"); scrim.classList.remove("on"); document.body.classList.remove("lock"); if (lastCard && document.contains(lastCard)) lastCard.focus({ preventScroll: true }); }
+scrim.onclick = closeDrawer;
+addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+const evClick = e => {
+  const chip = e.target.closest(".chip"), card = e.target.closest(".card"), t = e.target.closest("button");
+  if (chip) { sfx.chip(); cat = chip.dataset.cat; renderMonth(); return; }
+  if (card) { sfx.tick(); sel = card.dataset.id; vm.querySelectorAll(".card").forEach(c => c.setAttribute("aria-current", c.dataset.id === sel)); lastCard = card; renderPanel(); openDrawer(); return; }
+  if (!t) return; const ev = EVENTS.find(x => x.id === sel);
+  if (t.id === "pclose") closeDrawer();
+  else if (t.id === "copy") { const u = location.href.split("#")[0] + "#m-" + mk; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link copied"), () => toast(u)); }
+  else if (t.id === "nshare") navigator.share({ title: ev.title, text: ev.summary, url: location.href }).catch(() => {});
+  else if (t.id === "act") {
+    const st = status(ev);
+    if (st === "upcoming" && ev.registrationUrl) { open(ev.registrationUrl, "_blank", "noopener"); return; }
+    window.portalAct(ev, st);
+  }
+};
+vm.addEventListener("click", evClick); $("#panel").addEventListener("click", evClick);
+
+/* ================= ambient layer: particles, code tokens, cursor glow, ripples, soft sound ================= */
+let ac, sOn = true;
+function tone(f, d = .09, v = .03, f2, type = "sine", at = 0) { if (!sOn) return; try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); } catch (_) {} }
+const sfx = { tick: () => tone(640, .08, .026, 900), chip: () => tone(480, .06, .02, 560), open: () => { tone(200, .35, .04, 520, "triangle"); tone(780, .2, .015, 0, "sine", .08); }, ok: () => { tone(523, .14, .03); tone(784, .2, .03, 0, "sine", .09); } };
+
+addEventListener("pointerdown", () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (_) {} }, { once: true });
+const ghost = $("#ghost");
+function ghostSet(i) { ghost.textContent = MON[+MK[i].slice(5) - 1]; ghost.style.animation = "none"; void ghost.offsetWidth; ghost.style.animation = ""; }
+(function () {
+  const cv = $("#fx"), cx = cv.getContext("2d"), TOK = ["{ }", "</>", "git", "$_", "24h", "AI", "PR", "=>", "//", "0x1F"], ptr = { x: -999, y: -999 }, rip = [];
+  let W, H, P = [], T = [], col = "#D65E00", gold = "#B57B00", f = 0;
+  function size() { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+    P = Array.from({ length: Math.min(70, Math.round(W * H / 22000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .2, vy: (Math.random() - .5) * .2, r: Math.random() * 1.3 + .6, z: Math.random() * .8 + .2 }));
+    T = Array.from({ length: W < 700 ? 6 : 13 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, vy: -(Math.random() * .12 + .05), s: Math.random() * 8 + 12, t: TOK[i % TOK.length], a: Math.random() * 6 })); }
+  function draw() {
+    requestAnimationFrame(draw); if (document.hidden) return; f++;
+    if (f % 90 === 1) { const cs = getComputedStyle(document.documentElement); col = cs.getPropertyValue("--orange").trim() || col; gold = cs.getPropertyValue("--gold").trim() || gold; }
+    cx.clearRect(0, 0, W, H);
+    if (ptr.x > -900) { const g = cx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 230); g.addColorStop(0, col + "26"); g.addColorStop(1, col + "00"); cx.fillStyle = g; cx.fillRect(ptr.x - 230, ptr.y - 230, 460, 460); }
+    const pos = P.map(p => { p.x += p.vx; p.y += p.vy; const dx = p.x - ptr.x, dy = p.y - ptr.y, d = dx * dx + dy * dy; if (d < 16000) { const k = (1 - d / 16000) * .05; p.x += dx * k; p.y += dy * k; }
+      if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
+      return [p.x, ((p.y - scrollY * .06 * p.z) % H + H) % H, p]; });
+    cx.strokeStyle = col; cx.lineWidth = .6;
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) { const dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1], d = dx * dx + dy * dy; if (d < 12100) { cx.globalAlpha = (1 - d / 12100) * .16; cx.beginPath(); cx.moveTo(pos[i][0], pos[i][1]); cx.lineTo(pos[j][0], pos[j][1]); cx.stroke(); } }
+    cx.fillStyle = col; for (const [x, y, p] of pos) { cx.globalAlpha = .25 + .25 * p.z; cx.beginPath(); cx.arc(x, y, p.r, 0, 6.283); cx.fill(); }
+    cx.fillStyle = gold; for (const t of T) { t.y += t.vy; if (t.y < -30) { t.y = H + 30; t.x = Math.random() * W; } cx.globalAlpha = .1 + .05 * Math.sin(f / 70 + t.a); cx.font = `500 ${t.s}px "JetBrains Mono",monospace`; cx.fillText(t.t, t.x, t.y); }
+    cx.strokeStyle = gold; cx.lineWidth = 1.2; for (let i = rip.length; i--;) { const r = rip[i]; r.r += 3.4; r.a -= .017; if (r.a <= 0) { rip.splice(i, 1); continue; } cx.globalAlpha = r.a; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 6.283); cx.stroke(); }
+    cx.globalAlpha = 1;
+  }
+  addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
+  document.addEventListener("pointerleave", () => { ptr.x = ptr.y = -999; });
+  addEventListener("pointerdown", e => rip.push({ x: e.clientX, y: e.clientY, r: 0, a: .4 }), { passive: true });
+  addEventListener("resize", size); size(); draw();
+})();
+
+/* ================= router (plain #name hashes only) ================= */
+function route() {
+  const h = location.hash.slice(1), k = h.startsWith("m-") ? h.slice(2) : null;
+  closeDrawer();
+  if (k && MK.includes(k)) {
+    view = "month"; mk = k; cat = "All"; sel = (flagship(k) || {}).id;
+    $("#viewFan").hidden = true; vm.hidden = false; sfx.open(); renderMonth(); scrollTo(0, 0);
+  } else {
+    let i = lastIdx; try { const s = sessionStorage.getItem("gniotMonth"); if (s !== null && shown < 0) i = +s; } catch (_) {}
+    view = "fan"; vm.hidden = true; $("#viewFan").hidden = false; document.body.classList.remove("lock");
+    cur = tgt = clamp(i, 0, N - 1); shown = -1; scrollTo({ top: yOf(cur), behavior: "instant" }); layout();
+  }
+}
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "fan" || h.startsWith("m-")) { window.portalShowEvents && window.portalShowEvents(); route(); } });
+document.fonts && document.fonts.ready.then(() => view === "fan" && layout());
+/* booted by portal */
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>(()=>{
+const KEY="gniot-portal-v2",ID=id=>EVENTS.find(e=>e.id===id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let S={p:null,regs:{}};
+try{const t=localStorage.getItem(KEY);if(t)S=JSON.parse(t)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const ini=n=>String(n).split(" ").filter(Boolean).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const first=()=>esc((S.p.name||"").split(" ")[0]);
+const qr=id=>{let h=hash(id),c="";const f=(x,y)=>(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+ for(let y=0;y<21;y++)for(let x=0;x<21;x++){let on;if(f(x,y)){const a=x>13?x-14:x,b=y>13?y-14:y;on=a==0||a==6||b==0||b==6||(a>1&&a<5&&b>1&&b<5)}else{h=(h*1103515245+12345)>>>0;on=(h>>>16)&1}if(on)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return `<svg class="qr" viewBox="0 0 21 21" fill="#111" aria-label="QR code">${c}</svg>`};
+const PL=[["#F3E4D0","#D65E00","#181614"],["#181614","#FFB000","#FF7A00"],["#EFE3CF","#B57B00","#2B2118"],["#D65E00","#FFB000","#181614"],["#F7F1E6","#FF7A00","#181614"]];
+const tile=(e,v)=>{const [bg,ac,ink]=PL[(hash(e.id)+v)%5],h=hash(e.id+v);return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${bg}"/><circle cx="${50+h%110}" cy="${60+h%70}" r="${40+h%40}" fill="${ac}" opacity=".9"/><path d="M0 ${140+h%30}Q100 ${100+h%40} 200 ${150+h%20}V200H0Z" fill="${ink}" opacity=".2"/><text x="100" y="108" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="30" fill="${ink}" opacity=".85">${esc(e.glyph)}</text></svg>`};
+const stats=()=>{const regs=Object.entries(S.regs).map(([id,r])=>({e:ID(id),r})).filter(x=>x.e),past=regs.filter(x=>status(x.e)!=="upcoming"),att=past.filter(x=>x.r.att).length;
+ return {regs,past,att,total:past.length,pct:past.length?Math.round(att/past.length*100):0,cert:regs.filter(x=>status(x.e)==="completed"&&x.r.att).length,active:regs.filter(x=>status(x.e)!=="completed").length}};
+const heat=()=>{const m={},seed=hash(S.p.memberId),t=new Date();t.setHours(0,0,0,0);const n=52*7+t.getDay(),s=new Date(t);s.setDate(s.getDate()-n);
+ for(let i=0;i<=n;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=iso(d),h=hash(k+seed),wk=d.getDay()%6!==0;m[k]=h%100<(wk?24:8)?1+(h>>4)%2:0}
+ for(const [id,r] of Object.entries(S.regs)){const e=ID(id);if(e&&status(e)!=="upcoming"){m[e.start]=Math.min(4,(m[e.start]||0)+(r.att?3:1))}}
+ return {m,s,n}};
+const mcard=p=>`<div class="p-mc" aria-label="Member card"><div class="t"><span>GNIOT CSE TECH CLUB</span><span>MEMBER</span></div><div class="mm"><div class="mi"><div class="id">${esc(p.memberId)}</div><div class="n">${esc(p.name)}</div><div class="m">${esc(p.roll)} · ${esc(p.branch)} · ${esc(p.year)}</div></div><div class="mq">${rqr(p.memberId)}<small>MEMBER QR</small></div></div><div class="b"><div><div class="m">COLLEGE ID ${esc(p.collegeId)}</div><span class="v">● OTP VERIFIED</span></div><div style="text-align:right"><div class="m">MEMBER SINCE</div><div class="n" style="font-size:.95rem">${esc(String(p.joined).slice(-4))}</div></div></div></div>`;
+const head=(k,t,s)=>`<div class="p-k">${k}</div><h1 class="p-h1">${t}</h1><p class="p-sub">${s}</p>`;
+const empty=(t,b)=>`<div class="p-empty">${t}${b?`<div style="margin-top:14px"><a class="p-btn" href="#${b[0]}">${b[1]}</a></div>`:""}</div>`;
+const sortD=l=>[...l].sort((a,b)=>D(a.start)-D(b.start));
+const up=()=>sortD(EVENTS.filter(e=>status(e)==="upcoming")),live=()=>EVENTS.filter(e=>status(e)==="ongoing"),done=()=>sortD(EVENTS.filter(e=>status(e)==="completed"));
+const pcard=(e,i=0)=>{const st=status(e),r=S.regs[e.id];return `<button class="p-card" style="animation-delay:${i*60}ms" data-ev="${e.id}"><div class="p-img"><img src="${art(e,true)}" alt=""><span class="p-pill ${st==="ongoing"?"live":""}">${st==="ongoing"?"LIVE NOW":st.toUpperCase()}</span>${r?'<span class="p-pill r">REGISTERED</span>':""}</div><h4>${e.title}${e.sample?" · sample":""}</h4><div class="p-cm">${range(e)} · ${e.venue}</div><p>${e.summary}</p></button>`};
+const cards=l=>`<div class="p-cards">${l.map(pcard).join("")}</div>`;
+const livecard=e=>{const r=S.regs[e.id],on=r&&r.att;return `<div class="p-glass p-live"><div class="p-img"><img src="${art(e,true)}" alt=""><span class="p-pill live">LIVE NOW</span></div><div><div class="p-k"><i class="p-dot"></i> Happening now</div><h3>${e.title}</h3><div class="p-cm">${range(e)} · ${e.venue}</div><div class="p-state ${on?"on":r?"mid":""}">${on?"● PRESENT":r?"REGISTERED · AWAITING ADMIN SCAN":"NOT REGISTERED"}</div><div class="p-prog"><span class="${r?"on":""}">Registered</span><span class="${on?"on":""}">Scanned by admin</span><span>Certificate</span></div><div class="p-row">${r?`<button class="p-btn" data-ci="${e.id}" ${on?"disabled":""}>${on?"Present ✓":"Show pass to admin"}</button><a class="p-btn g" href="#pass">View pass</a>`:`<button class="p-btn" data-reg="${e.id}">Register</button>`}</div></div></div>`};
+const idStrip=p=>`<div class="p-idg"><div><small>Name</small><b>${esc(p.name)}</b></div><div><small>Roll number</small><b>${esc(p.roll)}</b></div><div><small>College ID</small><b>${esc(p.collegeId)}</b></div><div><small>Gmail</small><b>${esc(p.email)}</b></div><div><small>Phone</small><b>+91 ${esc(p.phone)} <span class="p-ok">✓ VERIFIED</span></b></div><div><small>Member ID</small><b style="font-family:var(--mono)">${esc(p.memberId)}</b></div></div>`;
+const heatHTML=()=>{const {m,s,n}=heat();let c="",tot=0;for(let i=0;i<=n;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=iso(d),v=m[k];tot+=v;c+=`<i class="p-c${v?" l"+Math.min(4,v):""}" style="animation-delay:${Math.floor(i/7)*11}ms" title="${v} contribution${v==1?"":"s"} · ${fmt(k)}"></i>`}
+ return `<div class="p-hw"><div class="p-heat">${c}</div></div><div class="p-leg"><span>${tot} contributions in the last year</span><span style="flex:1"></span>Less ${[0,1,2,3,4].map(l=>`<i class="p-c${l?" l"+l:""}"></i>`).join("")} More</div>`};
+const donut=pct=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="var(--line)"/><circle cx="50" cy="50" r="42" stroke="var(--orange)" stroke-dasharray="${(pct*2.639).toFixed(1)} 264" style="filter:drop-shadow(0 0 6px var(--orange))"/></svg>`;
+const V={
+dashboard(){const p=S.p,a=stats(),nx=up()[0],lv=live();
+ return `<div class="p-in"><div class="p-hero"><div>${head("Student portal",`Hey, <em>${first()}</em>`,"Your events, attendance, certificates and member identity in one place.")}<div class="p-row"><a class="p-btn" href="#pass">My event pass</a><a class="p-btn g" href="#fan">Browse events</a><a class="p-btn g" href="#profile">My profile</a></div></div><div>${mcard(p)}</div></div>
+ <div class="p-stats" style="margin-top:34px">${[["Events participated",a.regs.length],["Attendance %",a.pct],["Certificates",a.cert],["Active registrations",a.active]].map(([l,n])=>`<div class="p-glass p-stat"><span>${l}</span><b data-n="${n}">0</b></div>`).join("")}</div>
+ <div class="p-g2" style="margin-top:18px"><div class="p-glass"><div class="p-sec" style="margin-top:0">Contribution graph</div>${heatHTML()}<div class="p-note" style="margin-top:8px">Sample background activity plus your real event check-ins.</div></div>
+ <div class="p-glass"><div class="p-sec" style="margin-top:0">Attendance</div><div class="p-don">${donut(a.pct)}<div><div style="font:600 2rem var(--display)">${a.att}/${a.total}</div><div class="p-note">events attended</div></div></div><div style="margin-top:10px">${a.past.slice(-4).reverse().map(x=>`<div class="p-li"><span>${x.e.title}<br><small>${range(x.e)}</small></span><b class="${x.r.att?"p-ok":""}" style="font:700 .66rem var(--display);align-self:center">${x.r.att?"PRESENT":"ABSENT"}</b></div>`).join("")||'<div class="p-note">No events yet.</div>'}</div></div></div>
+ <div class="p-sec">Identity</div><div class="p-glass">${idStrip(p)}</div>
+ ${lv.length?`<div class="p-sec">Happening now</div><div style="display:grid;gap:16px">${lv.map(livecard).join("")}</div>`:""}<div class="p-sec">Next up</div>${nx?cards([nx]):empty("No upcoming events yet.")}</div>`},
+current(){const l=live();return head("Current","Current event","The event happening right now, and where you stand in it.")+(l.length?`<div style="display:grid;gap:18px">${l.map(livecard).join("")}</div>`:empty("No event is running right now. Your next one is under All Events.",["fan","See all events"]))},
+registration(){const open=up().concat(live()),mine=Object.keys(S.regs).map(ID).filter(Boolean).sort((a,b)=>D(b.start)-D(a.start));
+ return head("Registration","Event registration","One tap — your verified details are filled in automatically.")+`<div class="p-glass">${open.length?open.map(e=>`<div class="p-cert" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>${e.title}</b><small>${range(e)} · ${e.venue}</small></div>${S.regs[e.id]?`<a class="p-btn g" href="#pass">Registered ✓</a>`:`<button class="p-btn" data-reg="${e.id}">Register</button>`}</div>`).join(""):empty("No open events.")}</div><div class="p-sec">My registrations</div>`+(mine.length?`<div class="p-glass">${mine.map(e=>`<div class="p-li"><span>${e.title}<br><small>${range(e)} · ${status(e)}</small></span><span class="p-ok" style="align-self:center">${S.regs[e.id].att?"ATTENDED":status(e)==="upcoming"?"CONFIRMED":""}</span></div>`).join("")}</div>`:empty("You haven’t registered yet."))},
+pass(){const l=Object.keys(S.regs).map(ID).filter(e=>e&&status(e)!=="completed"),p=S.p;
+ return head("Event pass","My event pass","Show your pass at the venue entrance.")+(l.length?`<div style="display:grid;gap:22px">${l.map(e=>{const pid="PASS-"+hash(e.id+p.memberId).toString(36).toUpperCase().slice(0,6);return `<div><div class="p-pass" id="pass-${e.id}"><div class="l"><div class="p-k">${status(e)==="ongoing"?"Live now":"Admit one"}</div><h4>${e.title}</h4><div class="p-kv"><i>Name</i><span>${esc(p.name)}</span><i>Member ID</i><span style="font-family:var(--mono)">${esc(p.memberId)}</span><i>Roll no.</i><span>${esc(p.roll)}</span><i>Date</i><span>${range(e)}</span><i>Venue</i><span>${e.venue}</span></div></div><div class="r">${passQR(e,p)}<div class="pid">${pid}</div><button class="p-btn g" data-copy="${pid}" style="min-height:32px;padding:0 14px">Copy ID</button></div></div>${gbox(e)}</div>`}).join("")}</div>`:empty("Register for an event to get your pass.",["fan","Browse events"]))},
+gallery(){const pe=done();if(!V._g)V._g="All";const sel=V._g==="All"?pe:pe.filter(e=>e.id===V._g);
+ return head("Gallery","Event gallery","Moments from past events — placeholder art until real photos are added.")+`<div class="p-chips">${["All",...pe.map(e=>e.id)].map(k=>`<button class="p-chip" data-gal="${k}" aria-pressed="${k===V._g}">${k==="All"?"All":ID(k).title}</button>`).join("")}</div><div class="p-gal">${sel.flatMap(e=>[1,2,3,4,5,6].map(v=>`<button data-photo="${e.id}:${v}" aria-label="${e.title} photo ${v}">${tile(e,v)}</button>`)).join("")}</div>`},
+certificates(){const l=done().filter(e=>S.regs[e.id]);return head("Certificates","My certificates","Earned from events you attended.")+(l.length?`<div style="display:grid;gap:12px">${l.map(e=>{const a=S.regs[e.id].att;return `<div class="p-glass p-cert"><div><b>${e.title}</b><small>${range(e)} · ${a?"Certificate of participation":"Pending attendance verification"}</small></div><button class="p-btn ${a?"":"g"}" data-cert="${e.id}" ${a?"":"disabled"}>${a?"View certificate":"Pending"}</button></div>`}).join("")}</div>`:empty("Attend an event to earn your first certificate."))},
+profile(){const p=S.p,a=stats(),bd=[["First event",a.regs.length>0],["3 events",a.regs.length>=3],["Certified",a.cert>0],["Perfect attendance",a.total>0&&a.att===a.total],["Verified member",true]];
+ return `<div class="p-in">${head("My profile","My profile","Your public member identity, history and settings.")}<div class="p-hero"><div class="p-glass"><div class="p-sec" style="margin-top:0">Identity</div>${idStrip(p)}<div class="p-sec">Badges</div><div class="p-badges">${bd.map(([t,o])=>`<span class="p-bd ${o?"":"off"}">${t}</span>`).join("")}</div><div class="p-note" style="margin-top:14px">Member since ${esc(p.joined)} · ${a.regs.length} events · ${a.cert} certificates · ${a.pct}% attendance</div></div><div>${mcard(p)}</div></div>
+ <div class="p-sec">Events participated</div><div class="p-glass">${a.regs.sort((x,y)=>D(y.e.start)-D(x.e.start)).map(x=>`<div class="p-li"><span>${x.e.title}<br><small>${range(x.e)}</small></span><span class="p-ok" style="align-self:center">${x.r.att?"ATTENDED":status(x.e)==="upcoming"?"REGISTERED":"MISSED"}</span></div>`).join("")||'<div class="p-note">None yet.</div>'}</div>
+ <div class="p-sec">Edit profile</div><form id="pf" class="p-glass p-f"><label>Full name<input name="name" required value="${esc(p.name)}"></label><label>College ID<input name="collegeId" required value="${esc(p.collegeId)}"></label><label>Roll number<input name="roll" required value="${esc(p.roll)}"></label><label>Gmail<input name="email" type="email" required value="${esc(p.email)}"></label><label>Phone (verified at sign-up)<input name="phone" inputmode="numeric" maxlength="10" value="${esc(p.phone)}"></label><label>Member ID (locked)<input value="${esc(p.memberId)}" readonly></label><label>Branch<input name="branch" value="${esc(p.branch)}"></label><label>Year<select name="year">${["1st Year","2nd Year","3rd Year","4th Year"].map(y=>`<option ${y===p.year?"selected":""}>${y}</option>`).join("")}</select></label><div class="full p-note">Sign-up and OTP verification happen on the landing page; the details here are your account details.</div><div class="full p-row"><button class="p-btn" type="submit">Save profile</button><button class="p-btn g" type="button" data-reset>Reset demo data</button></div></form></div>`}
+};
+/* ---------- shell ---------- */
+const IC={dashboard:"M3 12l9-8 9 8M5 10v10h14V10",upcoming:"M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z",current:"M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M5 12a7 7 0 0114 0M2 12a10 10 0 0120 0",events:"M4 5h16v14H4zM4 10h16M9 5v14",registration:"M9 12l2 2 4-4M5 3h14v18H5z",pass:"M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z",gallery:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4",certificates:"M12 14a5 5 0 100-10 5 5 0 000 10zM8.5 13.5L7 21l5-3 5 3-1.5-7.5",profile:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"};
+const NAV=[["dashboard","Dashboard"],["current","Current"],["events","All Events","fan"],["registration","Registration"],["pass","Event Pass"],["gallery","Gallery"],["certificates","Certificates"],["profile","My Profile"]];
+$("#nav").innerHTML=NAV.map(([k,t,h])=>`<a href="#${h||k}" data-r="${k}">${`<svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`}${t}${k==="current"?`<i class="p-dot" id="cdot" hidden></i>`:""}</a>`).join("");
+const setNav=r=>document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.r===r?"page":"false"));
+const refreshMe=()=>{const cd=$("#cdot"),lv=live();if(cd){cd.hidden=!lv.length;cd.classList.toggle("ok",lv.some(e=>S.regs[e.id]&&S.regs[e.id].att))};$("#me").innerHTML=S.p?`<div class="p-av">${esc(ini(S.p.name))}</div><div><b>${esc(S.p.name)}</b><small>${esc(S.p.memberId)}</small></div>`:""};
+const isEv=h=>h==="fan"||h.startsWith("m-");
+let route="dashboard";
+window.portalShowEvents=()=>{$("#pv").hidden=true;$("#v-events").hidden=false;setNav("events")};
+function count(){document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now(),run=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(run)};requestAnimationFrame(run)})}
+const DEMO={name:"Aarav Sharma",roll:"2201CS045",collegeId:"GN22045",email:"aarav.sharma@gmail.com",phone:"9876543210",branch:"CSE",year:"2nd Year"};
+function ensure(){if(S.p&&S.p.verified)return;const o=DEMO,yy=String(new Date().getFullYear()).slice(2);S.p={...o,verified:true,memberId:`GNT-${yy}-CSE-${hash(o.roll+o.email).toString(36).toUpperCase().padStart(4,"0").slice(0,4)}`,joined:fmt(iso(new Date()))};S.regs=SEED();save()}
+function render(){ensure();if(typeof closeDrawer==="function")closeDrawer();$("#v-events").hidden=true;view="portal";const pv=$("#pv");pv.hidden=false;pv.innerHTML=V[route]();setNav(route);refreshMe();count();scrollTo(0,0);if(route==="pass")startGeo()}
+const hush=()=>tone(260,.22,.010,390,"triangle");
+function go(){hush();const h=location.hash.slice(1)||"dashboard";if(isEv(h)){ensure();window.portalShowEvents();return}route=V[h]&&h[0]!=="_"?h:"dashboard";render()}
+addEventListener("hashchange",()=>{if(!isEv(location.hash.slice(1)))go()});
+/* ---------- modal ---------- */
+const mod=h=>{tone(540,.1,.011,760);$("#pm").innerHTML=h;$("#ps").classList.add("on")},closeM=()=>$("#ps").classList.remove("on");
+$("#ps").addEventListener("click",e=>{if(e.target.id==="ps")closeM()});addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+function detail(id){const e=ID(id),st=status(e),r=S.regs[id];mod(`<div class="p-img"><img src="${art(e,true)}" alt=""></div><div class="p-k">${e.cat} · ${e.track}</div><h3>${e.title}</h3><p>${range(e)} · ${e.venue}</p><p>${e.summary} ${e.details}</p><div class="p-row" style="margin-top:14px">${st==="completed"?`<button class="p-btn" data-gal="${e.id}" data-go="gallery">View gallery</button>`:r?(st==="ongoing"&&!r.att?`<button class="p-btn" data-ci="${id}">Show pass to admin</button>`:`<a class="p-btn" href="#pass" data-x>View my pass</a>`):`<button class="p-btn" data-reg="${id}">Register</button>`}<button class="p-btn g" data-x>Close</button></div>`)}
+function openReg(id){const e=ID(id),p=S.p;mod(`<div class="p-k">Confirm registration</div><h3>${e.title}</h3><p>${range(e)} · ${e.venue}</p><div class="p-glass" style="padding:14px;margin:12px 0"><div class="p-idg"><div><small>Name</small><b>${esc(p.name)}</b></div><div><small>Member ID</small><b style="font-family:var(--mono)">${esc(p.memberId)}</b></div><div><small>Roll</small><b>${esc(p.roll)}</b></div><div><small>Phone</small><b>+91 ${esc(p.phone)}</b></div></div></div><form id="rf" class="p-f" data-id="${id}"><label class="full">Team name (optional)<input name="team"></label><div class="full p-row"><button class="p-btn" type="submit">Confirm</button><button class="p-btn g" type="button" data-x>Cancel</button></div></form>`)}
+function afterChange(){save();if(typeof renderPanel==="function")try{renderPanel()}catch(_){}if(!$("#pv").hidden)render()}
+window.portalHas=id=>{const r=S.regs[id],e=ID(id);return !!r&&!!e&&(status(e)==="ongoing"?!!r.att:status(e)==="upcoming")};
+window.portalAct=(ev,st)=>{const r=S.regs[ev.id];
+ if(st==="completed"){V._g=ev.id;location.hash="gallery";return}
+ if(st==="upcoming"){if(r){delete S.regs[ev.id];toast("Registration cancelled");afterChange()}else openReg(ev.id);return}
+ if(!r){openReg(ev.id);return}if(r.att){toast("You’re marked present");return}toast("Show your pass QR to the admin to get marked present");location.hash="pass"};
+function checkin(id){closeM();toast("Show your pass QR to the admin to get marked present");location.hash="pass"}
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;if(!t.closest("#v-events")&&!t.closest("#ps"))tone(520,.05,.012,600);
+ if(d.ev)detail(d.ev);else if(d.reg){closeM();openReg(d.reg)}else if(d.ci)checkin(d.ci)
+ else if(d.gal){V._g=d.gal;if(d.go){closeM();location.hash="gallery";if(route==="gallery")render()}else render()}
+ else if(d.photo){const [i,v]=d.photo.split(":"),ev=ID(i);mod(`<div class="p-img" style="aspect-ratio:1">${tile(ev,+v)}</div><h3>${ev.title}</h3><p>Photo ${v} of 6 · placeholder art</p><button class="p-btn g" data-x>Close</button>`)}
+ else if(d.cert){const ev=ID(d.cert),cid="CERT-"+hash("c"+ev.id+S.p.memberId).toString(36).toUpperCase().slice(0,7);mod(`<div class="p-certp"><div class="p-k">GNIOT CSE Tech Club</div><h3>Certificate of Participation</h3><p>This is to certify that</p><div class="nm">${esc(S.p.name)}</div><p>(${esc(S.p.memberId)}) participated in <b>${ev.title}</b><br>${range(ev)}</p><div class="p-note" style="font-family:var(--mono)">${cid}</div></div><div class="p-row" style="margin-top:14px"><button class="p-btn" data-copy="${cid}">Copy certificate ID</button><button class="p-btn g" data-x>Close</button></div>`)}
+ else if(d.copy){(navigator.clipboard?navigator.clipboard.writeText(d.copy):Promise.reject()).then(()=>toast("Copied "+d.copy),()=>toast(d.copy))}
+
+ else if(d.demo){if(d.demo==="loc"){GEO.demo=!GEO.demo;paintGeo()}else{const q=adminScan(payload(ID(d.demo.slice(5)),S.p));toast(q.msg);if(q.ok&&!q.dup){sfx.ok();afterChange()}}}
+ else if("x" in d)closeM()
+ else if("th" in d)$("#theme").click()
+ else if("reset" in d){S={p:S.p,regs:{...SEED()}};save();try{localStorage.removeItem(LOGK)}catch(_){}toast("Demo data reset");render()}});
+document.addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),id=e.target.id;
+ if(id==="rf"){S.regs[e.target.dataset.id]={ts:Date.now(),att:0,team:f.team};sfx.ok();closeM();toast("Registered — your pass is ready");afterChange()}
+ else if(id==="pf"){Object.assign(S.p,f);save();toast("Profile saved");render()}});
+const SEED=()=>({});
+/* ---------- tilt on member card ---------- */
+addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".p-mc");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty("--ry",((x-.5)*16).toFixed(1)+"deg");c.style.setProperty("--rx",((.5-y)*16).toFixed(1)+"deg");c.style.setProperty("--mx",(x*100)+"%");c.style.setProperty("--my",(y*100)+"%")},{passive:true});
+addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".p-mc");if(c){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}});
+/* ---------- attendance: admin scans pass QR + venue geofence ---------- */
+const LOGK="gniot-attendance-v1",CAMPUS={lat:28.4595,lng:77.4945,r:250}; /* placeholder: set real venue coords via event.geo={lat,lng,r} */
+const gz=e=>e.geo||CAMPUS;
+const dist=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const GEO={cur:null,err:"",demo:false,w:0};
+const where=e=>GEO.demo?{lat:gz(e).lat,lng:gz(e).lng,acc:5,demo:1}:GEO.cur;
+const inside=e=>{const w=where(e);if(!w)return null;const d=Math.round(dist(w,gz(e)));return {d,ok:d<=gz(e).r}};
+function startGeo(){if(GEO.w||!navigator.geolocation)return;try{GEO.w=navigator.geolocation.watchPosition(p=>{GEO.cur={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};GEO.err="";paintGeo()},er=>{GEO.err=er.code===1?"permission denied":"unavailable";paintGeo()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(_){GEO.err="unavailable"}}
+const tok=(e,p)=>hash(e.id+p.memberId+"|gniot").toString(36);
+const payload=(e,p)=>["GNIOT1",e.id,p.memberId,tok(e,p)].join("|");
+const rqr=s=>{try{const q=qrcode(0,"M");q.addData(s);q.make();const n=q.getModuleCount();let c="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;return `<svg class="qr" viewBox="-2 -2 ${n+4} ${n+4}" fill="#111" aria-label="Attendance QR">${c}</svg>`}catch(_){return qr(s)}};
+const qrIn=e=>{const r=S.regs[e.id],g=inside(e);
+ if(r&&r.att)return `<div class="p-state on">● PRESENT</div>`;
+ if(status(e)!=="ongoing")return `<div class="p-note">QR activates on event day</div>`;
+ if(!g||!g.ok)return `<div class="p-note">QR locked · reach the venue</div>`;
+ return rqr(payload(e,S.p))};
+const gboxIn=e=>{const r=S.regs[e.id],g=inside(e),z=gz(e),on=status(e)==="ongoing";
+ if(r&&r.att)return `<div class="p-k">Attendance</div><b>Marked present ✓</b><div class="p-note">Scanned by admin at ${new Date(r.scanAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} · ${r.dist} m from venue centre. Saved for the admin portal.</div>`;
+ const st=!on?"Attendance opens when the event starts.":g?(g.ok?`<span class="p-ok">● Inside venue geofence (${g.d} m)</span>`:`<span style="color:var(--orange)">● Outside geofence — ${g.d} m from ${esc(e.venue)} (limit ${z.r} m)</span>`):`Location ${GEO.err||"not available yet"} — allow location so your pass can unlock.`;
+ return `<div class="p-k">Attendance · geofence</div><div style="margin:6px 0">${st}</div><div class="p-note">You’re marked present only after the admin scans this event’s QR on your pass, and only inside the venue geofence.</div>${on?`<div class="p-row" style="margin-top:10px"><button class="p-btn g" data-demo="loc">${GEO.demo?"Stop simulating venue":"Demo: simulate being at venue"}</button><button class="p-btn g" data-demo="scan:${e.id}">Demo: simulate admin scan</button>${g&&g.ok?`<button class="p-btn g" data-copy="${payload(e,S.p)}">Copy pass code</button>`:""}</div>`:""}`};
+const gbox=e=>`<div class="p-glass" id="gb-${e.id}" style="margin-top:10px;padding:14px">${gboxIn(e)}</div>`;
+const passQR=e=>`<div id="qr-${e.id}">${qrIn(e)}</div>`;
+function paintGeo(){for(const e of EVENTS){const a=$("#gb-"+e.id),b=$("#qr-"+e.id);if(a)a.innerHTML=gboxIn(e);if(b)b.innerHTML=qrIn(e)}}
+function adminScan(code,loc){const [m,id,mid,t]=String(code).trim().split("|"),e=ID(id),p=S.p;
+ if(m!=="GNIOT1"||!e||!p||mid!==p.memberId||t!==tok(e,p))return {ok:false,msg:"Invalid QR for this member"};
+ if(status(e)!=="ongoing")return {ok:false,msg:"This event isn’t live"};
+ const r=S.regs[id];if(!r)return {ok:false,msg:"Not registered for this event"};if(r.att)return {ok:true,dup:1,msg:"Already marked present"};
+ const w=loc||where(e);if(!w)return {ok:false,msg:"No location fix yet"};const d=Math.round(dist(w,gz(e)));if(d>gz(e).r)return {ok:false,msg:`Outside geofence (${d} m)`};
+ const ts=Date.now();r.att=1;r.scanAt=ts;r.dist=d;save();
+ try{const L=JSON.parse(localStorage.getItem(LOGK)||"[]");L.push({eventId:id,event:e.title,memberId:p.memberId,name:p.name,roll:p.roll,collegeId:p.collegeId,ts,lat:w.lat,lng:w.lng,acc:w.acc||null,distance:d,method:"admin-qr"});localStorage.setItem(LOGK,JSON.stringify(L))}catch(_){}
+ return {ok:true,msg:"Marked present"}}
+window.portalAdminScan=adminScan;
+addEventListener("storage",ev=>{if(ev.key===KEY&&ev.newValue){try{S=JSON.parse(ev.newValue)}catch(_){}afterChange()}});
+/* ---------- boot ---------- */
+const h0=location.hash.slice(1);
+ensure();if(isEv(h0)){window.portalShowEvents();route0()}else go();
+function route0(){window.route&&window.route()}
+refreshMe();
+let lastH=null,lastT=0;
+addEventListener("pointerover",e=>{const h=e.target.closest&&e.target.closest(".p-nav a,.p-card,.p-btn,.p-chip,.p-gal button,.card,.frame");if(!h||h===lastH)return;lastH=h;const n=performance.now();if(n-lastT<90)return;lastT=n;tone(1200,.035,.005,1500)},{passive:true});
+addEventListener("pointerout",e=>{if(!e.relatedTarget)lastH=null});
+function pad(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const g=ac.createGain(),f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=420;g.gain.value=0;g.gain.linearRampToValueAtTime(.0045,ac.currentTime+6);[98,147,196.5].forEach((hz,i)=>{const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();o.type="sine";o.frequency.value=hz;o.detune.value=i*4;l.frequency.value=.05+i*.03;lg.gain.value=hz*.004;l.connect(lg);lg.connect(o.frequency);o.connect(f);o.start();l.start()});f.connect(g);g.connect(ac.destination);document.addEventListener("visibilitychange",()=>document.hidden?ac.suspend():ac.resume())}catch(_){}}
+addEventListener("pointerdown",pad,{once:true});
+})();
+</script>
 </body>
 </html>
