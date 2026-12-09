@@ -369,7 +369,7 @@ erDiagram
 | Attendance | Has event attendance sessions and records; sessions contain `qr_code_data`. Records are unique per session and student. | Adds hashed, expiring/revocable QR-token records and append-only correction history. |
 | Certificates | Includes templates and certificates, but certificates store a `template_version` string rather than a template foreign key. | Relates certificates to a template and represents the template version in the certificate model. |
 | Media | Models albums with ordered `media_frames`. | Models reusable `media_assets` and a join table `media_album_items`. |
-| Notifications | Stores user notifications with a polymorphic related-entity type and ID. | Adds announcements and optional per-channel delivery records. |
+| Notifications | Stores user notifications with a polymorphic related-entity type and ID; the manual notification demo stores one row per recipient and does not create announcement records. | Adds optional per-channel delivery records, which remain deferred until a non-in-app channel is approved. |
 | Other planned tables | No import-batch or system-settings model is registered. | Proposes optional `student_import_batches` and `system_settings`. |
 | Prototype-only detail | Has fields such as `college_id`, `roll_no`, `seat`, and notification `action_url`; certificate reissues link to a prior certificate. | Keeps profile fields subject to policy approval and does not specify those implementation details in the diagrammed relationships. |
 

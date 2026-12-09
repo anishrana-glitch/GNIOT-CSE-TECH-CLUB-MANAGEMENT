@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useClubData } from '../context/ClubDataContext';
+import apiClient from '../services/apiClient';
 import { HOME_GROUP, NAV_ITEMS, SECTION_IDS, cx } from './landing/landingData';
 import { BrandEmblem, Reveal } from './landing/LandingParts';
 import { EventsOrbit, HistoryTimeline, Hero, MembersSlider } from './landing/LandingSections';
@@ -135,26 +136,39 @@ export function LandingPage() {
   const closeAuth = useCallback(() => setAuthMode(null), []);
   const closeDetail = useCallback(() => setDetail(null), []);
 
-  // Demo-mode entry points (there is no auth backend yet).
+  // Preview entry points remain available for the student portal only.
   const enterStudent = (message) => {
     setAuthMode(null);
     setMenuOpen(false);
     showToast(message);
     navigate('/student/dashboard');
   };
-  const onLogin = () => enterStudent('Signed in to the Student Portal (demo mode)');
+  const onLogin = async ({ email, password }) => {
+    try {
+      const { data } = await apiClient.post('/auth/login', { email, password });
+      localStorage.setItem('gniot_auth_token', data.access_token);
+      const roleNames = (data.user?.roles || []).map((role) => role.name);
+      const isStaff = roleNames.some((name) =>
+        ['admin', 'event_manager', 'super_admin'].includes(name)
+      );
+      setAuthMode(null);
+      showToast(isStaff ? 'Signed in to the Admin Console' : 'Signed in to the Student Portal');
+      navigate(isStaff ? '/admin/dashboard' : '/student/dashboard');
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.detail
+          || (!error.response
+            ? 'Could not connect to the API. Start the backend and check that it is available at http://127.0.0.1:8000.'
+            : 'Sign in failed. Check your credentials and try again.'),
+        { cause: error }
+      );
+    }
+  };
   const onSignup = ({ name, roll, program, email }) => {
     updateStudentProfile({ name, roll, program, email });
     enterStudent(`Welcome, ${name}! Your demo profile is ready.`);
   };
-  // TEMP-GUEST: temporary bypass buttons. Remove with the other TEMP-GUEST markers before launch.
   const onGuest = () => enterStudent('Guest preview: Student Portal');
-  const onAdmin = () => {
-    setAuthMode(null);
-    setMenuOpen(false);
-    showToast('Admin Console (demo mode)');
-    navigate('/admin/dashboard');
-  };
 
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
@@ -204,9 +218,7 @@ export function LandingPage() {
           <div className={cx('mobile-actions')}>
             <button type="button" className={cx('btn btn-ghost')} onClick={() => openAuth('login')}>Login</button>
             <button type="button" className={cx('btn btn-gold')} onClick={() => openAuth('signup')}>Sign Up</button>
-            {/* TEMP-GUEST */}
             <button type="button" className={cx('btn btn-ghost')} onClick={onGuest}>Guest</button>
-            <button type="button" className={cx('btn btn-ghost')} onClick={onAdmin}>Admin</button>
           </div>
         </div>
       </header>
@@ -304,7 +316,6 @@ export function LandingPage() {
         onLogin={onLogin}
         onSignup={onSignup}
         onGuest={onGuest}
-        onAdmin={onAdmin}
       />
     </div>
   );

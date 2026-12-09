@@ -67,12 +67,18 @@ flowchart TD
 
 ## Notifications
 
-- The system creates in-app notifications for relevant registration, event, attendance, certificate, and announcement changes.
+- The notification center stores recipient-specific in-app notifications; other modules can create them through the shared backend service.
 - Students can list and mark their own notifications as read.
-- Staff can target announcements only to approved audiences.
-- Sending to all students or to a filtered group must be permission-checked and auditable.
+- Administrators can manually compose a notification and preview delivery to one role, the super-admin account, or all active accounts. Event managers do not receive send privileges by default.
+- The backend resolves only active users and records the audience and recipient count in an audit entry. The send and per-recipient notification rows are committed together.
+- The composer does not create announcements or support event-registration targeting; those are separate future integrations. Arbitrary user-ID lists are not accepted.
+- Signed-in users see their inbox in the header notification button. It refreshes when opened, after a notification is sent in the same session, and periodically while signed in.
 
-**Recommended default:** in-app notifications first. Email, push, scheduled reminders, and background jobs require channel and operational approval.
+**MVP boundary:** in-app delivery only. Email, push, scheduled reminders, and background jobs require separate channel and operational approval.
+
+The HTTP contract is under `/api/v1/notifications`: authenticated users list/get their own messages and mark one or all as read; staff use `GET /admin/audience-options`, `POST /admin/audience-preview`, and `POST /admin/send`.
+
+To try the staff composer locally, configure the backend database and `SECRET_KEY`, run `alembic upgrade head` from `backend/`, then run `python -m app.bootstrap_super_admin` to create the first staff account. Start the API with `python -m uvicorn app.main:app --reload` from `backend/`. In a separate terminal, run `npm run dev` from `frontend/` (the default API URL is `http://127.0.0.1:8000/api/v1`; set `VITE_API_BASE_URL` if needed). Sign in through the public page and open **Admin Console → Notifications**. Delivery requires active accounts with the selected role; the guest preview uses local mock data.
 
 ## Media Gallery
 

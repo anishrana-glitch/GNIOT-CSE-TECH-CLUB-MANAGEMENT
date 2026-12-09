@@ -1,6 +1,6 @@
 # Conceptual MySQL Data Model
 
-**Status:** Recommended conceptual model, not an approved schema or migration. No database models or migrations currently exist. Confirm [Open decisions](./DECISIONS.md) before writing production migrations.
+**Status:** Recommended conceptual model, not a complete or authoritative migration target. SQLAlchemy models and Alembic migrations are partially implemented; compare them with [the prototype and current implementation differences](./DB_PROTOTYPE.md). Confirm [Open decisions](./DECISIONS.md) before adding behavior outside an approved MVP.
 
 ## Database Conventions
 
@@ -84,11 +84,11 @@ Use a unique object key and indexes for event/album browsing. Validate file cont
 
 | Table | Purpose and important fields |
 | --- | --- |
-| `announcements` | Staff-authored message, audience definition, publication/expiry times, creator, status. |
-| `notifications` | Per-user in-app message: recipient, optional announcement relation, type, content or template reference, related record reference, created/read times. |
-| `notification_deliveries` | Optional per-channel delivery attempt/status, provider reference, attempt time, sanitized error code. Do not store provider credentials. |
+| `announcements` | Optional staff-authored announcement batch metadata from the earlier MVP design. The current manual notification composer does not create announcement records. |
+| `notifications` | Per-user in-app message: recipient, optional future announcement relation, type, content, related record reference, action URL, and created/read times. Manual notifications are individual rows with no announcement relation; read state belongs to each recipient row. |
+| `notification_deliveries` | Optional future per-channel delivery attempt/status, provider reference, attempt time, and sanitized error code. Do not store provider credentials. Not part of the in-app MVP. |
 
-For MVP, in-app notifications can be stored per recipient. If volume requires bulk fan-out, revisit the model after actual usage is understood. Avoid a raw polymorphic `related_id` unless the API validates the referenced resource and authorization.
+The manual notification demo resolves role audiences to active users with a current role assignment, or selects all active accounts, then stores one notification per recipient. Preview recipient counts before sending; sending is transactional and audited. If volume requires bulk fan-out, revisit the model after actual usage is understood. Avoid a raw polymorphic `related_id` unless the API validates the referenced resource and authorization.
 
 ### Suggestions and queries
 

@@ -63,14 +63,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY = { name: '', roll: '', program: '', email: '', password: '' };
 
 /*
- * Login / Sign Up. DEMO MODE: the app has no auth backend yet, so a valid form simply opens the
- * student portal (same behaviour as the previous landing page). Nothing is sent anywhere.
  * `mode` is 'login' | 'signup' | null (closed). The parent remounts it (key) on each open to reset state.
  */
-export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGuest, onAdmin }) {
+export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGuest }) {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState({ msg: '', ok: false });
   const [invalid, setInvalid] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const refs = { name: useRef(null), roll: useRef(null), program: useRef(null), email: useRef(null), password: useRef(null) };
   const su = mode === 'signup';
 
@@ -81,7 +80,7 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
     refs[field]?.current?.focus();
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setInvalid(null);
     const name = form.name.trim();
@@ -95,11 +94,27 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
     if (form.password.length < (su ? 8 : 1)) {
       return fail(su ? 'Password must be at least 8 characters.' : 'Please enter your password.', 'password');
     }
-    setStatus({ msg: su ? 'Account details accepted. Opening your portal…' : 'Signed in. Opening your portal…', ok: true });
-    setForm(EMPTY);
-    if (su) onSignup({ name, roll, program, email });
-    else onLogin({ email });
-    return undefined;
+    if (su) {
+      setStatus({ msg: 'Demo profile accepted. Opening the preview…', ok: true });
+      setForm(EMPTY);
+      onSignup({ name, roll, program, email });
+      return;
+    }
+
+    setSubmitting(true);
+    setStatus({ msg: 'Checking credentials…', ok: false });
+    try {
+      await onLogin({ email, password: form.password });
+      setForm(EMPTY);
+      setStatus({ msg: 'Signed in successfully.', ok: true });
+    } catch (error) {
+      setStatus({
+        msg: error.message || 'Sign in failed. Check your credentials and try again.',
+        ok: false,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const field = (key, label, props) => (
@@ -149,7 +164,7 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
         {su ? 'Create a member profile for workshops, sprints, and demos.' : 'Sign in with your GNIOT CSE club credentials.'}
       </p>
       <p className={cx('preview-note')}>
-        Demo mode: there is no login backend yet. Any valid email and password opens the student portal, and nothing is sent anywhere.
+        Sign in uses your account credentials. Sign-up and guest access are local previews only.
       </p>
 
       <form onSubmit={submit} noValidate>
@@ -162,18 +177,16 @@ export function AuthModal({ mode, onModeChange, onClose, onLogin, onSignup, onGu
           autoComplete: su ? 'new-password' : 'current-password',
           placeholder: 'At least 8 characters',
         })}
-        <button type="submit" className={cx('btn btn-gold')} style={{ width: '100%', minHeight: 46 }}>
-          {su ? 'Create Account' : 'Login'}
+        <button type="submit" disabled={submitting} className={cx('btn btn-gold')} style={{ width: '100%', minHeight: 46 }}>
+          {submitting ? 'Signing in…' : su ? 'Create Preview Profile' : 'Login'}
         </button>
         <div className={cx('form-status', status.ok && 'ok')} role="status" aria-live="polite">{status.msg}</div>
       </form>
 
-      {/* TEMP-GUEST: temporary 1-click bypass while there is no real auth. Remove before launch. */}
       <div style={{ borderTop: '1px solid var(--line)', marginTop: 8, paddingTop: 16 }}>
-        <div className={cx('form-label')} style={{ color: 'var(--mute)' }}>Quick access (preview)</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div className={cx('form-label')} style={{ color: 'var(--mute)' }}>Student preview</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 10 }}>
           <button type="button" className={cx('btn btn-ghost')} onClick={onGuest}>Continue as Guest</button>
-          <button type="button" className={cx('btn btn-ghost')} onClick={onAdmin}>Admin Console</button>
         </div>
       </div>
     </Modal>

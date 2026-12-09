@@ -54,11 +54,11 @@ The API owns:
 - Auditable administrative actions and student-data access controls.
 - Stable API responses that do not expose internal database fields or secrets.
 
-These are architectural recommendations. The current API only exposes health endpoints.
+These are architectural recommendations. The repository contains partially implemented versioned API routes and database migrations; treat each module as incomplete until its contracts, authorization, and tests are verified.
 
 ### MySQL
 
-MySQL 8 is the proposed system of record for users, permissions, event operations, attendance, certificates, media metadata, notifications, support requests, and audit history. The conceptual entities and integrity requirements are described in [Conceptual MySQL model](./DATABASE.md). No schema or migrations currently exist.
+MySQL 8 is the proposed system of record for users, permissions, event operations, attendance, certificates, media metadata, notifications, support requests, and audit history. SQLAlchemy models and Alembic migrations are partially implemented; compare the deployed model with the conceptual entities in [Conceptual MySQL model](./DATABASE.md) and [database prototype](./DB_PROTOTYPE.md) before treating the conceptual schema as authoritative.
 
 ### File storage
 

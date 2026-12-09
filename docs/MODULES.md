@@ -79,9 +79,9 @@ Authorized staff can search/filter student accounts, view permitted profile fiel
 
 ## Notification Center
 
-**Owns:** in-app notifications, announcements, recipients, read state, and delivery status.
+**Owns:** in-app notifications, recipients, read state, and delivery status.
 
-**Behavior:** create notifications as a consequence of relevant domain events; only authorized staff publish announcements; enforce recipient scope; track delivery separately from creation. Email, push, and scheduled delivery are optional integrations, not presumed.
+**Behavior:** provide a shared backend service for other modules to create per-user in-app notifications. The demo admin composer manually sends a notification to a previewed role, the super-admin account, or all active accounts; fan-out is transactional and audited, and each user owns their notification read state. Announcement publishing and event-triggered sends are separate integrations. Email, push, scheduled delivery, and background processing are not included in the MVP.
 
 **Depends on:** identity and event/registration/attendance/certificate/support events.
 
@@ -130,5 +130,5 @@ These are recommended initial state names and transitions, not finalized API con
 | Attendance record | `present` may be corrected or voided only through an authorized reasoned correction; retain the effective state and correction history. |
 | Certificate | `issued` → `revoked` or `superseded`; a reissue creates a traceable replacement and invalidates the old verification code. |
 | Support request | `open` → `triaged` → `in_progress` or `waiting_on_student` → `resolved` → `closed`; reopening policy is configurable and must be approved. |
-| Notification | Unread until the recipient marks it read. Read state belongs to the individual recipient, not a shared announcement. |
+| Notification | Unread until the recipient marks it read. Read state belongs to the individual recipient. |
 
