@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GNIOT Tech Club Admin</title>
+<meta name="claude:search" content="Admin portal for the GNIOT CSE Tech Club: publish events, approve registrations and waitlists, scan student QR passes inside a venue geofence, keep an attendance log, and manage members, certificates, gallery, announcements and reports. Black, gold and orange glass dashboard with particles, soft sounds and with a geofence radar.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light]{--bg:#F7F6F3;--surface:#FFF;--surface-2:#EFECE6;--text:#181614;--gold:#B57B00;--orange:#D65E00;--mute:rgba(24,22,20,.64);--line:rgba(24,22,20,.14);--cta-ink:#110E0B;--nav-bg:rgba(255,255,255,.82);--shadow:0 14px 34px rgba(24,22,20,.1);--backdrop:rgba(24,22,20,.5);--glow:rgba(214,94,0,.10);color-scheme:light;--ok:#1E7A46;--bad:#C2362B}
+:root.dark{--bg:#000;--surface:#110E0B;--surface-2:#17100A;--text:#F3EDE4;--gold:#FFB000;--orange:#FF7A00;--mute:rgba(243,237,228,.64);--line:rgba(255,255,255,.16);--cta-ink:#110E0B;--nav-bg:rgba(10,8,6,.78);--shadow:0 18px 40px rgba(0,0,0,.55);--backdrop:rgba(0,0,0,.7);--glow:rgba(255,122,0,.12);color-scheme:dark;--ok:#4CC27F;--bad:#FF6B5E}
+*{box-sizing:border-box;margin:0;padding:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--d:"Space Grotesk",Inter,sans-serif;--m:"JetBrains Mono",monospace}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}[hidden]{display:none!important}
+h1{font:500 clamp(2rem,4.4vw,3.5rem)/1.04 Figtree,sans-serif;letter-spacing:-.03em}em,.big{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:600 .85rem var(--d);letter-spacing:.08em;color:var(--orange);margin-bottom:12px}.k{font:500 .7rem var(--m);letter-spacing:.16em;color:var(--orange)}
+nav{position:fixed;z-index:8;left:0;top:env(safe-area-inset-top,0px);bottom:0;width:240px;padding:20px 14px;display:flex;flex-direction:column;gap:2px;overflow:auto;background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(22px);border-right:1px solid var(--line)}
+.brand{font:700 .92rem var(--d);letter-spacing:.06em;padding:4px 10px 16px}.brand small{font:700 .58rem var(--d);letter-spacing:.18em;color:var(--orange)}
+nav a{display:flex;gap:11px;align-items:center;min-height:42px;padding:0 12px;border-radius:12px;font:600 .84rem var(--d);color:var(--mute);text-decoration:none;transition:.2s;white-space:nowrap}nav a:hover{background:var(--glow);color:var(--text);transform:translateX(3px)}nav a[aria-current]{background:linear-gradient(90deg,var(--gold),var(--orange));color:var(--cta-ink);box-shadow:0 10px 26px -10px var(--orange)}
+nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{margin-left:240px;padding:60px clamp(16px,4vw,40px) 100px;max-width:1480px}header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,select{font:inherit;color:var(--text);border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:8px 16px;max-width:100%}button{cursor:pointer;font:700 .8rem var(--d);transition:.2s}button:hover{border-color:var(--orange);transform:translateY(-2px)}.go{background:linear-gradient(90deg,var(--gold),var(--orange));color:var(--cta-ink);border-color:transparent;box-shadow:0 10px 24px -12px var(--orange)}.del{color:var(--bad)}:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+section,form.box,.stats>div,.ticket{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);min-width:0;transition:border-color .2s,transform .2s}section,form.box{padding:20px;margin-bottom:18px}section:hover,.stats>div:hover,.ticket:hover{border-color:var(--orange)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}.li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}small{display:block;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}.stats>div{padding:18px 20px;font:600 .72rem var(--d);letter-spacing:.08em;color:var(--mute)}.big{display:block;font:600 2.6rem/1.2 var(--d)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;margin-bottom:18px}.ticket{padding:10px;overflow:hidden}.ticket:hover{transform:translateY(-4px)}.ticket h2{color:var(--text);margin:10px 0 0;font-size:1.05rem}
+.art{position:relative;aspect-ratio:3/1.6;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1c1209,#33190a 55%,#110E0B)}.art svg{width:100%;height:100%}.art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s}.ticket:hover .art::after{transform:translateX(120%)}.art b{position:absolute;left:10px;bottom:10px;padding:3px 12px;border-radius:999px;background:#FFB000;color:#110E0B;font:700 .66rem var(--d);letter-spacing:.1em}
+.bar{height:8px;border-radius:9px;background:var(--surface-2);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));animation:grow 1s ease-out}@keyframes grow{from{width:0}}
+.tag{font:500 .68rem var(--m);border:1px solid var(--line);border-radius:99px;padding:2px 9px}.ok{color:var(--ok)}.no{color:var(--bad)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.fields label{display:grid;gap:4px;color:var(--mute);font-size:.8rem}.fields input,.fields select{width:100%;background:var(--surface-2);border-radius:12px}video{width:100%;border-radius:14px;margin-top:10px}
+#radar svg{display:block;width:100%;max-width:300px;margin:auto}.sweep{transform-origin:120px 120px;animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:28px;margin-bottom:28px}.hero p{color:var(--mute);margin:8px 0 18px;max-width:46ch}
+.mc{position:relative;width:min(100%,390px);min-height:230px;border-radius:22px;padding:22px;color:#F3EDE4;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#1c1209,#33190a 50%,#110E0B);box-shadow:0 34px 60px -24px rgba(255,122,0,.5),inset 0 0 0 1px rgba(255,176,0,.35);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s}.mc::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,15%),rgba(255,176,0,.5),transparent 52%),repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.05) 14px 15px)}.mc>*{position:relative}.mc .k{color:#FFB000}.mc strong{font:600 1.5rem/1.2 var(--d)}.mc span{font:500 .7rem var(--m)}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}.heat i{aspect-ratio:1;border-radius:50%;background:var(--surface-2)}.heat i.on{background:var(--orange);box-shadow:0 0 8px var(--orange)}
+.ring{width:150px;display:block;margin:auto}.ring circle{fill:none;stroke-width:12}.ring .v{stroke:var(--orange);stroke-linecap:round;animation:draw 1.2s ease-out}@keyframes draw{from{stroke-dasharray:0 314}}.ring text{fill:var(--text);font:600 24px var(--d)}
+.in>*{animation:up .6s cubic-bezier(.22,1,.36,1) backwards}.in>:nth-child(2){animation-delay:.07s}.in>:nth-child(3){animation-delay:.14s}.in>:nth-child(n+4){animation-delay:.21s}@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.corner{position:fixed;z-index:9;right:14px}#th{top:calc(12px + env(safe-area-inset-top,0px))}#mute{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;translate:-50%;background:var(--text);color:var(--bg);padding:9px 16px;border-radius:99px;width:max-content;max-width:80vw;z-index:20}#toast:empty{display:none}#gate{max-width:400px;margin:15vh auto;padding:20px;text-align:center;display:grid;gap:12px}
+@media(max-width:760px){nav{top:auto;right:0;width:auto;flex-direction:row;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}.brand{display:none}main{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
+.chart{width:100%;display:block}.chart text{fill:var(--mute);font:500 11px var(--m)}.rise{transform-origin:bottom;transform-box:fill-box;animation:rise .9s cubic-bezier(.22,1,.36,1)}@keyframes rise{from{transform:scaleY(0)}}.line{stroke-dasharray:1;animation:trace 1.4s ease-out}@keyframes trace{from{stroke-dasharray:0 1}}.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.78rem;color:var(--mute)}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.donut{display:block;width:170px;margin:auto}
+</style>
+</head>
+<body>
+<div id="gate"><h1>Club admin</h1><p id="gmsg">Checking your access…</p><form id="pin" class="row" hidden style="justify-content:center"><input name="pin" type="password" placeholder="Demo PIN" aria-label="Demo PIN"><button class="go">Unlock</button></form></div>
+<div class="app" id="app" hidden><nav id="nav"></nav><main id="v"></main></div>
+<canvas id="fx" aria-hidden="true"></canvas><button class="corner" id="th" data-a="theme">Light / dark</button><button class="corner" id="mute" aria-label="Toggle sound">♪</button><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const $=s=>document.querySelector(s),H=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const day=n=>{const d=new Date(Date.now()+n*864e5);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5),hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const geo={lat:28.4595,lng:77.4945,r:250},CATS=["Systems","Web/3D","AI/ML","Security"],COL={Gold:"#FFB000",Cyan:"#18B8C4",Violet:"#8B6CFF",Coral:"#FF6B6B"};
+const ev=(id,title,cat,a,b,cap,approval,venue)=>({id,title,cat,start:day(a),end:day(b),time:"10:00",venue,cap,mentor:"Club mentor",summary:title+" for CSE students.",approval,...geo});
+const seed0=()=>({events:[ev("e1","Linux and Git bootcamp","Systems",0,1,3,false,"Seminar Hall A"),ev("e2","Prompt systems sprint","AI/ML",14,14,40,true,"CSE Lab 2"),ev("e0","Web 3D orientation","Web/3D",-30,-30,80,false,"Auditorium")],
+members:["Aarav Sharma","Diya Verma","Kabir Singh","Meera Joshi","Rohan Das"].map((n,i)=>({id:"GTC-DEMO-"+(i+1),name:n,roll:"2201CS0"+(41+i),track:CATS[i%4]})),
+regs:[["e1",1,"confirmed"],["e1",2,"confirmed"],["e1",3,"confirmed"],["e1",4,"waitlisted"],["e2",1,"pending"],["e0",1,"confirmed"],["e0",2,"confirmed"]].map(([eid,m,s],i)=>({id:"r"+i,eid,mid:"GTC-DEMO-"+m,s})),
+att:[{id:"a0",eid:"e0",mid:"GTC-DEMO-1",ts:Date.now()-30*864e5,lat:geo.lat,lng:geo.lng,d:40,how:"qr"}],certs:[],albums:[],ann:[],
+reqs:[{id:"q1",name:"Ishita Rao",roll:"2301CS112",track:"AI/ML"},{id:"q2",name:"Vansh Gupta",roll:"2201CS133",track:"Security"}],
+sugg:["Docker hands-on workshop","Competitive programming ladder","Capture the flag night"]});
+const seed=()=>{const d=seed0();[["p1","Capture the flag night","Security",-12,[1,2,3,4],3],["p2","AI study jam","AI/ML",-5,[1,2,4,5],4]].forEach(([id,t,c,n,who,came])=>{d.events.push(ev(id,t,c,n,n,40,false,"CSE Lab 2"));who.forEach((m,i)=>{const mid="GTC-DEMO-"+m;d.regs.push({id:id+"r"+i,eid:id,mid,s:"confirmed"});if(i<came)d.att.push({id:id+"a"+i,eid:id,mid,ts:Date.now()+n*864e5,lat:geo.lat,lng:geo.lng,d:30+i*12,how:"demo"})})});return d};
+const KEY="gniot-admin-v3",cloud=!!window.claude;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+let S=cloud?seed():read(KEY,seed()),DB,DL,ready=!cloud,open=false,LOC,SIM=false,CAM,watch,ui={f:"all",q:"",ed:null,ev:null,tab:"members",msg:null,del:""};
+let tt;const toast=t=>{sfx.chip();$("#toast").textContent=t;clearTimeout(tt);tt=setTimeout(()=>$("#toast").textContent="",3000)};
+const E=id=>S.events.find(e=>e.id===id),M=id=>S.members.find(m=>m.id===id),status=e=>day(0)<e.start?"upcoming":day(0)>e.end?"completed":"live";
+const count=(id,s)=>S.regs.filter(r=>r.eid===id&&r.s===s).length,here=(e,m)=>S.att.find(a=>a.eid===e&&a.mid===m),safe=s=>String(s).replace(/[<>"]/g,"");
+const pub=()=>S.events.map(e=>({id:safe(e.id),title:safe(e.title),cat:safe(e.cat),track:safe(e.cat),start:safe(e.start),end:safe(e.end),startTime:safe(e.time),venue:safe(e.venue),summary:safe(e.summary),geo:{lat:+e.lat,lng:+e.lng,r:+e.r}}));
+const share=()=>DB?.doc("public/events").set({json:JSON.stringify(pub())}).catch(()=>toast("Events did not sync. Save again."));
+function save(){if(!ready)return toast("Still loading saved data. Try again in a moment.");
+ if(cloud){DB?DB.doc("club/state").set({json:JSON.stringify(S)}).then(share).catch(()=>toast("Save failed. Reload before making more changes.")):toast("No server storage in this view. Changes will be lost.")}
+ else{write(KEY,S);write("gniot-events-v1",pub())}}
+/* attendance */
+const dist=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(b.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lng-a.lng)/2)**2;return Math.round(12742e3*Math.asin(Math.sqrt(h)))};
+const pos=e=>SIM?{lat:e.lat,lng:e.lng,sim:1}:LOC;
+function mark(code){const e=E(ui.ev),p=code.trim().split("|"),qr=p[0]==="GNIOT1",m=qr?M(p[2]):S.members.find(m=>[m.id,m.roll].includes(code.trim())),w=pos(e);let bad="";
+ if(qr&&p[1]!==e.id)bad="That pass is for another event.";else if(qr&&p[3]!==hash(p[1]+p[2]+"|gniot").toString(36))bad="That pass code is not valid.";else if(!m)bad="No member matches that code.";else if(status(e)!=="live")bad="Attendance opens only while the event is live.";else if(!S.regs.some(r=>r.eid===e.id&&r.mid===m.id&&r.s==="confirmed"))bad=m.name+" has no confirmed seat.";else if(here(e.id,m.id))bad=m.name+" is already present.";else if(!w)bad="No location yet. Allow location access.";else if(dist(w,e)>e.r)bad=`You are ${dist(w,e)} m away. The limit is ${e.r} m.`;
+ if(!bad){S.att.unshift({id:uid("a"),eid:e.id,mid:m.id,ts:Date.now(),lat:w.lat,lng:w.lng,d:dist(w,e),how:(qr?"qr":"typed")+(w.sim?", simulated location":"")});save()}
+ bad?tone(220,.25,.04,150):sfx.ok();ui.msg=[!bad,bad||m.name+" marked present."];render()}
+function radar(){const el=$("#radar");if(!el)return;const e=E(ui.ev),w=pos(e),d=w?dist(w,e):null,ok=w&&d<=e.r,R=60,k=R/e.r;let x=120,y=120;if(w){x+=(w.lng-e.lng)*111320*Math.cos(e.lat*Math.PI/180)*k;y-=(w.lat-e.lat)*111320*k}
+ x=Math.max(10,Math.min(230,x));y=Math.max(10,Math.min(230,y));
+ el.innerHTML=`<svg viewBox="0 0 240 240" fill="none" stroke="var(--line)"><path class="sweep" d="M120 120V10A110 110 0 0 1 215 65Z" fill="var(--orange)" opacity=".22" stroke="none"/><circle cx="120" cy="120" r="110"/><circle cx="120" cy="120" r="85"/><circle cx="120" cy="120" r="${R}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 5"/><path d="M120 10V230M10 120H230"/><circle cx="120" cy="120" r="5" fill="var(--gold)"/>${w?`<circle cx="${x}" cy="${y}" r="8" fill="var(--${ok?"ok":"bad"})"/>`:""}</svg><p class="${ok?"ok":"no"}" style="text-align:center">${w?`${ok?"Inside":"Outside"} the geofence, ${d} m from venue${SIM?" (simulated)":""}`:"Waiting for location"}</p>`}
+function camOff(){CAM?.getTracks().forEach(t=>t.stop());CAM=null}
+function decode(src,w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0,w,h);return window.jsQR?.(x.getImageData(0,0,w,h).data,w,h)?.data}
+async function camOn(){camOff();try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}),v=$("#vid");if(!v)return s.getTracks().forEach(t=>t.stop());CAM=s;v.srcObject=s;v.hidden=false;await v.play();
+ (function tick(){if(CAM!==s)return;const q=v.videoWidth&&decode(v,v.videoWidth,v.videoHeight);if(q){camOff();mark(q)}else requestAnimationFrame(tick)})()}catch(_){toast("Camera is blocked here. Upload a photo of the QR instead.")}}
+/* views */
+const btn=(a,label,i="",c="")=>`<button type="button" class="${c}" data-a="${a}" data-i="${H(i)}">${label}</button>`;
+const del=(kind,id,label="Delete")=>btn("del",ui.del===kind+":"+id?"Click again to confirm":label,kind+":"+id,"del");
+const li=(a,b,c="")=>`<div class="li"><span><b>${H(a)}</b><small>${H(b)}</small></span><span class="row">${c}</span></div>`;
+const opts=(L,sel)=>L.map(([v,t])=>`<option value="${H(v)}" ${v===sel?"selected":""}>${H(t)}</option>`).join("");
+const field=(n,l,v="",t="text",x="required")=>`<label>${l}<input name="${n}" type="${t}" value="${H(v)}" ${x}></label>`;
+const pick=(n,l,L,s)=>`<label>${l}<select name="${n}">${opts(L,s)}</select></label>`;
+const head=(t,a="")=>`<header><h1>${t}</h1><div class="row">${a}</div></header>`;
+const stats=L=>`<div class="stats">${L.map(([v,l])=>`<div><span class="big">${v}</span>${l}</div>`).join("")}</div>`;
+const meter=(t,v,m,note)=>`<div class="li" style="display:block"><b>${H(t)}</b><small>${note}</small><div class="bar"><i style="width:${m?Math.min(100,v/m*100):0}%"></i></div></div>`;
+const fill=()=>S.events.map(e=>meter(e.title,count(e.id,"confirmed"),e.cap,`${count(e.id,"confirmed")} of ${e.cap} seats filled`)).join("");
+const requests=()=>S.reqs.map(q=>li(q.name,`${q.roll}, ${q.track}`,btn("approve","Approve",q.id,"go")+btn("reject","Reject",q.id))).join("")||"<p>No requests waiting.</p>";
+const evPick=()=>`<select id="evsel" aria-label="Event">${opts(S.events.map(e=>[e.id,e.title]),ui.ev)}</select>`;
+const art=(t,label)=>{const h=hash(t);return `<div class="art"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#FF7A00">${[0,1,2,3,4].map(i=>`<circle cx="${60+h%180}" cy="80" r="${18+i*24}" opacity="${.8-i*.15}"/>`).join("")}<path d="M0 ${120-h%40} L70 ${90+h%30} L140 125 L220 ${40+h%50} L300 70" stroke="#FFB000" stroke-width="2"/></svg><b>${H(label)}</b></div>`};
+const ticket=e=>{return `<div class="ticket">${art(e.id+e.title,status(e))}<div><div class="row"><h2 style="margin:0">${H(e.title)}</h2><span class="tag ${status(e)==="live"?"ok":""}">${status(e)}</span></div><small>${H(e.cat)}, ${H(e.venue)}, ${H(e.time)}, ${H(e.start)} to ${H(e.end)}, mentor ${H(e.mentor)}</small><small>${count(e.id,"confirmed")}/${e.cap} confirmed, ${count(e.id,"pending")} pending, ${count(e.id,"waitlisted")} waitlisted</small><div class="row" style="margin-top:8px">${btn("edit","Edit",e.id)}${status(e)!=="live"?btn("live","Set live",e.id):""}${status(e)!=="upcoming"?btn("soon","Set upcoming",e.id):""}${del("events",e.id)}</div></div></div>`};
+const list=()=>S.events.filter(e=>(ui.f==="all"||status(e)===ui.f)&&(e.title+e.venue+e.cat).toLowerCase().includes(ui.q)).map(ticket).join("")||"<p>No events match.</p>";
+const found=m=>(m.name+m.roll+m.id+m.track).toLowerCase().includes(ui.q);
+const roster=()=>S.regs.filter(r=>r.eid===ui.ev&&r.s==="confirmed").map(r=>M(r.mid)).filter(m=>m&&found(m)).map(m=>{const a=here(ui.ev,m.id);return li(m.name,m.roll,btn("toggle",a?"Present":"Pending",m.id,a?"go":""))}).join("")||"<p>No confirmed students match.</p>";
+const people=()=>S.members.filter(found).map(m=>li(m.name,`${m.roll}, ${m.track}`,`<span class="tag">${H(m.id)}</span>`+del("members",m.id,"Remove"))).join("")||"<p>No members match.</p>";
+const search=l=>`<input id="q" placeholder="${l}" aria-label="${l}" value="${H(ui.q)}">`;
+const need=()=>`<p>Create an event first.</p>`;
+const PAL=["var(--orange)","var(--gold)","#8B5A2B","#E8B98A"];
+const box=(t,body)=>`<section><h2>${t}</h2>${body}</section>`,key=L=>`<div class="key">${L.map(([t,c])=>`<span><i style="background:${c}"></i>${H(t)}</span>`).join("")}</div>`;
+const svg=(body,label)=>`<svg class="chart" viewBox="0 0 400 180" role="img" aria-label="${label}">${body}</svg>`,short=t=>H(t.length>11?t.slice(0,10)+"…":t);
+const trend=()=>{const w=Array(8).fill(0);S.att.forEach(a=>{const i=7-Math.floor((Date.now()-a.ts)/6048e5);if(i>=0&&i<8)w[i]++});const m=Math.max(1,...w),p=w.map((v,i)=>[20+i*51.4,145-v/m*120]),d="M"+p.join("L");
+ return box("Check-ins per week",svg(`<path d="${d}L380 145L20 145Z" fill="var(--orange)" opacity=".14"/><path class="line" pathLength="1" d="${d}" fill="none" stroke="var(--orange)" stroke-width="3"/>${p.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--gold)"/><text x="${x}" y="${y-10}" text-anchor="middle">${w[i]}</text><text x="${x}" y="168" text-anchor="middle">${i<7?7-i+"w":"now"}</text>`).join("")}`,"Check-ins over the last 8 weeks"))};
+const tracks=()=>{let off=0;const n=S.members.length||1,L=CATS.map((c,i)=>[c,S.members.filter(m=>m.track===c).length,PAL[i]]);
+ return box("Members by track",`<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Members by track">${L.map(([c,v,col])=>{const p=v/n*100,o=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-off}"/>`;off+=p;return o}).join("")}<text x="21" y="23.5" text-anchor="middle" fill="var(--text)" font-size="7">${S.members.length}</text></svg>`+key(L.map(([c,v,col])=>[`${c}: ${v}`,col])))};
+const columns=(title,L,note)=>{const m=Math.max(1,...L.map(([,v])=>v.reduce((a,b)=>a+b,0))),w=380/Math.max(1,L.length);
+ return box(title,svg(L.map(([t,v],i)=>{let y=150;const x=10+i*w+w*.2;return v.map((n,j)=>{const h=n/m*125;y-=h;return `<rect class="rise" x="${x}" y="${y}" width="${w*.6}" height="${h}" rx="3" fill="${PAL[j]}"/>`}).join("")+`<text x="${x+w*.3}" y="${y-6}" text-anchor="middle">${v.reduce((a,b)=>a+b,0)}${note}</text><text x="${x+w*.3}" y="168" text-anchor="middle">${short(t)}</text>`}).join(""),title))};
+const signups=()=>columns("Registrations by event",S.events.slice(0,5).map(e=>[e.title,["confirmed","pending","waitlisted"].map(k=>count(e.id,k))]),"").replace("</section>",key([["Confirmed",PAL[0]],["Pending",PAL[1]],["Waitlisted",PAL[2]]])+"</section>");
+const turnout=()=>columns("Turnout by event",S.events.filter(e=>status(e)!=="upcoming").slice(0,5).map(e=>[e.title,[Math.round(S.att.filter(a=>a.eid===e.id).length/(count(e.id,"confirmed")||1)*100)]]),"%");
+const V={
+Overview:()=>{const due=S.regs.filter(r=>r.s==="confirmed"&&E(r.eid)&&status(E(r.eid))!=="upcoming"),got=due.filter(r=>here(r.eid,r.mid)).length;
+ const L=S.events.find(e=>status(e)==="live"),pc=due.length?got/due.length:0,days=new Set(S.att.map(a=>new Date(a.ts).toDateString()));
+ return `<div class="hero"><div><div class="k">ADMIN PORTAL</div><h1>Hey, <em>admin</em></h1><p>Events, check-ins, members and certificates in one place.</p><div class="row">${btn("new","Create event","","go")}${btn("goto","QR check-in","Check-in")}</div></div><div class="mc"><div class="k">${L?"● LIVE NOW":"NO LIVE EVENT"}</div><strong>${H(L?L.title:"Publish your next event")}</strong><span>${L?H(L.venue)+" / geofence "+H(L.r)+" m":""}</span><span>${L?count(L.id,"confirmed")+" confirmed / "+S.att.filter(a=>a.eid===L.id).length+" present":""}</span></div></div>`+stats([[S.members.length,"Active members"],[S.events.filter(e=>status(e)!=="completed").length,"Active events"],[(due.length?Math.round(got/due.length*100):0)+"%","Check-in rate"],[S.certs.length,"Certificates issued"]])+`<div class="two">${trend()}${tracks()}</div><div class="two">${signups()}${turnout()}</div>`+`<div class="two"><section><h2>Check-in activity</h2><div class="heat">${Array.from({length:182},(_,i)=>`<i class="${days.has(new Date(Date.now()-(181-i)*864e5).toDateString())?"on":""}"></i>`).join("")}</div><small>Last 26 weeks</small></section><section><h2>Attendance</h2><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="var(--surface-2)"/><circle class="v" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="${pc*314} 314"/><text x="60" y="68" text-anchor="middle">${got}/${due.length}</text></svg></section></div><div class="two"><section><h2>Capacity and fill rate</h2>${fill()}</section><section><h2>Membership requests</h2>${requests()}</section></div><section><h2>Topic suggestions</h2>${S.sugg.map(s=>li(s,"From students")).join("")}</section>`},
+Events:()=>{const e=ui.ed==="new"?{title:"",cat:"Systems",start:day(0),end:day(0),time:"10:00",venue:"",cap:50,mentor:"",summary:"",approval:false,...geo}:E(ui.ed);
+ return head("Events",btn("new","Create event","","go"))+(e?`<form class="box" id="ef"><div class="fields">${field("title","Title",e.title)}${pick("cat","Category",CATS.map(c=>[c,c]),e.cat)}${field("start","Start date",e.start,"date")}${field("end","End date",e.end,"date")}${field("time","Time",e.time,"time")}${field("venue","Venue",e.venue)}${field("cap","Capacity",e.cap,"number",'min="1" required')}${field("mentor","Mentor",e.mentor)}${field("summary","Summary",e.summary)}${field("lat","Latitude",e.lat,"number",'step="any" required')}${field("lng","Longitude",e.lng,"number",'step="any" required')}${field("r","Geofence radius (m)",e.r,"number",'min="20" required')}${pick("approval","Registration",[["","Confirm automatically"],["1","Admin approves"]],e.approval?"1":"")}</div><div class="row" style="margin-top:12px"><button class="go">Publish event</button>${btn("here","Use my location")}${btn("cancel","Cancel")}</div></form>`:"")+`<div class="row" style="margin-bottom:14px">${["all","live","upcoming","completed"].map(f=>btn("filter",f,f,ui.f===f?"go":"")).join("")}${search("Filter events")}</div><div id="list" class="cards">${list()}</div>`},
+"Check-in":()=>!S.events.length?head("Check-in")+need():head("Check-in",evPick())+`<div class="two"><section><h2>Scan a pass</h2><div class="row">${btn("cam","Start camera","","go")}${btn("stop","Stop")}<label>Or QR photo <input id="photo" type="file" accept="image/*"></label></div><video id="vid" muted playsinline hidden></video><div class="row" style="margin-top:10px"><input id="code" placeholder="Pass code, member ID or roll no." aria-label="Pass code">${btn("verify","Mark present")}</div>${ui.msg?`<p class="${ui.msg[0]?"ok":"no"}" role="alert"><b>${H(ui.msg[1])}</b></p>`:""}<small>Demo students</small><div class="row">${S.members.slice(0,4).map(m=>btn("demo",H(m.name),m.id)).join("")}</div></section><section><h2>Venue geofence</h2><div id="radar"></div>${btn("sim",SIM?"Use real location":"Demo: simulate being at venue")}</section></div><div class="two"><section><h2>Session roster</h2>${search("Search roster")}<div id="list">${roster()}</div></section><section><h2>Attendance log</h2>${btn("csvlog","Export log CSV")}${S.att.filter(a=>a.eid===ui.ev).map(a=>li(M(a.mid)?.name||a.mid,`${new Date(a.ts).toLocaleString()}, ${a.d==null?"no location":`${a.lat.toFixed(5)}, ${a.lng.toFixed(5)} (${a.d} m)`}, ${a.how}`)).join("")||"<p>Nobody checked in yet.</p>"}</section></div>`,
+Registrations:()=>!S.events.length?head("Registrations")+need():head("Registrations",evPick()+btn("signup","Demo: student signs up"))+stats([[count(ui.ev,"confirmed")+"/"+E(ui.ev).cap,"Confirmed"],[count(ui.ev,"pending"),"Pending"],[count(ui.ev,"waitlisted"),"Waitlisted"]])+`<section>${S.regs.filter(r=>r.eid===ui.ev).map(r=>li(M(r.mid)?.name||r.mid,r.s,(r.s==="pending"||r.s==="waitlisted"?btn("confirm","Approve",r.id,"go"):"")+(r.s!=="cancelled"?btn("drop","Cancel",r.id):""))).join("")||"<p>No sign-ups yet.</p>"}</section>`,
+Members:()=>head("Members",btn("tab","Members","members",ui.tab==="members"?"go":"")+btn("tab",`Requests (${S.reqs.length})`,"requests",ui.tab==="requests"?"go":""))+(ui.tab==="members"?`<section>${search("Search name, roll, ID or track")}<div id="list">${people()}</div></section>`:`<section>${requests()}</section>`),
+Certificates:()=>head("Certificates")+`<form class="box" id="cf"><div class="fields">${pick("mid","Member",S.members.map(m=>[m.id,m.name]))}${pick("eid","Event",S.events.map(e=>[e.id,e.title]))}${pick("role","Role",["Verified Participant","Distinction","1st Place","Workshop Mentor"].map(x=>[x,x]))}${pick("color","Accent",Object.keys(COL).map(x=>[x,x]))}</div><button class="go" style="margin-top:12px">Issue certificate</button></form><section><h2>Issued</h2>${S.certs.map(c=>`<div style="border-left:6px solid ${COL[c.color]||COL.Gold};padding-left:10px">${li(M(c.mid)?.name||c.mid,`${c.id}, ${c.title}, ${c.role}`,del("certs",c.id,"Revoke"))}</div>`).join("")||"<p>None issued.</p>"}</section>`,
+Gallery:()=>head("Gallery")+`<form class="box" id="gf"><div class="fields">${field("title","Album title")}${pick("color","Accent",Object.keys(COL).map(x=>[x,x]))}${field("summary","Summary")}</div><button class="go" style="margin-top:12px">Publish album</button></form><div class="two">${S.albums.map(a=>`<section style="border-top:5px solid ${COL[a.color]||COL.Gold}">${art(a.id,a.color)}${li(a.title,a.summary,del("albums",a.id,"Remove"))}</section>`).join("")}</div>`,
+Announcements:()=>head("Announcements")+`<form class="box" id="af"><div class="fields">${field("title","Title")}${field("body","Message")}${pick("aud","Audience",[["All members","All members"],...S.events.map(e=>["Registered for "+e.title,"Registered for "+e.title])])}</div><button class="go" style="margin-top:12px">Publish announcement</button></form><section>${S.ann.map(n=>li(n.title,`${n.body} (${n.aud}, ${new Date(n.ts).toLocaleString()})`,del("ann",n.id))).join("")||"<p>Nothing published.</p>"}</section>`,
+Reports:()=>head("Reports",btn("csv","Export events CSV","","go"))+stats([[S.regs.filter(r=>r.s==="confirmed").length,"Seat reservations"],[S.att.length,"Check-ins"],[S.certs.length,"Credentials"]])+`<div class="two">${trend()}${signups()}${turnout()}${tracks()}</div><div class="two"><section><h2>Event fill</h2>${fill()}</section><section><h2>Top CSE contributors</h2>${S.members.map(m=>[m,S.att.filter(a=>a.mid===m.id).length,S.certs.filter(c=>c.mid===m.id).length]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]).slice(0,5).map(([m,a,c])=>li(m.name,`${a} check-ins, ${c} certificates`)).join("")}</section></div>`};
+const IC=["M3 11l9-8 9 8v10H3z","M4 5h16v15H4zM4 10h16M8 3v4M16 3v4","M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","M5 4h14v16H5zM9 12l2 2 4-4","M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c1-8 15-8 16 0","M12 3a6 6 0 110 12 6 6 0 010-12zM9 14l-1 7 4-2 4 2-1-7","M3 5h18v14H3zM3 17l6-6 5 5 3-3 4 4","M4 10v4h3l9 5V5l-9 5z","M5 20V10M12 20V4M19 20v-7"];let last;
+const page=()=>{const k=decodeURIComponent(location.hash.slice(1)).replace(/^./,c=>c.toUpperCase());return V[k]?k:"Overview"};
+function render(){if(!open)return;camOff();if(!E(ui.ev))ui.ev=(S.events.find(e=>status(e)==="live")||S.events[0])?.id;const k=page();
+ $("#nav").innerHTML=`<div class="brand">GNIOT CSE<small>Tech Club admin</small></div>`+Object.keys(V).map((n,i)=>`<a href="#${n.toLowerCase()}" ${n===k?'aria-current="page"':""}><svg viewBox="0 0 24 24"><path d="${IC[i]}"/></svg>${n}</a>`).join("");
+ $("#v").className="";$("#v").innerHTML=V[k]();if(last!==k){last=k;void $("#v").offsetWidth;$("#v").className="in"}if(k==="Check-in"){if(!watch&&navigator.geolocation)watch=navigator.geolocation.watchPosition(p=>{LOC={lat:p.coords.latitude,lng:p.coords.longitude};radar()},()=>{},{enableHighAccuracy:true});radar()}}
+async function csv(name,rows){const data=rows.map(r=>r.map(c=>{let s=String(c??"");if(/^[=+@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`}).join(",")).join("\n");
+ try{if(DL)await DL.save({filename:name,data});else if(!cloud){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click()}else toast("Downloads are not available in this view.")}catch(_){toast("Export was not saved.")}}
+const go=n=>{location.hash=n.toLowerCase()};
+document.addEventListener("click",x=>{const b=x.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i,e=E(i),r=S.regs.find(r=>r.id===i);if(a!=="del")ui.del="";
+ if(a==="theme"){document.documentElement.classList.toggle("dark");return}
+ if(a==="cam")return camOn();if(a==="stop"){camOff();$("#vid").hidden=true;return}
+ if(a==="verify")return $("#code").value&&mark($("#code").value);if(a==="demo")return mark(i);
+ if(a==="here")return navigator.geolocation?.getCurrentPosition(p=>{$("#ef").lat.value=p.coords.latitude;$("#ef").lng.value=p.coords.longitude},()=>toast("Location is unavailable."));
+ if(a==="csv")return csv("events.csv",[["title","category","start","end","venue","capacity","confirmed","present"],...S.events.map(e=>[e.title,e.cat,e.start,e.end,e.venue,e.cap,count(e.id,"confirmed"),S.att.filter(t=>t.eid===e.id).length])]);
+ if(a==="csvlog")return csv("attendance.csv",[["name","member_id","time","lat","lng","distance_m","method"],...S.att.filter(t=>t.eid===ui.ev).map(t=>[M(t.mid)?.name,t.mid,new Date(t.ts).toISOString(),t.lat,t.lng,t.d,t.how])]);
+ if(a==="goto")return go(i);if(a==="new"){ui.ed="new";if(page()!=="Events")return go("Events")}
+ else if(a==="edit"){ui.ed=i;scrollTo(0,0)}else if(a==="cancel")ui.ed=null;else if(a==="filter")ui.f=i;else if(a==="tab"){ui.tab=i;ui.q=""}else if(a==="sim")SIM=!SIM;
+ else if(a==="live"){e.start=day(0);if(e.end<e.start)e.end=e.start;else if(status(e)!=="live")e.end=day(0);save()}
+ else if(a==="soon"){e.start=e.end=day(7);save()}
+ else if(a==="del"){if(ui.del!==i){ui.del=i}else{const[k,id]=i.split(":");if(k==="members"){S.regs.filter(o=>o.mid===id&&o.s==="confirmed").forEach(o=>{const n=S.regs.find(w=>w.eid===o.eid&&w.s==="waitlisted");if(n)n.s=E(o.eid)?.approval?"pending":"confirmed"});S.regs=S.regs.filter(o=>o.mid!==id);S.att=S.att.filter(o=>o.mid!==id);S.certs=S.certs.filter(o=>o.mid!==id);toast("Member removed")}S[k]=S[k].filter(o=>o.id!==id);if(k==="events"){S.regs=S.regs.filter(o=>o.eid!==id)}ui.del="";save()}}
+ else if(a==="approve"||a==="reject"){const q=S.reqs.find(q=>q.id===i);S.reqs=S.reqs.filter(o=>o!==q);if(a==="approve"){const m={id:"GTC-2026-"+uid("").slice(-5).toUpperCase(),name:q.name,roll:q.roll,track:q.track};S.members.push(m);toast("Approved. Member ID "+m.id)}save()}
+ else if(a==="confirm"){if(count(r.eid,"confirmed")>=E(r.eid).cap)return toast("Event is full. Cancel a seat or raise capacity.");r.s="confirmed";save()}
+ else if(a==="drop"){const was=r.s;r.s="cancelled";const n=was==="confirmed"&&S.regs.find(o=>o.eid===r.eid&&o.s==="waitlisted");if(n){n.s=E(r.eid).approval?"pending":"confirmed";toast("Seat freed. Next on the waitlist moved up.")}save()}
+ else if(a==="signup"){const v=E(ui.ev),m=S.members.find(m=>!S.regs.some(o=>o.eid===v.id&&o.mid===m.id));if(!m)return toast("Every member has signed up.");S.regs.push({id:uid("r"),eid:v.id,mid:m.id,s:count(v.id,"confirmed")>=v.cap?"waitlisted":v.approval?"pending":"confirmed"});save()}
+ else if(a==="toggle"){const t=here(ui.ev,i);if(t)S.att=S.att.filter(o=>o!==t);else S.att.unshift({id:uid("a"),eid:ui.ev,mid:i,ts:Date.now(),lat:null,lng:null,d:null,how:"manual override"});save()}
+ render()});
+document.addEventListener("input",x=>{if(x.target.id!=="q")return;ui.q=x.target.value.toLowerCase();$("#list").innerHTML=({Events:list,"Check-in":roster,Members:people})[page()]()});
+document.addEventListener("change",async x=>{const t=x.target;if(t.id==="evsel"){ui.ev=t.value;ui.msg=null;render()}
+ if(t.id==="photo"&&t.files[0]){try{const im=await createImageBitmap(t.files[0]),k=Math.min(1,1200/im.width),q=decode(im,im.width*k|0,im.height*k|0);q?mark(q):toast("No QR code found in that photo.")}catch(_){toast("Could not read that image.")}}});
+document.addEventListener("submit",x=>{x.preventDefault();const id=x.target.id,f=Object.fromEntries(new FormData(x.target));
+ if(id==="pin"){f.pin==="gniot-admin"?admit():toast("Wrong PIN.");return}
+ if(id==="ef"){if(f.end<f.start)return toast("End date is before start date.");const o={...f,cap:+f.cap,lat:+f.lat,lng:+f.lng,r:+f.r,approval:!!f.approval};ui.ed==="new"?S.events.unshift({id:uid("e"),...o}):Object.assign(E(ui.ed),o);ui.ed=null;toast("Event published.")}
+ if(id==="cf"){if(!here(f.eid,f.mid))return toast("That member has no attendance for this event.");if(S.certs.some(c=>c.mid===f.mid&&c.eid===f.eid))return toast("Already issued.");S.certs.unshift({id:uid("CERT-").toUpperCase(),...f,title:E(f.eid).title});toast("Certificate issued.")}
+ if(id==="gf"){S.albums.unshift({id:uid("g"),...f});toast("Album published.")}
+ if(id==="af"){S.ann.unshift({id:uid("n"),ts:Date.now(),...f});toast("Announcement published.")}
+ save();render()});
+addEventListener("hashchange",()=>{ui.ed=ui.msg=null;ui.q="";render();scrollTo(0,0)});
+function admit(){open=true;$("#gate").hidden=true;$("#app").hidden=false;render()}
+const deny=t=>{$("#gmsg").textContent=t};
+(async()=>{if(!cloud){deny("Local demo. The PIN is gniot-admin. It is not real security.");$("#pin").hidden=false;return}
+ try{const user=await claude.use("user");if(!user||!await user.canEdit())return deny("This console is for club admins. Ask the owner for edit access.");
+  DL=await claude.use("downloads");DB=await claude.use("db");admit();if(!DB)return toast("No server storage in this view.");
+  DB.doc("club/state").onSnapshot(s=>{if(s.exists){S=JSON.parse(s.data().json);if(!ready){ready=true;share()}if(!ui.ed)render()}else if(!s.metadata.fromCache)ready=true},()=>toast("Could not load saved data."))}catch(_){deny("Could not check access. Reload to try again.")}})();
+</script>
+<script>
+/* ================= ambient layer: particles, code tokens, cursor glow, ripples, soft sound ================= */
+let ac, sOn = true;
+function tone(f, d = .09, v = .03, f2, type = "sine", at = 0) { if (!sOn) return; try {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); } catch (_) {} }
+const sfx = { tick: () => tone(640, .08, .026, 900), chip: () => tone(480, .06, .02, 560), open: () => { tone(200, .35, .04, 520, "triangle"); tone(780, .2, .015, 0, "sine", .08); }, ok: () => { tone(523, .14, .03); tone(784, .2, .03, 0, "sine", .09); } };
+
+addEventListener("pointerdown", () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (_) {} }, { once: true });
+const ghost = $("#ghost");
+function ghostSet(i) { ghost.textContent = MON[+MK[i].slice(5) - 1]; ghost.style.animation = "none"; void ghost.offsetWidth; ghost.style.animation = ""; }
+(function () {
+  const cv = $("#fx"), cx = cv.getContext("2d"), TOK = ["{ }", "</>", "git", "$_", "24h", "AI", "PR", "=>", "//", "0x1F"], ptr = { x: -999, y: -999 }, rip = [];
+  let W, H, P = [], T = [], col = "#D65E00", gold = "#B57B00", f = 0;
+  function size() { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+    P = Array.from({ length: Math.min(70, Math.round(W * H / 22000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .2, vy: (Math.random() - .5) * .2, r: Math.random() * 1.3 + .6, z: Math.random() * .8 + .2 }));
+    T = Array.from({ length: W < 700 ? 6 : 13 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, vy: -(Math.random() * .12 + .05), s: Math.random() * 8 + 12, t: TOK[i % TOK.length], a: Math.random() * 6 })); }
+  function draw() {
+    requestAnimationFrame(draw); if (document.hidden) return; f++;
+    if (f % 90 === 1) { const cs = getComputedStyle(document.documentElement); col = cs.getPropertyValue("--orange").trim() || col; gold = cs.getPropertyValue("--gold").trim() || gold; }
+    cx.clearRect(0, 0, W, H);
+    if (ptr.x > -900) { const g = cx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 230); g.addColorStop(0, col + "26"); g.addColorStop(1, col + "00"); cx.fillStyle = g; cx.fillRect(ptr.x - 230, ptr.y - 230, 460, 460); }
+    const pos = P.map(p => { p.x += p.vx; p.y += p.vy; const dx = p.x - ptr.x, dy = p.y - ptr.y, d = dx * dx + dy * dy; if (d < 16000) { const k = (1 - d / 16000) * .05; p.x += dx * k; p.y += dy * k; }
+      if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
+      return [p.x, ((p.y - scrollY * .06 * p.z) % H + H) % H, p]; });
+    cx.strokeStyle = col; cx.lineWidth = .6;
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) { const dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1], d = dx * dx + dy * dy; if (d < 12100) { cx.globalAlpha = (1 - d / 12100) * .16; cx.beginPath(); cx.moveTo(pos[i][0], pos[i][1]); cx.lineTo(pos[j][0], pos[j][1]); cx.stroke(); } }
+    cx.fillStyle = col; for (const [x, y, p] of pos) { cx.globalAlpha = .25 + .25 * p.z; cx.beginPath(); cx.arc(x, y, p.r, 0, 6.283); cx.fill(); }
+    cx.fillStyle = gold; for (const t of T) { t.y += t.vy; if (t.y < -30) { t.y = H + 30; t.x = Math.random() * W; } cx.globalAlpha = .1 + .05 * Math.sin(f / 70 + t.a); cx.font = `500 ${t.s}px "JetBrains Mono",monospace`; cx.fillText(t.t, t.x, t.y); }
+    cx.strokeStyle = gold; cx.lineWidth = 1.2; for (let i = rip.length; i--;) { const r = rip[i]; r.r += 3.4; r.a -= .017; if (r.a <= 0) { rip.splice(i, 1); continue; } cx.globalAlpha = r.a; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 6.283); cx.stroke(); }
+    cx.globalAlpha = 1;
+  }
+  addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
+  document.addEventListener("pointerleave", () => { ptr.x = ptr.y = -999; });
+  addEventListener("pointerdown", e => rip.push({ x: e.clientX, y: e.clientY, r: 0, a: .4 }), { passive: true });
+  addEventListener("resize", size); size(); draw();
+})();
+
+function pad(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const g=ac.createGain(),f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=420;g.gain.value=0;g.gain.linearRampToValueAtTime(.0045,ac.currentTime+6);[98,147,196.5].forEach((hz,i)=>{const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();o.type="sine";o.frequency.value=hz;o.detune.value=i*4;l.frequency.value=.05+i*.03;lg.gain.value=hz*.004;l.connect(lg);lg.connect(o.frequency);o.connect(f);o.start();l.start()});f.connect(g);g.connect(ac.destination);document.addEventListener("visibilitychange",()=>document.hidden?ac.suspend():sOn&&ac.resume())}catch(_){}}
+try{sOn=localStorage.getItem("gniot-mute")!=="1"}catch(_){}
+const mb=$("#mute"),paint=()=>mb.style.opacity=sOn?1:.4;paint();let padOn=false;
+const start=()=>{if(sOn&&!padOn){padOn=true;pad()}};
+addEventListener("click",e=>{if(e.target.closest("#mute")){sOn=!sOn;try{localStorage.setItem("gniot-mute",sOn?"0":"1")}catch(_){}paint();sOn?(start(),ac?.resume()):ac?.suspend();return}start();if(e.target.closest("nav a"))sfx.tick();else if(e.target.closest("button"))sfx.chip()});
+addEventListener("hashchange",()=>sfx.open());
+addEventListener("pointermove",e=>{const c=e.target.closest?.(".mc");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty("--ry",(x-.5)*16+"deg");c.style.setProperty("--rx",(.5-y)*16+"deg");c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%")});
+</script>
+</body>
+</html>
