@@ -119,7 +119,10 @@ def get_my_registrations(
 
         # Check if certificate exists
         from app.models.certificate import Certificate
-        cert = db.query(Certificate).filter(Certificate.registration_id == er.id).first()
+        cert = db.query(Certificate).filter(
+            Certificate.registration_id == er.id,
+            Certificate.issue_state == "issued",
+        ).first()
 
         items.append(StudentRegistrationResponse(
             id=er.id,

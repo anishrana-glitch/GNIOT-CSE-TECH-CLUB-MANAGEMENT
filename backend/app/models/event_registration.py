@@ -52,8 +52,8 @@ class EventRegistration(Base, TimestampMixin):
     attendance_record: Mapped[Optional["AttendanceRecord"]] = relationship(
         back_populates="registration", uselist=False, cascade="all, delete-orphan"
     )
-    certificate: Mapped[Optional["Certificate"]] = relationship(
-        back_populates="registration", uselist=False, cascade="all, delete-orphan"
+    certificates: Mapped[List["Certificate"]] = relationship(
+        back_populates="registration", cascade="all, delete-orphan"
     )
 
     __table_args__ = (

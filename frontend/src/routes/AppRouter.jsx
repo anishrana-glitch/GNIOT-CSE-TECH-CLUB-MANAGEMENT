@@ -88,6 +88,13 @@ const AdminReports = lazy(() =>
 const SharedGallery = lazy(() =>
   import('../pages/SharedGallery').then((m) => ({
     default: m.SharedGallery,
+  }))
+);
+const CertificateVerification = lazy(() =>
+  import('../pages/CertificateVerification').then((m) => ({
+    default: m.CertificateVerification,
+  }))
+);
 const AdminNotifications = lazy(() =>
   import('../portals/admin/notifications/AdminNotifications').then((m) => ({
     default: m.AdminNotifications,
@@ -129,6 +136,7 @@ export function AppRouter() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/shared/gallery/:token" element={<SharedGallery />} />
+          <Route path="/verify/:verificationCode" element={<CertificateVerification />} />
 
           {/* Student Side (All 8 Required Features) */}
           <Route path="/student" element={<StudentPortalLayout />}>

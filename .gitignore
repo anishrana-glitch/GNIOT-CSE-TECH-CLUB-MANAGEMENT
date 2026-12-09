@@ -80,3 +80,6 @@ logs/
 backend/media.db
 backend/media.db-*
 backend/uploads/
+
+# Private certificate PDFs and template uploads
+backend/storage/

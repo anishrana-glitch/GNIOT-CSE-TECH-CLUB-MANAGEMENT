@@ -16,9 +16,6 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfgen import canvas
 
-from .database import connect
-
-
 PAGE_WIDTH, PAGE_HEIGHT = landscape(A4)
 DEFAULT_TEMPLATE_POSITIONS = {
     "name": {"x": 50, "y": 54},
@@ -245,34 +242,9 @@ def _pdf_artwork_bounds(page):
     return max(candidates, key=lambda bounds: bounds.width * bounds.height) if candidates else page_bounds
 
 
-def get_certificate(public_id):
-    connection = connect()
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                SELECT c.public_id, c.status, c.email_status, c.email_error, c.issued_at,
-                       a.full_name, a.email, a.roll_number, a.team_name, a.attended_at,
-                       e.id AS event_id, e.title AS event_title, e.event_date,
-                       e.certificate_heading, e.certificate_organization, e.certificate_style,
-                       e.accent_color, e.signatory_name, e.signatory_title,
-                       e.template_background, e.template_positions, e.smtp_account_id,
-                       e.email_subject, e.email_body,
-                       ct.storage_filename AS pdf_template_filename
-                  FROM certificates c
-                  JOIN attendees a ON a.id = c.attendee_id
-                  JOIN events e ON e.id = a.event_id
-                  LEFT JOIN certificate_templates ct
-                    ON ct.id = e.certificate_template_id AND ct.status = 'approved'
-                 WHERE c.public_id = %s
-            """, (public_id,))
-            return cursor.fetchone()
-    finally:
-        connection.close()
-
-
 def create_certificate_pdf(certificate):
     verify_url = (
-        f"{os.getenv('PUBLIC_APP_URL', 'http://localhost:3000')}/verify/{certificate['public_id']}"
+        f"{os.getenv('PUBLIC_APP_URL', 'http://localhost:5173')}/verify/{certificate['public_id']}"
     )
     qr_image = qrcode.make(verify_url).convert("RGB")
     qr_buffer = io.BytesIO()
@@ -288,7 +260,7 @@ def create_certificate_pdf(certificate):
     pdf_template_filename = certificate.get("pdf_template_filename")
     submitted_template_path = None
     if pdf_template_filename:
-        directory = Path(os.getenv("TEMPLATE_UPLOADS_DIR", Path.cwd() / "storage" / "templates"))
+        directory = _template_storage_root()
         template_path = resolve_pdf_template_path(directory / "pdf-submissions", pdf_template_filename)
         if template_path.suffix.lower() == ".pdf":
             template_document = pymupdf.open(template_path)
@@ -321,7 +293,7 @@ def create_certificate_pdf(certificate):
 
     background = certificate.get("template_background")
     if submitted_template_path or background:
-        directory = Path(os.getenv("TEMPLATE_UPLOADS_DIR", Path.cwd() / "storage" / "templates"))
+        directory = _template_storage_root()
         background_path = submitted_template_path or resolve_background_path(
             directory, str(certificate["event_id"]), background
         )
@@ -333,6 +305,7 @@ def create_certificate_pdf(certificate):
         document.showPage()
         document.save()
         return output.getvalue()
+
 
     style = certificate.get("certificate_style") or "classic"
     if style == "modern":
@@ -411,6 +384,13 @@ def create_certificate_pdf(certificate):
     document.showPage()
     document.save()
     return output.getvalue()
+
+
+def _template_storage_root():
+    configured = os.getenv("TEMPLATE_UPLOADS_DIR")
+    if configured:
+        return Path(configured)
+    return Path(__file__).resolve().parents[2] / "storage" / "certificates" / "templates"
 
 
 def _draw_centered_fit(document, text, x, y, font_name, font_size, max_width):
