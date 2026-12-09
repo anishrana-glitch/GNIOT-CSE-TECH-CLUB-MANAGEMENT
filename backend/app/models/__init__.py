@@ -7,6 +7,8 @@ from app.models.announcement import Announcement  # noqa: F401
 from app.models.audit import AuditLog  # noqa: F401
 from app.models.certificate import Certificate  # noqa: F401
 from app.models.certificate_template import CertificateTemplate  # noqa: F401
+from app.models.certificate_mail_account import CertificateMailAccount  # noqa: F401
+from app.models.event_certificate_settings import EventCertificateSettings  # noqa: F401
 from app.models.event import Event  # noqa: F401
 from app.models.event_registration import EventRegistration  # noqa: F401
 from app.models.event_status_history import EventStatusHistory  # noqa: F401
@@ -31,6 +33,8 @@ __all__ = [
     "AuditLog",
     "Certificate",
     "CertificateTemplate",
+    "CertificateMailAccount",
+    "EventCertificateSettings",
     "Event",
     "EventRegistration",
     "EventStatusHistory",

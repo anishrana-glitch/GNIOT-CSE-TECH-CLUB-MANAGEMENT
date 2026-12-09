@@ -1,8 +1,0 @@
-node_modules/
-.next/
-.env
-__pycache__/
-*.py[cod]
-npm-debug.log*
-*.log
-storage/templates/

@@ -556,4 +556,3 @@ def public_gallery(token: str):
     item = gallery_row(gallery)
     item["media"] = [media_row(row) for row in media]
     return {"success": True, "gallery": item}
-    }

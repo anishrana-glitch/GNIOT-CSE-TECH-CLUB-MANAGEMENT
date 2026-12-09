@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -32,6 +32,10 @@ class Certificate(Base, TimestampMixin):
     issue_state: Mapped[str] = mapped_column(
         String(30), default="issued", nullable=False
     )  # issued | revoked | reissued
+    email_status: Mapped[str] = mapped_column(
+        String(30), default="not_sent", nullable=False
+    )  # not_sent | pending | sending | sent | failed
+    email_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     revoked_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -41,7 +45,7 @@ class Certificate(Base, TimestampMixin):
 
     # Relationships
     registration: Mapped["EventRegistration"] = relationship(
-        back_populates="certificate", foreign_keys=[registration_id]
+        back_populates="certificates", foreign_keys=[registration_id]
     )
     event: Mapped["Event"] = relationship(back_populates="certificates")
     user: Mapped["User"] = relationship(back_populates="certificates")

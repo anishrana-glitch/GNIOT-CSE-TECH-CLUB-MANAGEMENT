@@ -13,6 +13,7 @@ This directory is the home for project documentation. The architecture pages bel
 ## Implemented API Guides
 
 - [Notifications API](./NOTIFICATIONS_API.md) - current endpoints, audiences, shared backend service, and local setup/run instructions.
+- [Certificates API](./CERTIFICATES_API.md) - integrated certificate workflows, storage and SMTP configuration, and endpoint groups.
 
 ## Team and Development
 
