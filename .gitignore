@@ -42,6 +42,7 @@ build/
 coverage/
 .vite/
 *.egg-info/
+*.db
 
 # IDE and editor files
 .vscode/
