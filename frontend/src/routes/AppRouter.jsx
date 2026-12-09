@@ -112,16 +112,14 @@ function ScrollToTop() {
 
 /** Allows guests AND verified students — blocks unauthenticated visitors. */
 function StudentGuard({ children }) {
-  const { loading, sessionRole } = useAuth();
-  if (loading) return <RouteLoader />;
-  if (!sessionRole) return <Navigate to="/" replace />;
+  const { session } = useAuth();
+  if (!session) return <Navigate to="/" replace />;
   return children;
 }
 
-/** Allows only admin. */
+/** Allows only admin/event_manager/super_admin. */
 function AdminGuard({ children }) {
-  const { loading, isAdmin } = useAuth();
-  if (loading) return <RouteLoader />;
+  const { isAdmin } = useAuth();
   if (!isAdmin) return <Navigate to="/" replace />;
   return children;
 }

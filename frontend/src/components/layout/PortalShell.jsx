@@ -127,7 +127,7 @@ export function PortalShell({
     resetDemoData,
   } = useClubData();
   const { showToast } = useToast();
-  const { logout, isGuest, sessionRole } = useAuth();
+  const { logout, isGuest, isStudent, isAdmin: isAdminUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const authToken = localStorage.getItem('gniot_auth_token');
@@ -263,14 +263,14 @@ export function PortalShell({
     showToast('Demo state reset to default seed data', 'info');
   };
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logout();
     showToast('Signed out', 'info');
     navigate('/');
   };
 
   // Show the logout button for any real session (student or admin), not for guests.
-  const showLogout = sessionRole === 'student' || sessionRole === 'admin';
+  const showLogout = isStudent || isAdminUser;
 
   return (
     <div className="min-h-screen flex relative" style={{ background: 'var(--bg)', color: 'var(--text)' }}>

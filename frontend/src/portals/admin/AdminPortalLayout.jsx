@@ -53,12 +53,12 @@ const ADMIN_MOBILE_TABS = [
 ];
 
 export function AdminPortalLayout() {
-  const { logout, user } = useAuth();
+  const { logout, session } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logout();
     showToast('Signed out successfully.');
     navigate('/');
   };
@@ -87,10 +87,10 @@ export function AdminPortalLayout() {
       >
         <span>
           🛡️ <strong>Admin Console</strong>
-          {user?.user_metadata?.full_name
-            ? ` · ${user.user_metadata.full_name}`
-            : user?.email
-              ? ` · ${user.email}`
+          {session?.user?.student_profile?.full_name
+            ? ` · ${session.user.student_profile.full_name}`
+            : session?.user?.email
+              ? ` · ${session.user.email}`
               : ''}
         </span>
         <button

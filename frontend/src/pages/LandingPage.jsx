@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useClubData } from '../context/ClubDataContext';
 import { useAuth } from '../context/AuthContext';
+import apiClient from '../services/apiClient';
 import { HOME_GROUP, NAV_ITEMS, SECTION_IDS, cx } from './landing/landingData';
 import { BrandEmblem, Reveal } from './landing/LandingParts';
 import { EventsOrbit, HistoryTimeline, Hero, MembersSlider } from './landing/LandingSections';
@@ -99,7 +100,8 @@ export function LandingPage() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
-  const { signIn, signUp, loginAsGuest, logout } = useAuth();
+  const { updateStudentProfile } = useClubData();
+  const { loginWithToken, loginAsGuest, logout } = useAuth();
   const rootRef = useRef(null);
   const navRef = useRef(null);
   const active = useActiveSection();
@@ -145,44 +147,57 @@ export function LandingPage() {
   };
   const onLogin = async ({ email, password }) => {
     try {
-      const sessionRole = await signIn({ email, password });
+      const { data } = await apiClient.post('/auth/login', { email, password });
+      const sessionRole = loginWithToken(data.access_token, data.user);
       setAuthMode(null);
-      showToast(sessionRole === 'admin' ? 'Signed in to the Admin Console' : 'Welcome back!');
+      showToast(sessionRole === 'admin' ? 'Signed in to the Admin Console' : 'Signed in to the Student Portal');
       navigate(sessionRole === 'admin' ? '/admin/dashboard' : '/student/dashboard');
     } catch (error) {
-      await logout();
+      // Clear any stale session so a failed login never lets a previous session through.
+      logout();
       throw new Error(
-        error.message === 'Invalid login credentials'
-          ? 'Wrong email or password. Please try again.'
-          : (error.message || 'Sign in failed. Try again.'),
+        error.response?.data?.detail
+          || (!error.response
+            ? 'Could not connect to the API. Start the backend and check that it is available at http://127.0.0.1:8000.'
+            : 'Sign in failed. Check your credentials and try again.'),
         { cause: error }
       );
     }
   };
-
   const onSignup = async ({ name, roll, program, email, password }) => {
     try {
-      const { user } = await signUp({ email, password, fullName: name, roll, program });
-      // Supabase may require email confirmation depending on your project settings.
-      // If confirmations are OFF, user is active immediately.
-      // If confirmations are ON, user gets an email and cannot log in until confirmed.
-      const needsConfirmation = !user?.confirmed_at && !user?.email_confirmed_at;
+      await apiClient.post('/auth/register', {
+        full_name: name,
+        email,
+        password,
+        student_identifier: roll,
+        college_id: roll,
+        program,
+        department: 'CSE',
+        year: '',
+        section: '',
+        roll_no: roll,
+        phone: '',
+      });
+      // Registration succeeded — account is pending_verification.
+      // Do NOT log the user in or navigate. They must wait for admin approval,
+      // then come back and use the Login tab with their credentials.
+      showToast(`Registered! Wait for admin approval, then log in with your email & password.`);
+      // Switch the modal to login mode so they know what to do next.
       setAuthMode('login');
-      showToast(
-        needsConfirmation
-          ? `Check your email to confirm your account, then log in.`
-          : `Account created! You can now log in.`
-      );
     } catch (error) {
+      const detail = error.response?.data?.detail;
+      const msg = Array.isArray(detail)
+        ? detail.map((d) => d.msg).join(', ')
+        : (typeof detail === 'string' ? detail : null);
       throw new Error(
-        error.message === 'User already registered'
-          ? 'An account with this email already exists. Try logging in instead.'
-          : (error.message || 'Registration failed. Check your details and try again.'),
+        msg || (!error.response
+          ? 'Could not connect to the API. Start the backend first.'
+          : 'Registration failed. Check your details and try again.'),
         { cause: error }
       );
     }
   };
-
   const onGuest = () => {
     loginAsGuest();
     setAuthMode(null);

@@ -1,138 +1,114 @@
 /**
- * AuthContext — Supabase-backed session management.
+ * AuthContext — single source of truth for the current session.
  *
  * Three session modes:
- *   "guest"   — no account; student portal opens but gated features are locked.
- *   "student" — verified Supabase account (default for all sign-ups).
- *   "admin"   — Supabase account whose user_metadata.role === 'admin'.
- *               Set this in the Supabase dashboard:
- *               Auth → Users → (user) → Edit → user_metadata → { "role": "admin" }
+ *   "guest"   — no account; student portal works but gated features are locked.
+ *   "student" — verified account with the "student" role; full student portal.
+ *   "admin"   — account with admin / event_manager / super_admin role; redirects to admin portal.
  *
- * Supabase handles token storage, refresh, and persistence automatically.
- * We only store the guest flag ourselves.
+ * Stored in localStorage under "gniot_auth_token" (JWT) and "gniot_session_meta" (role, user summary).
  */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { supabase } from '../services/supabaseClient';
+import apiClient from '../services/apiClient';
 
 const AuthContext = createContext(null);
 
-const GUEST_KEY = 'gniot_guest_session';
-// Legacy keys from the old custom-JWT system — purge them so they can't interfere.
-const LEGACY_KEYS = ['gniot_auth_token', 'gniot_session_meta', 'gniot_cse_tech_club_v1'];
+const META_KEY = 'gniot_session_meta';
+const TOKEN_KEY = 'gniot_auth_token';
+// The old mock-data key written by ClubDataContext — we must not let it imply a session
+const MOCK_SNAPSHOT_KEY = 'gniot_cse_tech_club_v1';
 
-function purgeLegacyKeys() {
-  LEGACY_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch {/**/} });
+/** Persist session role + minimal user info so a page refresh works. */
+function saveSession(token, user, sessionRole) {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(META_KEY, JSON.stringify({ sessionRole, user }));
+  } catch {/* ignore */}
 }
 
-function getSessionRole(supabaseUser) {
-  if (!supabaseUser) return null;
-  const role = supabaseUser.user_metadata?.role;
-  return role === 'admin' ? 'admin' : 'student';
+function loadSession() {
+  try {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const raw = localStorage.getItem(META_KEY);
+    if (!raw) return null;
+    const { sessionRole, user } = JSON.parse(raw);
+    if (!sessionRole) return null;
+    // A real student/admin session must have a token. If there's no token, the
+    // session is stale (e.g. from the old mock system) — treat it as logged out.
+    if ((sessionRole === 'student' || sessionRole === 'admin') && !token) return null;
+    return { token: token || null, sessionRole, user };
+  } catch {
+    return null;
+  }
 }
+
+function clearSession() {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(META_KEY);
+  } catch {/* ignore */}
+}
+
+const ADMIN_ROLES = ['admin', 'event_manager', 'super_admin'];
 
 export function AuthProvider({ children }) {
-  const [supabaseSession, setSupabaseSession] = useState(null);
-  // null = loading, false = no session / guest, object = Supabase session
-  const [loading, setLoading] = useState(true);
-  const [isGuest, setIsGuest] = useState(false);
+  const [session, setSession] = useState(() => loadSession());
 
+  /* Keep the Axios default header in sync with the token. */
   useEffect(() => {
-    purgeLegacyKeys();
+    if (session?.token) {
+      apiClient.defaults.headers.common['Authorization'] = `Bearer ${session.token}`;
+    } else {
+      delete apiClient.defaults.headers.common['Authorization'];
+    }
+  }, [session?.token]);
 
-    // Restore existing Supabase session on mount.
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSupabaseSession(session);
-      // If there's a real session, clear any leftover guest flag.
-      if (session) {
-        try { localStorage.removeItem(GUEST_KEY); } catch {/**/}
-        setIsGuest(false);
-      } else {
-        // Restore guest flag if set.
-        setIsGuest(localStorage.getItem(GUEST_KEY) === '1');
-      }
-      setLoading(false);
-    });
-
-    // Listen for auth state changes (login, logout, token refresh).
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSupabaseSession(session);
-      if (session) {
-        try { localStorage.removeItem(GUEST_KEY); } catch {/**/}
-        setIsGuest(false);
-      }
-    });
-
-    return () => subscription.unsubscribe();
+  /**
+   * Called by LandingPage after a successful real login.
+   * Returns the sessionRole so the caller can navigate.
+   */
+  const loginWithToken = useCallback((token, user) => {
+    const roleNames = (user?.roles || []).map((r) => r.name);
+    const sessionRole = roleNames.some((n) => ADMIN_ROLES.includes(n))
+      ? 'admin'
+      : 'student';
+    saveSession(token, user, sessionRole);
+    setSession({ token, sessionRole, user });
+    return sessionRole;
   }, []);
 
   /**
-   * Sign up with email + password.
-   * Supabase sends a confirmation email by default — you can disable that in
-   * the Supabase dashboard under Auth → Settings → "Enable email confirmations".
-   * Pass extra profile fields via `options.data` — stored in user_metadata.
+   * Guest entry — no token, session role is "guest".
+   * Clears any previous real session first.
    */
-  const signUp = useCallback(async ({ email, password, fullName, roll, program }) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          roll_number: roll,
-          program,
-          role: 'student', // default role; admin sets their own to 'admin' in dashboard
-        },
-      },
-    });
-    if (error) throw error;
-    return data;
-  }, []);
-
-  /**
-   * Sign in with email + password.
-   * Returns the session role so the caller can navigate.
-   */
-  const signIn = useCallback(async ({ email, password }) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    return getSessionRole(data.user);
-  }, []);
-
-  /** Guest — no Supabase account, limited portal access. */
   const loginAsGuest = useCallback(() => {
-    try { localStorage.setItem(GUEST_KEY, '1'); } catch {/**/}
-    setIsGuest(true);
+    clearSession();
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify({ sessionRole: 'guest', user: null }));
+    } catch {/* ignore */}
+    setSession({ token: null, sessionRole: 'guest', user: null });
   }, []);
 
-  /** Sign out from Supabase and clear guest flag. */
-  const logout = useCallback(async () => {
-    await supabase.auth.signOut();
-    try { localStorage.removeItem(GUEST_KEY); } catch {/**/}
-    setIsGuest(false);
+  const logout = useCallback(() => {
+    clearSession();
+    setSession(null);
+    apiClient.post('/auth/logout').catch(() => {});
   }, []);
 
-  const user = supabaseSession?.user ?? null;
-  const sessionRole = isGuest ? 'guest' : getSessionRole(user);
-  const isStudent = sessionRole === 'student';
-  const isAdmin = sessionRole === 'admin';
+  const isGuest = session?.sessionRole === 'guest';
+  const isStudent = session?.sessionRole === 'student';
+  const isAdmin = session?.sessionRole === 'admin';
   const isAuthenticated = isStudent || isAdmin;
-
-  // Expose the Supabase JWT so apiClient can attach it to backend requests.
-  const accessToken = supabaseSession?.access_token ?? null;
 
   return (
     <AuthContext.Provider
       value={{
-        loading,
-        user,
-        accessToken,
-        sessionRole,
+        session,
         isGuest,
         isStudent,
         isAdmin,
         isAuthenticated,
-        signUp,
-        signIn,
+        loginWithToken,
         loginAsGuest,
         logout,
       }}
@@ -149,5 +125,11 @@ export function useAuth() {
   return ctx;
 }
 
-/** No-op export kept so main.jsx import doesn't break — purge now happens inside AuthProvider. */
-export function purgeLegacyMockSnapshot() {}
+/**
+ * Call this once at app boot to wipe the old mock-data snapshot so it can
+ * never be mistaken for a real session.  Safe to call every time — it only
+ * removes the key; it does not touch the real auth keys.
+ */
+export function purgeLegacyMockSnapshot() {
+  try { localStorage.removeItem(MOCK_SNAPSHOT_KEY); } catch {/* ignore */}
+}
