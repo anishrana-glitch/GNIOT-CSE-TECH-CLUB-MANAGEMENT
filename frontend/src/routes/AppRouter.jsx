@@ -85,6 +85,9 @@ const AdminReports = lazy(() =>
     default: m.AdminReports,
   }))
 );
+const SharedGallery = lazy(() =>
+  import('../pages/SharedGallery').then((m) => ({
+    default: m.SharedGallery,
 const AdminNotifications = lazy(() =>
   import('../portals/admin/notifications/AdminNotifications').then((m) => ({
     default: m.AdminNotifications,
@@ -125,6 +128,7 @@ export function AppRouter() {
       <Suspense fallback={<RouteLoader />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/shared/gallery/:token" element={<SharedGallery />} />
 
           {/* Student Side (All 8 Required Features) */}
           <Route path="/student" element={<StudentPortalLayout />}>

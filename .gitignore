@@ -75,3 +75,8 @@ logs/
 *.swp
 *~
 .cache/
+
+# Media module runtime data
+backend/media.db
+backend/media.db-*
+backend/uploads/

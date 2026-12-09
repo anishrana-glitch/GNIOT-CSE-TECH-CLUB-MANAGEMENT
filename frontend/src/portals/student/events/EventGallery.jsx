@@ -1,20 +1,46 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendar, Camera, MapPin, Sparkles } from 'lucide-react';
 import { useClubData } from '../../../context/ClubDataContext';
 import { getAccentByKey } from '../../../utils/accentMap';
 import { GalleryArtwork } from '../../../components/common/GalleryArtwork';
 import { Modal } from '../../../components/common/Modal';
+import apiClient from '../../../services/apiClient';
 
 export function EventGallery() {
   const { gallery } = useClubData();
   const [filterCat, setFilterCat] = useState('All');
   const [activeAlbum, setActiveAlbum] = useState(null);
   const [frameIndex, setFrameIndex] = useState(0);
+  const [apiGalleries, setApiGalleries] = useState([]);
 
-  const categories = ['All', ...Array.from(new Set(gallery.map((g) => g.category)))];
+  useEffect(() => {
+    apiClient.get('/media/public/galleries')
+      .then((response) => setApiGalleries(response.data.galleries || []))
+      .catch(() => setApiGalleries([]));
+  }, []);
+
+  const apiOrigin = apiClient.defaults.baseURL.replace(/\/api\/v1\/?$/, '');
+  const liveGalleries = apiGalleries.map((item) => ({
+    code: `ARC-${item.id}`,
+    title: item.title,
+    date: item.event_date || 'Event archive',
+    venue: 'GNIOT CSE Tech Club',
+    category: item.media?.[0]?.category || 'Event Highlights',
+    accent: 'cyan',
+    photos: item.media?.filter((media) => media.media_type === 'image').length || 0,
+    summary: `${item.media?.length || 0} approved media items`,
+    frames: item.media?.map((media) => ({
+      label: media.original_name,
+      caption: media.caption || 'Approved event media',
+      url: `${apiOrigin}${media.url}`,
+      mediaType: media.media_type,
+    })) || [],
+  }));
+  const combinedGallery = [...liveGalleries, ...gallery];
+  const categories = ['All', ...Array.from(new Set(combinedGallery.map((g) => g.category)))];
 
   const items =
-    filterCat === 'All' ? gallery : gallery.filter((g) => g.category === filterCat);
+    filterCat === 'All' ? combinedGallery : combinedGallery.filter((g) => g.category === filterCat);
 
   const openAlbum = (album) => {
     setActiveAlbum(album);
@@ -130,11 +156,29 @@ export function EventGallery() {
       >
         {activeAlbum && (
           <div className="space-y-4">
-            <GalleryArtwork
-              accent={activeAlbum.accent}
-              variant={frameIndex}
-              height={210}
-            />
+            {activeAlbum.frames?.[frameIndex]?.url ? (
+              activeAlbum.frames[frameIndex].mediaType === 'video' ? (
+                <video
+                  src={activeAlbum.frames[frameIndex].url}
+                  controls
+                  className="w-full max-h-[420px] rounded-xl"
+                  style={{ background: 'var(--surface-alt)' }}
+                />
+              ) : (
+                <img
+                  src={activeAlbum.frames[frameIndex].url}
+                  alt={activeAlbum.frames[frameIndex].label}
+                  className="w-full max-h-[420px] object-contain rounded-xl"
+                  style={{ background: 'var(--surface-alt)' }}
+                />
+              )
+            ) : (
+              <GalleryArtwork
+                accent={activeAlbum.accent}
+                variant={frameIndex}
+                height={210}
+              />
+            )}
 
             {/* Interactive Frame Switcher */}
             {activeAlbum.frames?.length > 0 && (
