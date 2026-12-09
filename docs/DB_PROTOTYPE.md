@@ -4,7 +4,7 @@ This document compares the database represented by the club backend's SQLAlchemy
 
 These are model-level diagrams, not a live inspection of a deployed database. They do not prove which migrations have been applied or what data exists. The conceptual diagram is a proposal, not an approved migration target.
 
-The separate `backend/app/event_certificate/` application has its own MySQL tables and is not represented in this club-backend model diagram. Certificate data from that application is not planned for migration.
+The former standalone certificate application is no longer part of the repository. Its records, templates, uploaded designs, and sender accounts were not migrated. The current diagram includes the integrated certificate tables from the club model registry.
 
 ## Current backend model
 
@@ -94,14 +94,36 @@ erDiagram
     CERTIFICATE_TEMPLATES {
         int id PK
         int creator_user_id FK
+        int reviewed_by_user_id FK
         string version
+        string status
     }
     CERTIFICATES {
         int id PK
         int registration_id FK
         int event_id FK
         int user_id FK
+        string template_version
+        string private_pdf_object_key
+        string verification_code
+        string issue_state
+        string email_status
         int reissued_from FK
+    }
+    CERTIFICATE_MAIL_ACCOUNTS {
+        int id PK
+        string host
+        string username
+        string encrypted_password
+        string password_iv
+        string password_auth_tag
+    }
+    EVENT_CERTIFICATE_SETTINGS {
+        int id PK
+        int event_id FK
+        int certificate_template_id FK
+        int mail_account_id FK
+        string background_key
     }
     MEDIA_ALBUMS {
         int id PK
@@ -166,6 +188,10 @@ erDiagram
     USERS ||--o{ CERTIFICATES : receives
     CERTIFICATES o|--o{ CERTIFICATES : reissues
     USERS o|--o{ CERTIFICATE_TEMPLATES : creates
+    USERS o|--o{ CERTIFICATE_TEMPLATES : reviews
+    EVENTS ||--o| EVENT_CERTIFICATE_SETTINGS : configures
+    CERTIFICATE_TEMPLATES o|--o{ EVENT_CERTIFICATE_SETTINGS : selected_by
+    CERTIFICATE_MAIL_ACCOUNTS o|--o{ EVENT_CERTIFICATE_SETTINGS : selected_by
     EVENTS o|--o{ MEDIA_ALBUMS : groups
     MEDIA_ALBUMS ||--o{ MEDIA_FRAMES : contains
     USERS ||--o{ NOTIFICATIONS : receives
@@ -369,11 +395,11 @@ erDiagram
 | IDs and timestamps | Models use integer IDs and a shared timestamp mixin; field declarations use timezone-aware datetimes where defined. | Recommends unsigned `BIGINT` IDs and UTC `DATETIME(6)` timestamps. |
 | Student registration | Contains both `registrations` (linked to `student_profiles`) and `event_registrations` (linked to `users`). | Defines one `event_registrations` model linked to the user. |
 | Attendance | Has event attendance sessions and records; sessions contain `qr_code_data`. Records are unique per session and student. | Adds hashed, expiring/revocable QR-token records and append-only correction history. |
-| Certificates | Includes templates and certificates, but certificates store a `template_version` string rather than a template foreign key. | Relates certificates to a template and represents the template version in the certificate model. |
+| Certificates | Includes template submission/review fields, event-specific settings, and encrypted SMTP account fields. Certificates store a `template_version` string rather than a template foreign key, plus PDF key, verification, issue, and email state. | Relates certificates to a template and represents the template version in the certificate model; the conceptual model does not yet settle the integrated mail/settings tables. |
 | Media | Models albums with ordered `media_frames`. | Models reusable `media_assets` and a join table `media_album_items`. |
 | Notifications | Stores user notifications with a polymorphic related-entity type and ID; the manual notification demo stores one row per recipient and does not create announcement records. | Adds optional per-channel delivery records, which remain deferred until a non-in-app channel is approved. |
 | Other planned tables | No import-batch or system-settings model is registered. | Proposes optional `student_import_batches` and `system_settings`. |
 | Prototype-only detail | Has fields such as `college_id`, `roll_no`, `seat`, and notification `action_url`; certificate reissues link to a prior certificate. | Keeps profile fields subject to policy approval and does not specify those implementation details in the diagrammed relationships. |
-| Certificate applications | The club backend has its own certificate models and API. The standalone Campus Certificate Desk has a separate schema and remains outside this model registry. | The approved integration will reuse club events, registrations, attendance, and shared authentication while retaining template review and SMTP delivery. Existing standalone certificate data, templates, uploaded designs, and sender accounts will not be migrated. |
+| Certificate integration | The root frontend and API use club registrations and attendance and include template review and SMTP delivery. Most certificate management actions currently require `super_admin`; the approved template-only permission is not implemented. | The conceptual model remains a requirements reference and needs a reviewed design for event-specific settings and encrypted SMTP account storage. No standalone records, templates, uploaded designs, or sender accounts were migrated. |
 
-The backend is therefore a partial implementation with some additional transitional and implementation-specific structures; it is not a direct realization of every planned entity. In particular, reconcile the two registration tables and decide on the attendance, certificate-template, media, and notification differences before treating the conceptual model as the migration target.
+The backend is therefore a partial implementation with some additional transitional and implementation-specific structures; it is not a direct realization of every planned entity. In particular, reconcile the two registration tables and decide on the attendance, certificate-template/settings, media, and notification differences before treating the conceptual model as the migration target.

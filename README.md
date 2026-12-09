@@ -33,7 +33,7 @@ These access levels describe the product direction. Features that are not yet pr
 - Registration management and administrative reporting
 - PWA installation (P1)
 - Attendance and QR-based attendance (P1; attendance design is not yet finalized)
-- Certificate workflows: a standalone system and partial club API exist, but the approved website integration is not implemented yet
+- Certificate workflows: integrated FastAPI APIs and API-connected student/admin pages; old standalone certificate data was not migrated
 - Background jobs (P2 proposal; Redis and Celery are not configured)
 
 ## Technology Stack
@@ -66,8 +66,8 @@ These access levels describe the product direction. Features that are not yet pr
 ### Data and infrastructure
 
 - MySQL 8
-- Docker Compose + MySQL 8 is the approved team development standard; the root Compose configuration is not yet present
-- SQLite is reserved for isolated tests; the legacy media API and standalone certificate app have separate database configurations
+- Docker Compose provides the root project's local MySQL 8 development database; the frontend and API still run on the host
+- SQLite is reserved for isolated tests; the legacy media API still has a separate SQLite prototype
 - Redis and Celery are proposed for Phase 2 background jobs
 - Pytest is used for backend tests; Vitest is the agreed frontend test tool but is not configured in the frontend package yet
 
@@ -79,8 +79,8 @@ Additional frameworks should not be introduced without project approval.
 backend/                  Python, FastAPI, SQLAlchemy, Alembic, and Pydantic
   app/
     api/v1/               FastAPI API modules
+    certificates/         Integrated certificate services and PDF/email workflows
     main.py               FastAPI application entry point
-    event_certificate/    Separate legacy certificate application; not integrated into the root website
   requirements.txt        Runtime dependencies only
   requirements-dev.txt    Development AND runtime dependencies
 frontend/                 React and Vite application
@@ -94,7 +94,7 @@ docs/                     Current architecture, database, API, decision, and onb
   ISSUE_TEMPLATE/
 ```
 
-The standalone certificate application has its own frontend, Python API, database configuration, and Docker Compose file. Its Compose file does not configure the root club website.
+The former standalone certificate application was integrated into the root frontend and FastAPI backend. Its separate data was not migrated.
 
 ## Development Setup
 
@@ -107,7 +107,7 @@ Prerequisites:
 - GNU Make if using the root Makefile
 - An existing Node.js package-lock file for reproducible frontend installs
 
-The team approved Docker Compose with MySQL 8 as the database-backed development standard, but this repository does not yet contain a root Compose configuration. A reproducible Compose-based full-stack setup is still pending. Do not use an arbitrary host database for shared development.
+The team uses Docker Compose with MySQL 8 for the root API's database. Compose runs MySQL only; developers run Vite and FastAPI on the host. Follow the step-by-step [Local Development Setup](docs/DEVELOPMENT_SETUP.md). Do not use an arbitrary host database for shared development.
 
 ## Dependency Management
 
@@ -217,10 +217,10 @@ No root or backend `.env.example` file is currently present. The club API requir
 
 The repository contains a React/Vite frontend and a FastAPI application with mounted, versioned routes for authentication, events, students, registrations, certificates, attendance, profiles, gallery, and notifications. SQLAlchemy models and Alembic migrations exist, but the API's presence does not mean every module is complete or used by the frontend:
 
-- The frontend's shared club data, event and certificate screens currently use seeded data and `localStorage`; notifications is connected to the API.
-- The root certificate API is partial. A separate Next.js/Python application remains under `backend/app/event_certificate/`, with its own authentication, database, and certificate workflows. Website integration is an approved direction but is not present in this checkout; standalone data will not be migrated.
+- The frontend's shared club data, event, registration, and attendance screens still use seeded data and `localStorage`; notifications and certificates are connected to the API.
+- Certificate issuance, event settings, approved-template review, private PDF downloads, public verification, SMTP account setup, and email retry routes are integrated with the root app. No standalone certificate records, templates, uploaded designs, or sender accounts were migrated.
 - The legacy media API uses a separate SQLite database and demo headers, while `/api/v1/gallery` is a separate SQLAlchemy route.
-- Docker Compose + MySQL 8 is the approved team development standard, but root Compose configuration is pending. SQLite is for isolated tests only.
+- The root Compose file starts MySQL 8 with a Docker-managed named volume. Each developer has separate runtime data; migrations synchronize schema, not records. SQLite is reserved for isolated tests, except for the explicitly documented legacy media prototype.
 
 Run the API server and Vite frontend as separate processes. Database-backed API use additionally requires the configured database and applied Alembic migrations; the health endpoint alone does not establish that the database is ready.
 

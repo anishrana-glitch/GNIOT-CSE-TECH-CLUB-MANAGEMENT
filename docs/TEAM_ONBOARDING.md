@@ -173,9 +173,9 @@ Frontend dependencies are managed independently with npm; `package.json` declare
 
 From the repository root, use GNU Make for `make help`, `make install`, `make dev-frontend`, `make dev-backend`, `make test`, and `make build`. Run development servers in separate terminals. Windows, Linux, and macOS developers should not commit generated virtual environments or node modules.
 
-`make dev-backend` starts only the FastAPI process; it does not start a database or apply migrations. The backend requires `DATABASE_URL` and `SECRET_KEY`, and Alembic migrations must be applied before database-backed workflows are used. Docker Compose with MySQL 8 is the approved team development standard, but the root Compose configuration is still pending. SQLite is for isolated tests only; the standalone certificate app's Compose file is not the club website setup.
+The [Local Development Setup](./DEVELOPMENT_SETUP.md) guide has the complete first-time and daily workflow. `make db-up` starts the root MySQL 8 service with a Docker-managed named volume. `make dev-backend` starts only FastAPI, and neither target runs migrations automatically. Apply them with `make db-migrate` before using database-backed workflows. Each developer's database rows remain local; commits carry schema migrations and code, not runtime database data. SQLite is for isolated tests, except for the documented legacy media prototype.
 
-The root frontend's shared club data and most event, registration, and certificate screens currently use seeded data and `localStorage`. Notifications is API-connected. The root FastAPI app has versioned routers and SQLAlchemy/Alembic support, but each module still needs end-to-end implementation and verification.
+The root frontend's shared club data and most event, registration, and profile screens still use seeded data and `localStorage`. Notifications and certificates are API-connected. The root FastAPI app has versioned routers and SQLAlchemy/Alembic support, but each module still needs end-to-end implementation and verification.
 
 ## MVP Scope
 
@@ -191,7 +191,7 @@ The root frontend's shared club data and most event, registration, and certifica
 - Student event registration
 - Event timelines
 - Registration management
-- Integrated certificate workflows: the standalone Campus Certificate Desk exists, but website integration with shared authentication and club event/registration/attendance data is approved and pending
+- Integrated certificate workflows: student/admin portals and API are connected to club registration and attendance data, with template review and SMTP delivery. Certificate admin actions currently require `super_admin`; a template-only permission remains pending. Standalone certificate data was not migrated.
 
 ### P1 - Additional planned features
 

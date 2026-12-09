@@ -13,47 +13,11 @@ This document describes the implemented in-app notification API, the shared back
 
 ## Run locally
 
-The approved team database standard is Docker Compose with MySQL 8; SQLite is reserved for isolated tests. The root repository does not yet include a Compose configuration, so a reproducible local database setup under the approved standard is pending. The separate Compose file under `backend/app/event_certificate/` belongs to the standalone certificate application and must not be used as the club API database.
+Use the [Local Development Setup](./DEVELOPMENT_SETUP.md) guide for the complete Docker Compose MySQL 8, environment, migration, bootstrap, and host-run frontend/API instructions. The root Compose service runs only MySQL; it does not containerize the Vite frontend or FastAPI process. SQLite is reserved for isolated tests except for the documented legacy media prototype.
 
-After the root Compose configuration is added and MySQL is available, the club API setup is:
+After completing setup, open the Vite URL (normally `http://localhost:5173`), sign in with the super-admin account, and open **Admin Console → Notifications**. Preview the audience before sending. Selecting **Super admin account** sends a notification to the signed-in admin, which can be seen in the header notification bell. The bell refreshes after a same-session send and polls for new notifications while signed in.
 
-1. From `backend/`, create/activate `.venv` and install the required packages:
-
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   python -m pip install -r requirements.txt -r requirements-dev.txt
-   ```
-
-2. Set `DATABASE_URL` to the MySQL 8 service provided by the root Compose configuration and configure a private `SECRET_KEY` of at least 32 characters. Keep both out of source control. The repository currently has no root/backend `.env.example`.
-
-3. From `backend/`, apply migrations and bootstrap the first super-admin:
-
-   ```powershell
-   python -m alembic upgrade head
-   python -m app.bootstrap_super_admin
-   ```
-
-   The bootstrap command asks for the first super-admin email and prompts for a password without displaying it. The password must be 16-72 UTF-8 bytes. If the email already belongs to an active account, the script requires confirmation before granting super-admin access.
-
-4. Start the FastAPI server from `backend/`:
-
-   ```powershell
-   python -m uvicorn app.main:app --reload
-   ```
-
-   The API base URL is `http://127.0.0.1:8000/api/v1`. Interactive API documentation is at `http://127.0.0.1:8000/docs`.
-
-5. In another terminal, start the frontend from `frontend/`:
-
-   ```powershell
-   npm.cmd ci
-   npm.cmd run dev
-   ```
-
-   Open the Vite URL (normally `http://localhost:5173`), sign in with the super-admin account, and open **Admin Console → Notifications**. Preview the audience before sending. Selecting **Super admin account** sends a notification to the signed-in admin, which can be seen in the header notification bell. The bell refreshes after a same-session send and polls for new notifications while signed in.
-
-Until the root Compose setup exists, the database-backed local run is not reproducible from this repository according to the approved team standard. The backend permits the default Vite origin `http://localhost:5173`; if Vite starts on a different port, update the CORS allowlist in `backend/app/main.py`.
+The backend permits the default Vite origin `http://localhost:5173`; if Vite starts on a different port, update the CORS allowlist in `backend/app/main.py`.
 
 ## Authentication
 

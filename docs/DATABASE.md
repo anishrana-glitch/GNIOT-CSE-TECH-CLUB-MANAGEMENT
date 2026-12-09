@@ -2,7 +2,7 @@
 
 **Status:** Requirements-based conceptual target, not a current implementation snapshot or authoritative migration target. The registered SQLAlchemy models and migration history are summarized separately in [DB_PROTOTYPE.md](./DB_PROTOTYPE.md). This document captures desired domain concepts; it does not mean every entity, relationship, or rule here has been approved or implemented.
 
-The team approved Docker Compose with MySQL 8 as the standard database-backed development environment, with SQLite reserved for isolated tests. The root Compose configuration is still pending. The separate certificate application has its own schema and uploaded assets; its existing data, templates, and sender accounts will not be migrated as part of the approved integration.
+The team uses the root Docker Compose MySQL 8 service for database-backed development, with SQLite reserved for isolated tests except for the documented legacy media prototype. Certificate workflows are integrated into the root application; the former standalone application's records, templates, uploaded designs, and sender accounts were not migrated. See [DB_PROTOTYPE.md](./DB_PROTOTYPE.md) for the current model, including certificate integration tables.
 
 ## Database Conventions
 
@@ -13,7 +13,7 @@ The team approved Docker Compose with MySQL 8 as the standard database-backed de
 - Use explicit status columns with application-validated transitions. Avoid MySQL `ENUM` when statuses are likely to evolve without coordinated migrations; a small lookup table or validated string may be more maintainable.
 - Store money only if a future feature requires it; no payment model is implied.
 - Store media/PDF bytes outside MySQL. Store private object keys and metadata in MySQL.
-- Never store plaintext passwords, raw session/refresh tokens, QR secrets, or credentials.
+- Never store plaintext passwords, raw session/refresh tokens, or QR secrets. If SMTP credentials are stored for the certificate feature, store passwords only as authenticated ciphertext and keep the encryption key outside the database.
 - Use migrations as the only supported way to change deployed schemas.
 
 ## Entity Groups
@@ -72,6 +72,8 @@ Use unique constraints and transaction logic to prevent duplicate check-in even 
 
 Index certificate lookup by `(user_id, status)` and unique verification code. Public verification must use the opaque code and return minimal details, not expose internal user IDs or student identifiers. Keep historical/revoked issues traceable.
 
+**Current implementation note:** the integrated application also has `event_certificate_settings` for per-event appearance/template/mail configuration and `certificate_mail_accounts` for encrypted SMTP credentials. The conceptual target does not yet settle the long-term schema, key management, or retention policy for these implementation-specific tables; review them before treating them as the final design.
+
 ### Photography and media
 
 | Table | Purpose and important fields |
@@ -106,7 +108,7 @@ Prefer authenticated submitters initially. If anonymous submissions are approved
 | Table | Purpose and important fields |
 | --- | --- |
 | `audit_logs` | Actor, action key, target type/ID, timestamp, request/correlation ID, and carefully minimized before/after metadata. Do not capture passwords, tokens, or unnecessary personal data. |
-| `system_settings` | Optional non-secret configuration only, with key, typed value, updater, and timestamp. Store secrets outside the database. |
+| `system_settings` | Optional non-secret configuration only, with key, typed value, updater, and timestamp. Store secrets outside the database; the encrypted SMTP password fields described above are a feature-specific exception, with their key held outside MySQL. |
 
 Audit logs should cover role/verification changes, event publish/cancel, registration decisions, attendance corrections, certificate issue/revoke, media moderation, exports, and security-sensitive settings.
 
@@ -146,15 +148,15 @@ erDiagram
 
 ## Docker and Operations
 
-- Use Docker Compose with MySQL 8 for team development; this is approved project direction, but root Compose configuration has not yet been added.
+- Use the root Docker Compose MySQL 8 service for team development. It stores data in a Docker-managed named volume outside the repository.
 - Keep SQLite to isolated tests; do not treat the tracked `backend/dev.db` or legacy media SQLite database as the team development database.
 - Run MySQL as a separate service/container with a named persistent volume; never rely on the writable container layer for database persistence.
 - Keep application and migration credentials least-privileged and separate from administrative credentials.
 - Apply schema migrations as a controlled deployment step; do not have every API replica independently create or mutate schema at startup.
 - Back up the database and separately back up file/object storage; test restore procedures.
 - Keep database ports private in deployed environments. Local developer exposure is a separate configuration decision.
-- Root Compose configuration, production topology, backup schedule, and file-storage provider are not yet established.
+- Production topology, backup schedule, and file-storage provider are not yet established. The root development Compose service runs MySQL only; it does not containerize the API or frontend.
 
 ## Not Yet in the Initial Model
 
-No payment/fee records, face templates, geolocation history, external SSO integration, or Redis/Celery task tables are proposed for the MVP schema. The conceptual model does not yet include storage for SMTP sender accounts; the approved certificate workflow requires a fresh, reviewed design for those credentials, without migrating standalone accounts. Add any additional data structures only after product, security, and operational approval.
+No payment/fee records, face templates, geolocation history, external SSO integration, or Redis/Celery task tables are proposed for the MVP schema. The conceptual model still needs a reviewed decision on the integrated certificate settings and encrypted SMTP sender-account tables; the current implementation is not by itself a final schema approval. Add other data structures only after product, security, and operational approval.

@@ -1,6 +1,6 @@
 """SQLAlchemy database connection and session management.
 
-Database: MySQL 8 via PyMySQL (production) or SQLite (development).
+Database: MySQL 8 via PyMySQL for database-backed development, or SQLite for isolated tests.
 Set ``DATABASE_URL`` in the process environment or an ignored local ``.env``
 before running the app or Alembic migrations.
 """

@@ -1,8 +1,8 @@
 # Application Architecture
 
-**Status:** Target architecture with a partial implementation. The repository has a real FastAPI application with versioned routers, SQLAlchemy models, Alembic migrations, and authentication. The React frontend is only partly connected: notifications uses the club API, while many event, registration, attendance, profile, and certificate screens still use seeded/local data. A mounted API route or model is not evidence that a workflow is complete.
+**Status:** Target architecture with a partial implementation. The repository has a real FastAPI application with versioned routers, SQLAlchemy models, Alembic migrations, and authentication. Notifications and certificate frontend flows use the club API; many event, registration, attendance, and profile screens still use seeded/local data. A mounted API route or model is not evidence that every workflow is complete.
 
-The certificate area is split: a partial root `/api/v1/certificates` API exists, while `backend/app/event_certificate/` remains a separate Next.js/Python application with its own authentication, database, and certificate workflows. Integrating the certificate workflows into the club frontend and shared access model is approved, but is not implemented in this checkout.
+Certificate management is integrated into the root API and React portals. It reuses club registrations and attendance, supports template submissions/review and SMTP delivery, and uses the root authentication system. Existing data from the former standalone certificate application was not migrated.
 
 ## Goals
 
@@ -42,7 +42,7 @@ The diagram is a target design, not a deployment that exists today. Redis and Ce
 
 The React application presents public pages, the student portal, and staff/admin screens. It collects input, displays server state, and provides navigation. It may hide unavailable actions for usability, but the backend must independently authenticate and authorize every protected operation.
 
-Current code includes public, student, and admin route groups in `frontend/src/routes/AppRouter.jsx`, plus shared theme, toast, and club-data contexts. Treat these as UI scaffolding until each screen is connected to an agreed API and verified access policy.
+Current code includes public, student, and admin route groups in `frontend/src/routes/AppRouter.jsx`, plus shared theme, toast, and club-data contexts. Notifications and certificate flows are connected to the API; treat the remaining seed/localStorage-backed screens as UI scaffolding until each is connected to an agreed API and verified access policy.
 
 ### Backend API
 
@@ -68,9 +68,9 @@ Store references, ownership, MIME type, size, checksums, and lifecycle state in 
 
 ### Deployment boundary
 
-The approved team development direction is Docker Compose with MySQL 8. The root repository does not yet contain that Compose configuration, so the standard database-backed setup is not currently reproducible from the repo. The intended containerized deployment shape is a frontend web container, FastAPI container, and MySQL 8 container with persistent database storage. The standalone certificate application's Compose file is not the root website setup. Secrets belong in deployment environment/secret management, never in images or committed files. Redis/Celery may be evaluated for Phase 2.
+The root `compose.yaml` starts MySQL 8 only; developers run Vite and FastAPI on the host. A Docker-managed named volume stores the local MySQL data outside the repository. Each developer has a separate local volume, so Git pulls share migrations/code but not runtime records. Uploaded certificate PDFs and template files are stored separately under ignored local storage and are not included in the MySQL volume. Secrets belong in deployment environment/secret management, never in images or committed files. Redis/Celery may be evaluated for Phase 2.
 
-The club API requires `DATABASE_URL`; authentication also requires `SECRET_KEY`. Alembic migrations must be applied before database-backed API workflows are used. `GET /api/v1/health` is a static liveness response and does not check the database. Importing `backend/app/main.py` also initializes the separate SQLite database used by legacy media routes.
+The club API requires `DATABASE_URL`; authentication also requires `SECRET_KEY`. Certificate SMTP passwords are encrypted with `CERTIFICATE_MAIL_ENCRYPTION_KEY`, or `SECRET_KEY` when the former is unset. Preserve the selected encryption key: changing it without re-encrypting stored SMTP accounts makes those credentials unreadable. Alembic migrations must be applied before database-backed API workflows are used. `GET /api/v1/health` is a static liveness response and does not check the database. Importing `backend/app/main.py` also initializes the separate SQLite database used by legacy media routes.
 
 ## Main Request Flow
 
