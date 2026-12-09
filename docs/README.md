@@ -10,6 +10,10 @@ This directory is the home for project documentation. The architecture pages bel
 4. [Conceptual MySQL model](./DATABASE.md) - entities, relationships, invariants, and operational guidance.
 5. [Open decisions](./DECISIONS.md) - recommendations that need approval before they become implementation contracts.
 
+## Implemented API Guides
+
+- [Notifications API](./NOTIFICATIONS_API.md) - current endpoints, audiences, shared backend service, and local setup/run instructions.
+
 ## Team and Development
 
 - [Team onboarding](./TEAM_ONBOARDING.md) - internal responsibilities, workstream hierarchy, Git workflow, and MVP scope.
