@@ -85,6 +85,11 @@ const AdminReports = lazy(() =>
     default: m.AdminReports,
   }))
 );
+const AdminNotifications = lazy(() =>
+  import('../portals/admin/notifications/AdminNotifications').then((m) => ({
+    default: m.AdminNotifications,
+  }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -147,6 +152,7 @@ export function AppRouter() {
             <Route path="certificates" element={<AdminCertificates />} />
             <Route path="gallery" element={<AdminGallery />} />
             <Route path="reports" element={<AdminReports />} />
+            <Route path="notifications" element={<AdminNotifications />} />
           </Route>
 
           {/* Fallback */}

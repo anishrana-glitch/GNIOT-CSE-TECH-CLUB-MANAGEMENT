@@ -7,6 +7,7 @@ import {
   Award,
   Images,
   BarChart3,
+  BellRing,
   Menu,
 } from 'lucide-react';
 import { PortalShell } from '../../components/layout/PortalShell';
@@ -32,6 +33,12 @@ const ADMIN_NAV_GROUPS = [
       { to: '/admin/certificates', label: 'Certificates Studio', icon: Award },
       { to: '/admin/gallery', label: 'Gallery Manager', icon: Images },
       { to: '/admin/reports', label: 'Analytics & Reports', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'COMMUNICATIONS',
+    items: [
+      { to: '/admin/notifications', label: 'Notifications', icon: BellRing },
     ],
   },
 ];

@@ -3,6 +3,7 @@ is fully registered (needed by Alembic autogenerate).
 """
 
 from app.models.attendance import AttendanceRecord, AttendanceSession  # noqa: F401
+from app.models.announcement import Announcement  # noqa: F401
 from app.models.audit import AuditLog  # noqa: F401
 from app.models.certificate import Certificate  # noqa: F401
 from app.models.certificate_template import CertificateTemplate  # noqa: F401
@@ -26,6 +27,7 @@ from app.models.user_session import UserSession  # noqa: F401
 __all__ = [
     "AttendanceRecord",
     "AttendanceSession",
+    "Announcement",
     "AuditLog",
     "Certificate",
     "CertificateTemplate",
