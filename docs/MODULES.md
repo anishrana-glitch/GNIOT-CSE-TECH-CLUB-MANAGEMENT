@@ -7,8 +7,8 @@
 | Area | Current repository state |
 | --- | --- |
 | Backend API | FastAPI mounts versioned routes for authentication, events, students, registrations, certificates, attendance, profiles, gallery, and notifications. SQLAlchemy models and Alembic migrations exist. |
-| Frontend | Shared event, registration, profile, and certificate screens use seeded data and `localStorage`; the notifications experience is connected to its API. |
-| Certificates | A partial club certificate API exists. The fuller Campus Certificate Desk remains a separate Next.js/Python application under `backend/app/event_certificate/`, with independent authentication and data. Its integration into the club frontend/shared access model is approved but not implemented here. |
+| Frontend | Shared event, registration, and profile screens still use seeded data and `localStorage`; notifications and certificate screens use the club API. |
+| Certificates | Integrated root React student/admin screens and FastAPI routes use club registration and attendance data, with template submission/review and SMTP workflows. The former standalone data was not migrated. |
 | Media | Legacy `/api/v1/media` routes use a separate SQLite database and demo role headers; `/api/v1/gallery` is a separate SQLAlchemy-backed route. |
 | Database development | Docker Compose + MySQL 8 is the approved team standard, but the root Compose configuration is not present yet. |
 
@@ -73,9 +73,9 @@ Authorized staff can search/filter student accounts, view permitted profile fiel
 
 **Owns:** template versioning, eligibility selection, PDF generation, issuance, download authorization, public verification, reissue, and revocation.
 
-**Approved integration direction:** use club events, registrations, attendance, and shared authentication; retain template submissions/reviews and SMTP delivery. Admin 2 becomes a centrally managed template-only permission. Start with fresh integrated data; do not migrate standalone records, templates, uploaded designs, or sender accounts.
+**Approved integration direction:** use club events, registrations, attendance, and shared authentication; retain template submissions/reviews and SMTP delivery. Admin 2 is intended to be a centrally managed template-only permission. Start with fresh integrated data; do not migrate standalone records, templates, uploaded designs, or sender accounts.
 
-**Current state:** the root API and models cover only part of the certificate behavior. The full standalone workflows and their separate auth/database remain under `backend/app/event_certificate/`; the root frontend certificate screens are still mock/localStorage based. Do not treat the standalone app as integrated.
+**Current state:** the API and portal workflows are integrated. Certificate management endpoints currently require the root `super_admin` role, including template submission and review; the approved, narrower template-only permission is not implemented yet. Student certificate listing/download is scoped to the signed-in user, and public verification uses an opaque code. Certificate files are stored outside MySQL.
 
 **Target behavior:** one active certificate per eligible event registration unless an authorized reissue supersedes it; each public verification code is unpredictable and opaque. Public verification discloses only minimum validity information. Generated file bytes are stored outside MySQL.
 

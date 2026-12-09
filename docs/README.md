@@ -13,11 +13,12 @@ This directory is the home for project documentation. Some pages describe target
 ## API and implementation guides
 
 - [Notifications API](./NOTIFICATIONS_API.md) - current endpoints, audiences, shared backend service, and local setup/run instructions.
-- [Certificate systems and integration status](./CERTIFICATES_API.md) - distinguishes the partial club API from the separate legacy certificate app and records the approved integration direction.
+- [Certificate workflows and API](./CERTIFICATES_API.md) - documents the integrated root API, current role checks, SMTP setup, and the remaining template-only permission gap.
 
 ## Team and Development
 
 - [Team onboarding](./TEAM_ONBOARDING.md) - internal responsibilities, workstream hierarchy, Git workflow, and MVP scope.
+- [Local development setup](./DEVELOPMENT_SETUP.md) - per-developer MySQL setup, migrations, bootstrap, host-run app services, and local data behavior.
 - Frontend and backend dependency management is documented in the root [README](../README.md) and [contribution guide](../CONTRIBUTING.md).
 - The root `Makefile` provides common setup, development, test, and build targets; run `make help`.
 
