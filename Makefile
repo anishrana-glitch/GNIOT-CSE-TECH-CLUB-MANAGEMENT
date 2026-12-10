@@ -44,7 +44,7 @@ dev-frontend:
 	cd frontend && npm run dev
 
 dev-backend:
-	$(VENV_PYTHON) -m uvicorn app.main:app --reload --app-dir backend
+	$(if $(wildcard $(VENV_PYTHON)),$(VENV_PYTHON),$(PYTHON)) -m uvicorn app.main:app --reload --app-dir backend
 
 test:
 	cd frontend && npm run lint
