@@ -274,6 +274,14 @@ export function EventsOrbit({ onInspect }) {
   );
 }
 
+/* ============================================================== Members */
+export function MembersSlider({ onOpenMember }) {
+  const trackRef = useRef(null);
+  const [filter, setFilter] = useState('all');
+  const [nav, setNav] = useState({ prev: true, next: false, noOverflow: false });
+
+  const update = useCallback(() => {
+    const t = trackRef.current;
     if (!t) return;
     const max = t.scrollWidth - t.clientWidth;
     setNav({ prev: t.scrollLeft <= 2, next: t.scrollLeft >= max - 2, noOverflow: max <= 2 });
