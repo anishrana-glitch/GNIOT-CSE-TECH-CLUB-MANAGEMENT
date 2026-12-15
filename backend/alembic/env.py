@@ -17,7 +17,7 @@ load_dotenv()
 
 # Import all models so Base.metadata is fully populated for autogenerate
 from app.database import Base  # noqa: E402
-import app.models  # noqa: E402, F401  (imports all 29 domain models via app/models/__init__.py)
+import app.models  # noqa: E402, F401  (imports all domain models via app/models/__init__.py)
 
 config = context.config
 

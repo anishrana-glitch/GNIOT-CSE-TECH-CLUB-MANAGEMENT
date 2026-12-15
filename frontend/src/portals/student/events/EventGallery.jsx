@@ -1,22 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Camera, MapPin, Sparkles } from 'lucide-react';
-import { useClubData } from '../../../context/ClubDataContext';
 import { getAccentByKey } from '../../../utils/accentMap';
 import { GalleryArtwork } from '../../../components/common/GalleryArtwork';
 import { Modal } from '../../../components/common/Modal';
 import apiClient from '../../../services/apiClient';
 
 export function EventGallery() {
-  const { gallery } = useClubData();
   const [filterCat, setFilterCat] = useState('All');
   const [activeAlbum, setActiveAlbum] = useState(null);
   const [frameIndex, setFrameIndex] = useState(0);
   const [apiGalleries, setApiGalleries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
     apiClient.get('/media/public/galleries')
-      .then((response) => setApiGalleries(response.data.galleries || []))
-      .catch(() => setApiGalleries([]));
+      .then((response) => {
+        if (active) setApiGalleries(response.data.galleries || []);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.response?.data?.detail || 'Could not load event galleries.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const apiOrigin = apiClient.defaults.baseURL.replace(/\/api\/v1\/?$/, '');
@@ -36,11 +49,10 @@ export function EventGallery() {
       mediaType: media.media_type,
     })) || [],
   }));
-  const combinedGallery = [...liveGalleries, ...gallery];
-  const categories = ['All', ...Array.from(new Set(combinedGallery.map((g) => g.category)))];
+  const categories = ['All', ...Array.from(new Set(liveGalleries.map((g) => g.category)))];
 
   const items =
-    filterCat === 'All' ? combinedGallery : combinedGallery.filter((g) => g.category === filterCat);
+    filterCat === 'All' ? liveGalleries : liveGalleries.filter((g) => g.category === filterCat);
 
   const openAlbum = (album) => {
     setActiveAlbum(album);
@@ -92,6 +104,18 @@ export function EventGallery() {
       </div>
 
       {/* Gallery Grid */}
+      {error && (
+        <p role="alert" className="text-sm" style={{ color: 'var(--danger)' }}>{error}</p>
+      )}
+      {loading ? (
+        <div className="vibrant-card p-10 text-center text-sm" style={{ color: 'var(--text-mute)' }}>
+          Loading published galleries…
+        </div>
+      ) : items.length === 0 ? (
+        <div className="vibrant-card p-10 text-center text-sm" style={{ color: 'var(--text-mute)' }}>
+          No public event galleries have been published yet.
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {items.map((item, idx) => {
           const token = getAccentByKey(item.accent);
@@ -145,6 +169,7 @@ export function EventGallery() {
           );
         })}
       </div>
+      )}
 
       {/* Lightbox Modal */}
       <Modal

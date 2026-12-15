@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.auth import get_current_user, get_current_user_optional, require_role
+from app.auth import get_current_user_optional, require_role
 from app.database import get_db
 from app.models.event import Event
 from app.models.event_registration import EventRegistration
@@ -32,12 +32,23 @@ router = APIRouter(tags=["events"])
 
 def _build_event_response(event: Event, current_user_id: Optional[int] = None) -> EventResponse:
     """Build event response with computed fields."""
-    registered_count = len(event.registrations)
+    registered_count = sum(
+        registration.status in {"registered", "approved"}
+        for registration in event.registrations
+    )
 
     is_registered = False
     registration_status = None
     if current_user_id:
-        reg = next((r for r in event.registrations if r.student_user_id == current_user_id), None)
+        reg = next(
+            (
+                r
+                for r in event.registrations
+                if r.student_user_id == current_user_id
+                and r.status in {"registered", "approved", "pending", "waitlisted"}
+            ),
+            None,
+        )
         if reg:
             is_registered = True
             registration_status = reg.status
@@ -263,7 +274,7 @@ def delete_event(
 @router.post("/{event_id}/register", response_model=RegistrationToggleResponse)
 def register_for_event(
     event_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Register current user for an event."""
@@ -283,7 +294,7 @@ def register_for_event(
         )
         .first()
     )
-    if existing:
+    if existing and existing.status in {"registered", "approved", "pending", "waitlisted"}:
         # Cancel registration
         existing.status = "cancelled"
         existing.cancelled_at = datetime.utcnow()
@@ -304,6 +315,17 @@ def register_for_event(
         if current_count >= event.capacity:
             if event.waitlist_enabled:
                 # Add to waitlist
+                if existing:
+                    existing.status = "waitlisted"
+                    existing.cancelled_at = None
+                    existing.waitlist_position = current_count - event.capacity + 1
+                    db.commit()
+                    return RegistrationToggleResponse(
+                        registered=True,
+                        message=f"Added to waitlist (position {existing.waitlist_position})",
+                        registration_id=existing.id,
+                        status=existing.status,
+                    )
                 waitlist_pos = current_count - event.capacity + 1
                 registration = EventRegistration(
                     event_id=event_id,
@@ -322,6 +344,19 @@ def register_for_event(
                 )
             else:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Event is full")
+
+    if existing:
+        existing.status = "pending" if event.approval_required else "registered"
+        existing.cancelled_at = None
+        existing.waitlist_position = None
+        existing.registered_at = datetime.utcnow()
+        db.commit()
+        return RegistrationToggleResponse(
+            registered=True,
+            message="Registration restored",
+            registration_id=existing.id,
+            status=existing.status,
+        )
 
     # Create registration
     registration = EventRegistration(
@@ -353,7 +388,7 @@ def register_for_event(
 @router.delete("/{event_id}/register", response_model=RegistrationToggleResponse)
 def cancel_registration(
     event_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Cancel current user's registration for an event."""
@@ -540,7 +575,7 @@ def get_my_registrations(
     status_filter: Optional[str] = Query(None, alias="status"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Get current user's event registrations."""

@@ -20,7 +20,18 @@ erDiagram
         int user_id PK, FK
         string student_identifier
         string college_id
+        string gniot_email UK
+        datetime gniot_email_verified_at
         string full_name
+    }
+    GNIOT_EMAIL_VERIFICATIONS {
+        string id PK
+        int user_id FK
+        string email
+        string code_hash
+        datetime expires_at
+        int attempt_count
+        datetime consumed_at
     }
     STUDENT_VERIFICATIONS {
         int id PK
@@ -159,6 +170,7 @@ erDiagram
     }
 
     USERS ||--o| STUDENT_PROFILES : has
+    USERS ||--o{ GNIOT_EMAIL_VERIFICATIONS : verifies
     USERS ||--o{ STUDENT_VERIFICATIONS : student
     USERS o|--o{ STUDENT_VERIFICATIONS : reviewer
     USERS ||--o{ USER_ROLES : receives
@@ -402,4 +414,4 @@ erDiagram
 | Prototype-only detail | Has fields such as `college_id`, `roll_no`, `seat`, and notification `action_url`; certificate reissues link to a prior certificate. | Keeps profile fields subject to policy approval and does not specify those implementation details in the diagrammed relationships. |
 | Certificate integration | The root frontend and API use club registrations and attendance and include template review and SMTP delivery. Most certificate management actions currently require `super_admin`; the approved template-only permission is not implemented. | The conceptual model remains a requirements reference and needs a reviewed design for event-specific settings and encrypted SMTP account storage. No standalone records, templates, uploaded designs, or sender accounts were migrated. |
 
-The backend is therefore a partial implementation with some additional transitional and implementation-specific structures; it is not a direct realization of every planned entity. In particular, reconcile the two registration tables and decide on the attendance, certificate-template/settings, media, and notification differences before treating the conceptual model as the migration target.
+The backend is therefore a partial implementation with some additional transitional and implementation-specific structures; it is not a direct realization of every planned entity. GNIOT mailbox ownership verification now has a dedicated challenge table and a unique optional email on student profiles; it stores only a keyed code hash, not the OTP. In particular, reconcile the two registration tables and decide on the attendance, certificate-template/settings, media, and notification differences before treating the conceptual model as the migration target.

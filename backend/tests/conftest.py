@@ -37,11 +37,12 @@ def db_session():
 
 @pytest.fixture
 def actors(db_session):
+    guest_role = Role(name="guest", description="Guest")
     student_role = Role(name="student", description="Student")
     admin_role = Role(name="admin", description="Administrator")
     super_admin_role = Role(name="super_admin", description="Super administrator")
     event_manager_role = Role(name="event_manager", description="Event manager")
-    db_session.add_all([student_role, admin_role, super_admin_role, event_manager_role])
+    db_session.add_all([guest_role, student_role, admin_role, super_admin_role, event_manager_role])
     db_session.flush()
 
     student_one = User(
@@ -112,6 +113,7 @@ def actors(db_session):
         "admin": admin,
         "event": event,
         "event_manager_role": event_manager_role,
+        "guest_role": guest_role,
     }
 
 

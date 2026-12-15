@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPExcepti
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session, joinedload
 
-from app.auth import get_current_user, require_role
+from app.auth import require_role
 from app.database import get_db
 from app.models.certificate import Certificate
 from app.models.certificate_template import CertificateTemplate
@@ -286,7 +286,7 @@ def list_certificates(
 
 @router.get("/my", response_model=List[CertificateResponse])
 def get_my_certificates(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student", "admin", "event_manager")),
     db: Session = Depends(get_db),
 ):
     """Get current user's certificates."""
@@ -404,7 +404,7 @@ def issue_certificate(
 @router.get("/{certificate_id:int}", response_model=CertificateResponse)
 def get_certificate(
     certificate_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student", "admin", "event_manager")),
     db: Session = Depends(get_db),
 ):
     """Get a certificate by ID."""
@@ -908,7 +908,7 @@ def preview_certificate_template(
 @router.get("/{certificate_id}/download")
 def download_certificate_pdf(
     certificate_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student", "admin", "event_manager")),
     db: Session = Depends(get_db),
 ):
     certificate = db.query(Certificate).filter(Certificate.id == certificate_id).first()

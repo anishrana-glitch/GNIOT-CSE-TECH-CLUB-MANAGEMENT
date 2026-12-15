@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.auth import get_current_user, require_role
+from app.auth import require_role
 from app.database import get_db
 from app.models.event import Event
 from app.models.event_registration import EventRegistration
@@ -55,6 +55,15 @@ def list_registrations(
 
     total = query.count()
     registrations = query.order_by(Registration.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
+    checked_in_registration_ids = {
+        registration_id
+        for (registration_id,) in db.query(AttendanceRecord.registration_id)
+        .filter(
+            AttendanceRecord.student_user_id == current_user.id,
+            AttendanceRecord.status == "present",
+        )
+        .all()
+    }
 
     items = []
     for reg in registrations:
@@ -97,10 +106,12 @@ def list_registrations(
 
 @router.get("/my", response_model=List[StudentRegistrationResponse])
 def get_my_registrations(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Get current user's registrations with event details."""
+    from app.models.attendance import AttendanceRecord
+
     # Get EventRegistrations for the current user
     event_regs = (
         db.query(EventRegistration)
@@ -111,6 +122,15 @@ def get_my_registrations(
         .order_by(EventRegistration.registered_at.desc())
         .all()
     )
+    checked_in_registration_ids = {
+        registration_id
+        for (registration_id,) in db.query(AttendanceRecord.registration_id)
+        .filter(
+            AttendanceRecord.student_user_id == current_user.id,
+            AttendanceRecord.status == "present",
+        )
+        .all()
+    }
 
     items = []
     for er in event_regs:
@@ -132,12 +152,16 @@ def get_my_registrations(
             event_date=er.event.starts_at.strftime("%Y-%m-%d"),
             event_time=er.event.starts_at.strftime("%H:%M"),
             event_venue=er.event.venue,
-            event_category="Workshop",  # Would come from event category field
+            event_category="Club event",
             event_mentor=None,
             status=er.status,
             registered_at=er.registered_at,
-            checked_in=False,  # Would come from AttendanceRecord
-            seat=None,
+            checked_in=er.id in checked_in_registration_ids,
+            seat=(
+                current_user.student_profile.seat
+                if current_user.student_profile
+                else None
+            ),
             certificate_issued=cert is not None,
             certificate_verification_code=cert.verification_code if cert else None,
         ))
@@ -147,7 +171,7 @@ def get_my_registrations(
 
 @router.get("/my/legacy", response_model=List[RegistrationResponse])
 def get_my_legacy_registrations(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Get current user's legacy registrations."""
@@ -203,7 +227,7 @@ def get_my_legacy_registrations(
 @router.get("/{registration_id}/status-history", response_model=List[RegistrationStatusHistoryResponse])
 def get_registration_status_history(
     registration_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Get status history for a registration."""
@@ -249,7 +273,7 @@ def get_registration_status_history(
 @router.post("/{event_id}/check-in", response_model=CheckInResponse)
 def check_in_event(
     event_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Check in to an event (student self check-in)."""
@@ -323,7 +347,7 @@ def check_in_event(
 @router.delete("/{event_id}/check-in", response_model=CheckInResponse)
 def cancel_check_in(
     event_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Cancel check-in for an event."""

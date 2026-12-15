@@ -7,8 +7,6 @@ import {
   Menu,
   X,
   QrCode,
-  ShieldCheck,
-  GraduationCap,
   Home,
   LogOut,
   RotateCcw,
@@ -120,14 +118,12 @@ export function PortalShell({
 }) {
   const { theme, toggleTheme } = useTheme();
   const {
-    currentStudent,
-    notifications,
     markAllNotificationsRead,
     joinRequests,
     resetDemoData,
   } = useClubData();
   const { showToast } = useToast();
-  const { logout, isGuest, isStudent, isAdmin: isAdminUser } = useAuth();
+  const { logout, isGuest, session, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const authToken = localStorage.getItem('gniot_auth_token');
@@ -149,16 +145,19 @@ export function PortalShell({
   };
 
   const isAdmin = portalType === 'admin';
+  const accountProfile = session?.user?.student_profile;
+  const accountName =
+    accountProfile?.full_name ||
+    session?.user?.email ||
+    (isAuthenticated ? 'Account' : 'Guest visitor');
+  const accountSubtitle =
+    isAdmin ? 'Administrator' : accountProfile?.program || (isGuest ? 'Guest access' : 'Student account');
   const allItems = navGroups.flatMap((g) => g.items);
   const currentItem =
     allItems.find((item) => location.pathname === item.to) || allItems[0];
 
-  const visibleNotifications = authToken
-    ? accountNotifications || []
-    : notifications;
-  const unreadCount = authToken
-    ? accountUnreadCount
-    : visibleNotifications.filter((notification) => notification.unread).length;
+  const visibleNotifications = accountNotifications || [];
+  const unreadCount = authToken ? accountUnreadCount : 0;
   const pendingJoinCount = joinRequests.filter((r) => r.status === 'pending').length;
   const refreshAccountNotifications = useCallback(async () => {
     try {
@@ -269,8 +268,7 @@ export function PortalShell({
     navigate('/');
   };
 
-  // Show the logout button for any real session (student or admin), not for guests.
-  const showLogout = isStudent || isAdminUser;
+  const showLogout = isAuthenticated;
 
   return (
     <div className="min-h-screen flex relative" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
@@ -399,31 +397,10 @@ export function PortalShell({
 
         {/* Sidebar Footer: Role Switcher + User Identity */}
         <div className="p-3.5 border-t space-y-3" style={{ borderColor: 'var(--border)' }}>
-          <div className="grid grid-cols-2 gap-1.5">
-            <Link
-              to={isAdmin ? '/student/dashboard' : '/admin/dashboard'}
-              className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-semibold border transition hover:scale-[1.02]"
-              style={{
-                borderColor: 'var(--border-strong)',
-                background: 'var(--surface)',
-                color: isAdmin ? 'var(--orange)' : 'var(--violet)',
-              }}
-            >
-              {isAdmin ? (
-                <>
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  <span>Student</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Admin</span>
-                </>
-              )}
-            </Link>
+          <div>
             <Link
               to="/"
-              className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-medium border transition hover:opacity-90"
+              className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-medium border transition hover:opacity-90 w-full"
               style={{
                 borderColor: 'var(--border)',
                 background: 'var(--surface-alt)',
@@ -431,7 +408,7 @@ export function PortalShell({
               }}
             >
               <Home className="w-3.5 h-3.5" />
-              <span>Landing</span>
+              <span>Home</span>
             </Link>
           </div>
 
@@ -451,24 +428,23 @@ export function PortalShell({
                     : 'linear-gradient(135deg, var(--orange), var(--gold))',
                 }}
               >
-                {isAdmin ? 'AD' : currentStudent.name.slice(0, 2).toUpperCase()}
+                {isAdmin ? 'AD' : accountName.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <div className="font-semibold truncate">
-                  {isAdmin ? 'Club Coordinator' : currentStudent.name}
+                  {accountName}
                 </div>
                 <div className="text-[11px] truncate" style={{ color: 'var(--text-mute)' }}>
-                  {isAdmin ? 'CSE Tech Lead Desk' : currentStudent.program}
+                  {accountSubtitle}
                 </div>
               </div>
             </div>
-            {!isAdmin && (
+            {!isAdmin && accountProfile?.student_identifier && (
               <div
                 className="font-mono text-[11px] mt-2 pt-2 border-t flex items-center justify-between"
                 style={{ borderColor: 'var(--border)', color: 'var(--cyan)' }}
               >
-                <span>{currentStudent.memberId}</span>
-                <span style={{ color: 'var(--gold)' }}>{currentStudent.points} pts</span>
+                <span>{accountProfile.student_identifier}</span>
               </div>
             )}
           </div>
@@ -531,7 +507,7 @@ export function PortalShell({
                 }}
               >
                 <QrCode className="w-3.5 h-3.5" />
-                <span>{currentStudent.memberId}</span>
+                <span>Event Pass</span>
               </Link>
             ) : (
               <Link
@@ -567,7 +543,7 @@ export function PortalShell({
               )}
             </button>
 
-            <button
+            {isAdmin && <button
               type="button"
               onClick={handleReset}
               title="Reset Demo Data"
@@ -575,7 +551,7 @@ export function PortalShell({
               className="btn-ghost w-9 h-9"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+            </button>}
             {showLogout && (
               <button
                 type="button"
@@ -811,25 +787,20 @@ export function PortalShell({
             </div>
 
             <div className="p-4 border-t space-y-2.5" style={{ borderColor: 'var(--border)' }}>
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  to={isAdmin ? '/student/dashboard' : '/admin/dashboard'}
-                  className="btn-ghost py-2 text-xs font-semibold"
-                >
-                  {isAdmin ? 'Student View' : 'Admin View'}
-                </Link>
-                <Link to="/" className="btn-ghost py-2 text-xs">
-                  Landing
+              <div>
+                <Link to="/" className="btn-ghost w-full py-2 text-xs">
+                  <Home className="w-3.5 h-3.5" />
+                  Home
                 </Link>
               </div>
-              <button
+              {isAdmin && <button
                 type="button"
                 onClick={handleReset}
                 className="btn-ghost w-full py-2 text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Demo State</span>
-              </button>
+              </button>}
             </div>
           </div>
 
