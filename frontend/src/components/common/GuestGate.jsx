@@ -38,10 +38,10 @@ export function GuestGate({ children, feature = 'this feature', inline = false }
     );
   }
 
-  return <LockedOverlay feature={feature} />;
+  return <LockedOverlay feature={feature} hasAccount={Boolean(session.token)} />;
 }
 
-function LockedOverlay({ feature }) {
+function LockedOverlay({ feature, hasAccount }) {
   const navigate = useNavigate();
   return (
     <div
@@ -64,11 +64,13 @@ function LockedOverlay({ feature }) {
         {feature.charAt(0).toUpperCase() + feature.slice(1)} requires a verified account
       </p>
       <p style={{ margin: 0, fontSize: '0.78rem', opacity: 0.6 }}>
-        You are browsing as a guest. Sign up to unlock the full student portal.
+        {hasAccount
+          ? 'Verify your GNIOT student email in Profile settings to unlock Student features.'
+          : 'Sign up and verify your GNIOT student email to unlock Student features.'}
       </p>
       <button
         type="button"
-        onClick={() => navigate('/')}
+        onClick={() => navigate(hasAccount ? '/student/profile' : '/')}
         style={{
           marginTop: 4,
           padding: '8px 22px',
@@ -81,7 +83,7 @@ function LockedOverlay({ feature }) {
           cursor: 'pointer',
         }}
       >
-        Sign Up / Log In
+        {hasAccount ? 'Verify GNIOT Email' : 'Sign Up / Log In'}
       </button>
     </div>
   );

@@ -1,406 +1,259 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   CalendarCheck,
-  CheckCircle2,
-  Flame,
-  QrCode,
-  Radio,
-  Sparkles,
   Ticket,
 } from 'lucide-react';
-import { useClubData } from '../../../context/ClubDataContext';
+import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
-import { getCategoryAccent } from '../../../utils/accentMap';
 import { AnimatedCounter } from '../../../components/common/AnimatedCounter';
-import { QrMatrix } from '../../../components/common/QrMatrix';
-import { StatusBadge } from '../../../components/common/StatusBadge';
+import apiClient from '../../../services/apiClient';
 
-const CATEGORIES = ['All', 'Systems', 'Web/3D', 'AI/ML', 'Security'];
+function errorMessage(error, fallback) {
+  const detail = error.response?.data?.detail;
+  if (Array.isArray(detail)) return detail.map((item) => item.msg).join(' ');
+  return detail || fallback;
+}
+
+function formatEventDate(value) {
+  return new Date(value).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}
+
+function isActiveRegistration(registration) {
+  return !['cancelled', 'rejected'].includes(registration.status);
+}
 
 export function StudentDashboard() {
-  const {
-    currentStudent,
-    liveEvent,
-    upcomingEvents,
-    studentRegistrations,
-    studentCertificates,
-    isRegisteredFor,
-    getRegistration,
-    toggleEventRegistration,
-    toggleCheckIn,
-  } = useClubData();
+  const { isGuest, isStudent, isAuthenticated, session } = useAuth();
   const { showToast } = useToast();
+  const [profile, setProfile] = useState(null);
+  const [events, setEvents] = useState([]);
+  const [registrations, setRegistrations] = useState([]);
+  const [certificates, setCertificates] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [savingEventId, setSavingEventId] = useState(null);
+  const [error, setError] = useState('');
 
-  const [categoryFilter, setCategoryFilter] = useState('All');
+  const loadDashboard = useCallback(async () => {
+    const requests = [
+      isAuthenticated
+        ? apiClient.get('/profile')
+        : Promise.resolve({ data: null }),
+      apiClient.get('/events', {
+        params: { status: 'published', visibility: 'public', page_size: 100 },
+      }),
+      isStudent ? apiClient.get('/registrations/my') : Promise.resolve({ data: [] }),
+      isStudent ? apiClient.get('/certificates/my') : Promise.resolve({ data: [] }),
+    ];
+    return Promise.allSettled(requests);
+  }, [isAuthenticated, isStudent]);
 
-  const liveReg = liveEvent ? getRegistration(liveEvent.id) : null;
-  const isCheckedIn = !!liveReg?.checkedIn;
+  const applyDashboardResults = useCallback((results) => {
+    const failures = [];
 
-  const filteredUpcoming =
-    categoryFilter === 'All'
-      ? upcomingEvents
-      : upcomingEvents.filter((ev) => ev.category === categoryFilter);
+    if (results[0].status === 'fulfilled') {
+      setProfile(results[0].value.data);
+    } else {
+      failures.push(errorMessage(results[0].reason, 'Could not load your profile.'));
+    }
+    if (results[1].status === 'fulfilled') {
+      setEvents(results[1].value.data.items || []);
+    } else {
+      failures.push(errorMessage(results[1].reason, 'Could not load events.'));
+    }
+    if (results[2].status === 'fulfilled') {
+      setRegistrations(results[2].value.data);
+    } else {
+      failures.push(errorMessage(results[2].reason, 'Could not load your registrations.'));
+    }
+    if (results[3].status === 'fulfilled') {
+      setCertificates(results[3].value.data);
+    } else {
+      failures.push(errorMessage(results[3].reason, 'Could not load your certificates.'));
+    }
 
-  const handleCheckIn = () => {
-    if (!liveEvent) return;
-    const next = toggleCheckIn(liveEvent.id);
-    showToast(
-      next
-        ? `Checked in at ${liveEvent.venue} (Seat ${currentStudent.seat})! +50 pts`
-        : 'Check-in status cleared',
-      next ? 'success' : 'info'
-    );
-  };
+    setError(failures.join(' '));
+    setLoading(false);
+  }, []);
 
-  const handleToggleReg = (ev) => {
-    const added = toggleEventRegistration(ev.id);
-    showToast(
-      added
-        ? `Registered for ${ev.title}`
-        : `Cancelled registration for ${ev.title}`,
-      added ? 'success' : 'info'
-    );
+  useEffect(() => {
+    let active = true;
+    loadDashboard().then((results) => {
+      if (active) applyDashboardResults(results);
+    });
+    return () => {
+      active = false;
+    };
+  }, [applyDashboardResults, loadDashboard]);
+
+  const activeRegistrations = useMemo(
+    () => registrations.filter(isActiveRegistration),
+    [registrations]
+  );
+  const nextEvents = useMemo(
+    () =>
+      [...events]
+        .sort((left, right) => new Date(left.starts_at) - new Date(right.starts_at))
+        .slice(0, 5),
+    [events]
+  );
+  const attendedCount = registrations.filter((item) => item.checked_in).length;
+  const displayName =
+    profile?.full_name ||
+    session?.user?.student_profile?.full_name ||
+    session?.user?.full_name ||
+    session?.user?.email?.split('@')[0] ||
+    null;
+  const identifier =
+    profile?.student_identifier ||
+    session?.user?.student_profile?.student_identifier ||
+    session?.user?.email ||
+    'Account';
+
+  const handleRegistration = async (event, registration) => {
+    if (!isStudent || savingEventId !== null) return;
+    setSavingEventId(event.id);
+    setError('');
+    try {
+      if (registration) {
+        await apiClient.delete(`/events/${event.id}/register`);
+        showToast(`Registration cancelled for ${event.title}`);
+      } else {
+        const { data } = await apiClient.post(`/events/${event.id}/register`);
+        showToast(data.message || `Registered for ${event.title}`);
+      }
+      applyDashboardResults(await loadDashboard());
+    } catch (requestError) {
+      setError(errorMessage(requestError, 'Could not update your registration.'));
+    } finally {
+      setSavingEventId(null);
+    }
   };
 
   const stats = [
-    {
-      label: 'Events Attended',
-      value: currentStudent.attended,
-      padZero: true,
-      icon: CalendarCheck,
-      color: 'var(--gold)',
-      soft: 'var(--gold-soft)',
-    },
-    {
-      label: 'My Certificates',
-      value: studentCertificates.length,
-      padZero: true,
-      icon: Award,
-      color: 'var(--cyan)',
-      soft: 'var(--cyan-soft)',
-    },
-    {
-      label: 'Active Passes',
-      value: studentRegistrations.length,
-      padZero: true,
-      icon: Ticket,
-      color: 'var(--orange)',
-      soft: 'var(--orange-soft)',
-    },
-    {
-      label: 'Club Points',
-      value: currentStudent.points,
-      padZero: false,
-      icon: Flame,
-      color: 'var(--violet)',
-      soft: 'var(--violet-soft)',
-    },
+    { label: 'Events Attended', value: attendedCount, icon: CalendarCheck },
+    { label: 'My Certificates', value: certificates.length, icon: Award },
+    { label: 'Active Registrations', value: activeRegistrations.length, icon: Ticket },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <section
-        className="vibrant-card p-6 relative overflow-hidden"
-        style={{
-          background:
-            'linear-gradient(125deg, var(--surface) 0%, var(--surface-alt) 100%)',
-        }}
-      >
+      <section className="vibrant-card p-6 relative overflow-hidden">
         <div
           className="absolute top-0 inset-x-0 h-1"
-          style={{
-            background: 'linear-gradient(90deg, var(--orange), var(--gold), var(--cyan), var(--violet))',
-          }}
+          style={{ background: 'linear-gradient(90deg, var(--orange), var(--gold), var(--cyan), var(--violet))' }}
         />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-mono mb-2" style={{ color: 'var(--cyan)' }}>
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{currentStudent.track.toUpperCase()}</span>
+            <div className="text-xs font-mono mb-2" style={{ color: 'var(--cyan)' }}>
+              {isStudent ? 'STUDENT PORTAL' : isGuest ? 'GUEST ACCOUNT' : 'PUBLIC PREVIEW'}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Welcome back, <span className="anim-gradient-text">{currentStudent.name}</span>
+              {displayName ? (
+                <>Welcome, <span className="anim-gradient-text">{displayName}</span></>
+              ) : (
+                'Welcome to your dashboard'
+              )}
             </h1>
             <p className="text-xs sm:text-sm mt-1.5" style={{ color: 'var(--text-mute)' }}>
-              {currentStudent.program} · Roll{' '}
-              <span className="font-mono">{currentStudent.roll}</span> · Seat{' '}
-              <span className="font-mono font-semibold" style={{ color: 'var(--gold)' }}>
-                {currentStudent.seat}
-              </span>
+              {identifier}
+              {profile?.program ? ` · ${profile.program}` : ''}
+              {profile?.year ? ` · ${profile.year}` : ''}
             </p>
           </div>
-
           <div className="flex flex-wrap items-center gap-2.5">
             <Link to="/student/events" className="btn-vibrant shimmer-surface px-4 py-2.5 text-xs">
-              <span>Explore Events</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              Explore Events <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <Link to="/student/pass" className="btn-ghost px-4 py-2.5 text-xs font-semibold">
-              <QrCode className="w-3.5 h-3.5" style={{ color: 'var(--gold)' }} />
-              <span>Open Pass</span>
-            </Link>
+            {isStudent && (
+              <Link to="/student/pass" className="btn-ghost px-4 py-2.5 text-xs font-semibold">
+                <Ticket className="w-3.5 h-3.5" /> My Registrations
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
-      {/* KPI Metrics Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Personal Activity Summary">
-        {stats.map((st) => {
-          const Icon = st.icon;
-          return (
-            <div key={st.label} className="vibrant-card p-4 sm:p-5 flex items-center justify-between gap-3">
-              <div>
-                <div className="font-display text-2xl sm:text-3xl font-bold leading-none" style={{ color: st.color }}>
-                  <AnimatedCounter value={st.value} padZero={st.padZero} />
-                </div>
-                <div className="text-xs mt-2 font-medium" style={{ color: 'var(--text-mute)' }}>
-                  {st.label}
-                </div>
-              </div>
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: st.soft, color: st.color }}
-              >
-                <Icon className="w-5 h-5" />
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* Main Asymmetric Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN */}
-        <div className="lg:col-span-8 space-y-6">
-          {/* Current Event Highlight Box */}
-          {liveEvent && (
-            <section
-              className="vibrant-card p-5 sm:p-6 relative overflow-hidden"
-              style={{
-                borderLeft: '4px solid var(--orange)',
-                background: 'linear-gradient(135deg, var(--surface-tint), var(--surface))',
-              }}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <StatusBadge label="LIVE NOW" accent="emerald" pulse />
-                    <span className="text-xs font-mono" style={{ color: 'var(--text-mute)' }}>
-                      {liveEvent.venue} · {liveEvent.time}
-                    </span>
-                  </div>
-                  <h2 className="font-display text-lg sm:text-xl font-bold">
-                    {liveEvent.title}
-                  </h2>
-                  <p className="text-xs" style={{ color: 'var(--text-mute)' }}>
-                    Mentor: {liveEvent.mentor}
-                  </p>
-                </div>
-
-                <div className="flex sm:flex-col gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={handleCheckIn}
-                    className={`px-4 py-2.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition ${
-                      isCheckedIn ? 'border' : 'btn-vibrant shimmer-surface'
-                    }`}
-                    style={
-                      isCheckedIn
-                        ? {
-                            background: 'var(--emerald-soft)',
-                            borderColor: 'var(--emerald)',
-                            color: 'var(--emerald)',
-                          }
-                        : undefined
-                    }
-                  >
-                    {isCheckedIn ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Checked In</span>
-                      </>
-                    ) : (
-                      <>
-                        <Radio className="w-4 h-4" />
-                        <span>Check In Now</span>
-                      </>
-                    )}
-                  </button>
-                  <Link
-                    to="/student/events"
-                    className="btn-ghost px-3 py-2 text-xs text-center"
-                  >
-                    Session Details
-                  </Link>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* Upcoming Events Panel */}
-          <section className="vibrant-card overflow-hidden">
-            <div
-              className="px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3"
-              style={{ borderColor: 'var(--border)' }}
-            >
-              <div>
-                <h2 className="font-display text-base font-bold">Upcoming Events</h2>
-                <p className="text-xs" style={{ color: 'var(--text-mute)' }}>
-                  Quick-register directly from your dashboard
-                </p>
-              </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {CATEGORIES.map((cat) => {
-                  const active = categoryFilter === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setCategoryFilter(cat)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0"
-                      style={
-                        active
-                          ? {
-                              background: 'var(--grad-primary)',
-                              color: 'var(--on-accent)',
-                            }
-                          : {
-                              background: 'var(--surface-alt)',
-                              color: 'var(--text-mute)',
-                            }
-                      }
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
-              {filteredUpcoming.map((ev) => {
-                const isReg = isRegisteredFor(ev.id);
-                const token = getCategoryAccent(ev.category);
-                const left = Math.max(0, ev.capacity - ev.registeredCount);
-
-                return (
-                  <div
-                    key={ev.id}
-                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition hover:bg-white/[0.02]"
-                    style={{ borderColor: 'var(--border)' }}
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                          style={{ background: token.soft, color: token.color }}
-                        >
-                          {ev.category}
-                        </span>
-                        <span className="font-mono text-[11px]" style={{ color: 'var(--text-mute)' }}>
-                          {ev.date} · {ev.venue}
-                        </span>
-                      </div>
-                      <div className="text-sm font-bold leading-snug">{ev.title}</div>
-                      <div className="text-[11px]" style={{ color: 'var(--text-mute)' }}>
-                        {left} seats remaining of {ev.capacity}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleReg(ev)}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
-                        isReg ? 'border' : 'btn-cyber'
-                      }`}
-                      style={
-                        isReg
-                          ? {
-                              background: 'var(--emerald-soft)',
-                              borderColor: 'var(--emerald)',
-                              color: 'var(--emerald)',
-                            }
-                          : undefined
-                      }
-                    >
-                      {isReg ? 'Registered ✓' : 'Register'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+      {error && (
+        <div role="alert" className="rounded-xl border p-3 text-sm" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+          {error}
         </div>
+      )}
 
-        {/* RIGHT COLUMN */}
-        <aside className="lg:col-span-4 space-y-6">
-          {/* Mini Event Pass */}
-          <section className="vibrant-card p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--gold)' }}>
-                Digital Event Pass
-              </span>
-              <span className="font-mono text-xs" style={{ color: 'var(--text-mute)' }}>
-                Seat <strong style={{ color: 'var(--text)' }}>{currentStudent.seat}</strong>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <QrMatrix seed={`${currentStudent.memberId}-${liveEvent?.id}`} size={84} />
-              <div className="min-w-0 space-y-1">
-                <div className="font-mono text-sm font-bold" style={{ color: 'var(--cyan)' }}>
-                  {currentStudent.memberId}
+      {isStudent && (
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Personal activity summary">
+          {stats.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="vibrant-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div className="font-display text-2xl font-bold" style={{ color: 'var(--cyan)' }}>
+                  <AnimatedCounter value={value} padZero />
                 </div>
-                <div className="text-xs truncate" style={{ color: 'var(--text-mute)' }}>
-                  {liveEvent?.venue || 'Block II Lab 304'}
-                </div>
-                <StatusBadge
-                  label={isCheckedIn ? 'Gate Verified' : 'Ready for Scan'}
-                  accent={isCheckedIn ? 'emerald' : 'gold'}
-                />
+                <div className="text-xs mt-1 font-medium" style={{ color: 'var(--text-mute)' }}>{label}</div>
               </div>
+              <Icon className="w-5 h-5" style={{ color: 'var(--orange)' }} />
             </div>
+          ))}
+        </section>
+      )}
 
-            <Link to="/student/pass" className="btn-ghost w-full py-2.5 text-xs font-semibold">
-              <span>Open Full QR Pass</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </section>
-
-          {/* Quick Access Menu */}
-          <section className="vibrant-card overflow-hidden">
-            <div
-              className="px-5 py-3 border-b font-mono text-[11px] uppercase tracking-wider"
-              style={{ borderColor: 'var(--border)', color: 'var(--text-mute)' }}
-            >
-              Portal Quick Access
-            </div>
-            <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
-              {[
-                { to: '/student/events', label: 'Monthly Events', color: 'var(--orange)' },
-                { to: '/student/pass', label: 'Event Pass', color: 'var(--gold)' },
-                { to: '/student/gallery', label: 'Event Gallery', color: 'var(--violet)' },
-                { to: '/student/certificates', label: 'My Certificates', color: 'var(--pink)' },
-                { to: '/student/profile', label: 'My Profile', color: 'var(--cyan)' },
-              ].map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="px-5 py-3 flex items-center justify-between text-xs font-semibold transition hover:translate-x-1"
-                  style={{ borderColor: 'var(--border)' }}
-                >
-                  <span>{item.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5" style={{ color: item.color }} />
-                </Link>
-              ))}
-            </div>
-          </section>
-        </aside>
-      </div>
+      <section className="vibrant-card overflow-hidden">
+        <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
+          <h2 className="font-display text-base font-bold">Upcoming Events</h2>
+          <p className="text-xs mt-1" style={{ color: 'var(--text-mute)' }}>
+            Live events published by the club
+          </p>
+        </div>
+        {loading ? (
+          <p className="px-5 py-8 text-sm" style={{ color: 'var(--text-mute)' }}>Loading events…</p>
+        ) : nextEvents.length === 0 ? (
+          <p className="px-5 py-8 text-sm" style={{ color: 'var(--text-mute)' }}>No upcoming published events yet.</p>
+        ) : (
+          <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
+            {nextEvents.map((event) => {
+              const registration = activeRegistrations.find((item) => item.event_id === event.id);
+              const remaining = event.capacity == null
+                ? null
+                : Math.max(0, event.capacity - event.registered_count);
+              const canRegister = isStudent && event.status === 'published';
+              return (
+                <article key={event.id} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-mono text-[11px]" style={{ color: 'var(--text-mute)' }}>
+                      {formatEventDate(event.starts_at)} · {event.venue}
+                    </p>
+                    <h3 className="text-sm font-bold">{event.title}</h3>
+                    <p className="text-xs line-clamp-2" style={{ color: 'var(--text-mute)' }}>
+                      {event.description || 'Details will be shared by the event organizers.'}
+                    </p>
+                    <p className="text-[11px]" style={{ color: 'var(--text-mute)' }}>
+                      {remaining == null ? `${event.registered_count} registered` : `${remaining} seats remaining`}
+                    </p>
+                  </div>
+                  {canRegister ? (
+                    <button
+                      type="button"
+                      disabled={savingEventId !== null}
+                      onClick={() => handleRegistration(event, registration)}
+                      className={registration ? 'btn-ghost px-4 py-2 text-xs' : 'btn-cyber px-4 py-2 text-xs'}
+                    >
+                      {savingEventId === event.id ? 'Saving…' : registration ? 'Cancel registration' : 'Register'}
+                    </button>
+                  ) : isGuest ? (
+                    <Link to={isAuthenticated ? '/student/profile' : '/'} className="btn-ghost px-4 py-2 text-xs">
+                      {isAuthenticated ? 'Verify GNIOT email' : 'Sign up to register'}
+                    </Link>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -6,10 +6,10 @@
 
 | Area | Current repository state |
 | --- | --- |
-| Backend API | FastAPI mounts versioned routes for authentication, events, students, registrations, certificates, attendance, profiles, gallery, and notifications. SQLAlchemy models and Alembic migrations exist. |
-| Frontend | Shared event, registration, and profile screens still use seeded data and `localStorage`; notifications and certificate screens use the club API. |
+| Backend API | FastAPI mounts versioned routes for authentication, events, students, registrations, certificates, attendance, profiles, gallery, and notifications. SQLAlchemy models and Alembic migrations exist. Auth supports Guest registration, GNIOT mailbox OTP verification and Student promotion, and administrator Guest promotion. |
+| Frontend | The Admin Students directory uses the API for accounts and roles, while its Requests tab is intentionally empty. Other shared event, registration, and profile screens still use seeded data and `localStorage`; notifications and certificate screens use the club API. |
 | Certificates | Integrated root React student/admin screens and FastAPI routes use club registration and attendance data, with template submission/review and SMTP workflows. The former standalone data was not migrated. |
-| Media | Legacy `/api/v1/media` routes use a separate SQLite database and demo role headers; `/api/v1/gallery` is a separate SQLAlchemy-backed route. |
+| Media | Legacy `/api/v1/media` routes use a separate SQLite database, with management access now derived from authenticated account roles; public gallery downloads require the gallery share token. `/api/v1/gallery` is a separate SQLAlchemy-backed route. |
 | Database development | Docker Compose + MySQL 8 is the approved team standard, but the root Compose configuration is not present yet. |
 
 ## Shared Rules
@@ -25,7 +25,7 @@
 
 **Owns:** account registration, sign-in/out, session revocation, student verification, role assignment, and permission checks.
 
-**Behavior:** new student accounts remain pending until verification. Public registration cannot self-assign privileged roles. Role and permission changes are authorized and audited. Deactivated/suspended accounts cannot use protected student or staff operations.
+**Behavior:** public registration creates an active Guest account. A GNIOT student email ending in `@gniot.net.in` is verified by a short-lived, one-use OTP sent to that mailbox; successful verification grants Student automatically. Guests may add and verify the GNIOT email later. Admins may promote Guests as a reviewed exception. Public registration cannot self-assign privileged roles. Role and permission changes are authorized and audited. Deactivated/suspended accounts cannot use protected student or staff operations.
 
 **Depends on:** student profile, notification (verification/update messages), audit.
 
@@ -33,7 +33,7 @@
 
 ### Student Administration
 
-Authorized staff can search/filter student accounts, view permitted profile fields, create or import accounts, update approved details, and suspend/deactivate accounts. Imports should validate each row, detect duplicates, and return a clear result report; any batch operation must record its actor and summary. Do not retain uploaded import files or collect fields beyond approved student-data policy by default.
+Authorized staff can search/filter accounts by role, view permitted profile fields, and promote Guests to Student as a reviewed exception. The directory is ordered by account ID. The Requests tab is currently a placeholder for a future user-facing application-to-join feature and must remain empty until that flow is implemented. Import, profile edits, and suspension/deactivation remain future work.
 
 ## Student Dashboard and Profile
 
@@ -137,7 +137,7 @@ These are recommended initial state names and transitions, not finalized API con
 
 | Entity | Proposed states and typical transitions |
 | --- | --- |
-| Account | `pending_verification` → `active`; active accounts may be `suspended` or `deactivated`; reactivation requires an authorized action. Verification status is tracked separately from account status. |
+| Account | New accounts are `active` with Guest role. Guest → Student occurs after GNIOT email OTP verification or audited admin promotion. Active accounts may be `suspended` or `deactivated`; reactivation requires an authorized action. |
 | Event | `draft` → `published` → `cancelled` or `archived`; a draft may be archived. Publishing requires valid schedule and registration settings. Reopening cancelled events needs an explicit policy. |
 | Registration | `pending_approval` → `confirmed` or `rejected`; `confirmed` → `cancelled`; when enabled, `waitlisted` → `confirmed` after promotion or `cancelled`. Registration retries must respect the unique event/student record and retain history. |
 | Attendance session | `open` → `closed`; closed sessions reject new QR check-ins. Reopening requires an authorized, audited action if permitted. |

@@ -23,16 +23,20 @@ The team uses the root Docker Compose MySQL 8 service for database-backed develo
 | Table | Purpose and important fields |
 | --- | --- |
 | `users` | Login identity and account lifecycle: `id`, normalized unique `email`, `password_hash`, `account_status`, `email_verified_at`, timestamps. |
-| `student_profiles` | One-to-one student-only attributes: `user_id` PK/FK, unique `student_identifier`, `full_name`, program/department/year as approved, optional contact fields, timestamps. Keep only fields needed by product policy. |
+| `student_profiles` | One-to-one account attributes: `user_id` PK/FK, unique `student_identifier`, `full_name`, optional unique `gniot_email` and `gniot_email_verified_at`, program/department/year as approved, optional contact fields, timestamps. Keep only fields needed by product policy. |
 | `student_verifications` | Verification attempts/history: `id`, `user_id`, `status`, method, reviewer user ID, decision time, minimal non-sensitive review note. Do not store identity document images unless separately approved. |
+| `gniot_email_verifications` | Short-lived email ownership challenges: `id`, `user_id`, GNIOT email, keyed OTP hash, expiry, attempt count, consumed time, timestamps. Never store OTP plaintext. |
+| `gniot_email_verification_locks` | Per-GNIOT-email lock rows serialize concurrent OTP rate checks; rows contain only the email key. |
 | `student_import_batches` (optional) | If bulk import is implemented: actor, start/finish time, status, accepted/rejected counts, and a sanitized result summary. Do not retain raw import files by default. |
-| `roles` | Named role definitions such as student, event manager, attendance manager, certificate manager, support staff, admin. |
+| `roles` | Named role definitions including guest, student, event manager, attendance manager, certificate manager, support staff, admin, and super-admin. |
 | `permissions` | Fine-grained capability keys, for example `event.publish` or `attendance.correct`. |
 | `user_roles` | User-to-role assignments, grantor, grant time, optional expiry. |
 | `role_permissions` | Role-to-permission relation. |
 | `user_sessions` | Revocable sessions if opaque refresh/session tokens are selected: user, token hash, expiry, revoked time, limited device metadata. |
 
-Recommendation: use role/permission relations rather than hard-coding authorization in UI routes. Seed a minimal approved role set; keep high-privilege assignments auditable.
+New registrations receive the Guest role. A GNIOT student email is accepted only when its domain is exactly `gniot.net.in`; an OTP delivered to that mailbox proves control and automatically grants Student. The GNIOT address is distinct from the login email and may be added later. Admins may promote Guests as a reviewed exception; record the actor and action.
+
+Recommendation: use role/permission relations rather than hard-coding authorization in UI routes. Seed a minimal approved role set; keep high-privilege assignments auditable. OTPs should be short-lived, one-use, attempt-limited, and rate-limited; delivery credentials belong in environment/secret management.
 
 ### Events and registration
 

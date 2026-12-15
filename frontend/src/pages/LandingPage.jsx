@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
-import { useClubData } from '../context/ClubDataContext';
 import { useAuth } from '../context/AuthContext';
 import apiClient from '../services/apiClient';
 import { HOME_GROUP, NAV_ITEMS, SECTION_IDS, cx } from './landing/landingData';
@@ -100,7 +99,6 @@ export function LandingPage() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
-  const { updateStudentProfile } = useClubData();
   const { loginWithToken, loginAsGuest, logout } = useAuth();
   const rootRef = useRef(null);
   const navRef = useRef(null);
@@ -138,13 +136,6 @@ export function LandingPage() {
   const closeAuth = useCallback(() => setAuthMode(null), []);
   const closeDetail = useCallback(() => setDetail(null), []);
 
-  // Preview entry points remain available for the student portal only.
-  const enterStudent = (message) => {
-    setAuthMode(null);
-    setMenuOpen(false);
-    showToast(message);
-    navigate('/student/dashboard');
-  };
   const onLogin = async ({ email, password }) => {
     try {
       const { data } = await apiClient.post('/auth/login', { email, password });
@@ -164,12 +155,22 @@ export function LandingPage() {
       );
     }
   };
-  const onSignup = async ({ name, roll, program, email, password }) => {
+  const onSignup = async ({
+    name,
+    roll,
+    program,
+    email,
+    password,
+    hasGniotEmail,
+    gniotEmail,
+  }) => {
     try {
-      await apiClient.post('/auth/register', {
+      const { data } = await apiClient.post('/auth/register', {
         full_name: name,
         email,
         password,
+        has_gniot_email: hasGniotEmail,
+        gniot_email: gniotEmail || null,
         student_identifier: roll,
         college_id: roll,
         program,
@@ -179,12 +180,7 @@ export function LandingPage() {
         roll_no: roll,
         phone: '',
       });
-      // Registration succeeded — account is pending_verification.
-      // Do NOT log the user in or navigate. They must wait for admin approval,
-      // then come back and use the Login tab with their credentials.
-      showToast(`Registered! Wait for admin approval, then log in with your email & password.`);
-      // Switch the modal to login mode so they know what to do next.
-      setAuthMode('login');
+      return data;
     } catch (error) {
       const detail = error.response?.data?.detail;
       const msg = Array.isArray(detail)
@@ -194,6 +190,20 @@ export function LandingPage() {
         msg || (!error.response
           ? 'Could not connect to the API. Start the backend first.'
           : 'Registration failed. Check your details and try again.'),
+        { cause: error }
+      );
+    }
+  };
+  const onVerifyGniotEmail = async (challengeId, code) => {
+    try {
+      const { data } = await apiClient.post('/auth/gniot-email/verify', {
+        challenge_id: challengeId,
+        code,
+      });
+      return data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.detail || 'Could not verify this GNIOT email. Check the code and try again.',
         { cause: error }
       );
     }
@@ -351,6 +361,7 @@ export function LandingPage() {
         onClose={closeAuth}
         onLogin={onLogin}
         onSignup={onSignup}
+        onVerifyGniotEmail={onVerifyGniotEmail}
         onGuest={onGuest}
       />
     </div>

@@ -12,6 +12,8 @@ from app.models.event_certificate_settings import EventCertificateSettings  # no
 from app.models.event import Event  # noqa: F401
 from app.models.event_registration import EventRegistration  # noqa: F401
 from app.models.event_status_history import EventStatusHistory  # noqa: F401
+from app.models.gniot_email_verification import GniotEmailVerification  # noqa: F401
+from app.models.gniot_email_verification_lock import GniotEmailVerificationLock  # noqa: F401
 from app.models.media import MediaAlbum, MediaFrame  # noqa: F401
 from app.models.notification import Notification  # noqa: F401
 from app.models.permission import Permission  # noqa: F401
@@ -38,6 +40,8 @@ __all__ = [
     "Event",
     "EventRegistration",
     "EventStatusHistory",
+    "GniotEmailVerification",
+    "GniotEmailVerificationLock",
     "MediaAlbum",
     "MediaFrame",
     "Notification",

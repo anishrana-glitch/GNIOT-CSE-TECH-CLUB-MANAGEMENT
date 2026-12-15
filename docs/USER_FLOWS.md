@@ -5,19 +5,23 @@
 ## Access Classes
 
 - **Public visitor:** Reads approved public club and event content.
-- **Student:** Uses a verified student account to manage personal registrations, attendance, certificates, notifications, and profile.
+- **Guest:** A registered account that can sign in and use guest-allowed portal features. Student-only actions remain locked until a GNIOT student email is verified or an administrator promotes the account.
+- **Student:** Uses a verified GNIOT email account to manage personal registrations, attendance, certificates, notifications, and profile.
 - **Staff/admin:** Performs only the management tasks authorized by assigned roles and permissions.
 
 ## Registration and Sign-In
 
-1. Visitor opens registration and submits the approved identity fields.
-2. The system creates an account in `pending_verification`; protected student features remain unavailable.
-3. The student completes the approved college verification process.
-4. On successful verification, the account becomes active with the student role.
-5. The student signs in, opens the student dashboard, and can manage their own data.
-6. Staff accounts and elevated permissions are provisioned by an authorized administrator; public self-registration must not grant staff roles.
+1. Visitor registers with a login email, password, and required profile details, and answers whether they have a GNIOT student email.
+2. The system creates an active account with the Guest role. The login email can be any valid email and is separate from the GNIOT student email.
+3. If supplied, the GNIOT address must end exactly in `@gniot.net.in`. The system sends a one-time code to that address; it does not infer a person's identity from the address format or contact GNIOT to validate the account.
+4. The user submits the code. A successful, unexpired verification proves mailbox access and automatically changes Guest to Student. A Guest can also add and verify the address later in Profile settings.
+5. An authorized admin may promote a Guest as a reviewed exception; this action is recorded in the audit log.
+6. A Guest may sign in and use Guest-allowed features, but student-only actions remain unavailable. A verified Student can use the Student portal.
+7. Staff accounts and elevated permissions are provisioned by an authorized administrator; public registration cannot assign privileged roles.
 
-**Recommended default:** verification by an official college email challenge, with a manual admin review fallback. Do not assume a college email domain or integration until confirmed. See [Open decisions](./DECISIONS.md).
+The GNIOT mailbox is managed by GNIOT, not by this site. Domain validation is only a format gate; OTP verification establishes control of the supplied address. Codes are stored as keyed hashes, expire after 10 minutes, allow at most five attempts, and are rate-limited for resend. SMTP delivery must be configured by the operator.
+
+The **Admin Console → Students → Requests** tab is intentionally empty until a user-facing application-to-join flow is approved and implemented. Account rows come from the API, display assigned roles, and are ordered by unique account ID.
 
 ## Student Event Registration
 

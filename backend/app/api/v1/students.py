@@ -3,12 +3,13 @@
 from datetime import datetime
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_user, require_role
 from app.database import get_db
+from app.models.audit import AuditLog
 from app.models.user import User
 from app.models.student_profile import StudentProfile
 from app.models.student_verification import StudentVerification
@@ -21,6 +22,8 @@ from app.schemas.student import (
     JoinRequestResponse,
     JoinRequestAction,
     JoinRequestListResponse,
+    UserDirectoryItem,
+    UserDirectoryResponse,
 )
 from app.schemas.base import MessageResponse
 
@@ -74,75 +77,70 @@ def _build_student_response(profile: StudentProfile, user: User) -> StudentProfi
     )
 
 
-@router.get("", response_model=StudentListResponse)
+@router.get("", response_model=UserDirectoryResponse)
 def list_students(
-    search: Optional[str] = Query(None, description="Search in name/identifier/email"),
-    program: Optional[str] = Query(None, description="Filter by program"),
-    year: Optional[str] = Query(None, description="Filter by year"),
+    search: Optional[str] = Query(None, description="Search by account ID, name, identifier, or email"),
+    role: Optional[str] = Query(None, description="Filter by assigned role"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     current_user: User = Depends(require_role("admin", "event_manager")),
     db: Session = Depends(get_db),
 ):
-    """List all students with filtering and pagination (admin/event_manager only)."""
+    """List accounts with assigned roles, ordered by account ID."""
     query = (
-        db.query(StudentProfile)
-        .join(User, StudentProfile.user_id == User.id)
-        .options(joinedload(StudentProfile.user))
+        db.query(User)
+        .join(UserRole, UserRole.user_id == User.id)
+        .join(Role, Role.id == UserRole.role_id)
+        .outerjoin(StudentProfile, StudentProfile.user_id == User.id)
+        .options(
+            joinedload(User.user_roles).joinedload(UserRole.role),
+            joinedload(User.student_profile),
+        )
+        .filter((UserRole.expiry.is_(None)) | (UserRole.expiry > datetime.utcnow()))
     )
 
     if search:
-        query = query.filter(
-            or_(
-                StudentProfile.full_name.ilike(f"%{search}%"),
-                StudentProfile.student_identifier.ilike(f"%{search}%"),
-                User.email.ilike(f"%{search}%"),
-            )
+        filters = [
+            User.email.ilike(f"%{search}%"),
+            StudentProfile.full_name.ilike(f"%{search}%"),
+            StudentProfile.student_identifier.ilike(f"%{search}%"),
+        ]
+        if search.isdecimal():
+            filters.append(User.id == int(search))
+        query = query.filter(or_(*filters))
+    if role:
+        query = query.filter(Role.name == role)
+
+    total = query.distinct().count()
+    users = (
+        query.distinct()
+        .order_by(User.id.asc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    now = datetime.utcnow()
+    items = [
+        UserDirectoryItem(
+            user_id=user.id,
+            email=user.email,
+            account_status=user.account_status,
+            roles=[
+                assignment.role.name
+                for assignment in user.user_roles
+                if assignment.expiry is None or assignment.expiry > now
+            ],
+            full_name=user.student_profile.full_name if user.student_profile else None,
+            student_identifier=(
+                user.student_profile.student_identifier
+                if user.student_profile
+                else None
+            ),
         )
-    if program:
-        query = query.filter(StudentProfile.program == program)
-    if year:
-        query = query.filter(StudentProfile.year == year)
+        for user in users
+    ]
 
-    total = query.count()
-    profiles = query.order_by(StudentProfile.student_identifier).offset((page - 1) * page_size).limit(page_size).all()
-
-    items = []
-    for profile in profiles:
-        # Count attended events
-        from app.models.registration import Registration
-        attended_count = db.query(Registration).filter(
-            Registration.student_id == profile.user_id,
-            Registration.checked_in == True,
-        ).count()
-
-        items.append(StudentProfileResponse(
-            user_id=profile.user_id,
-            student_identifier=profile.student_identifier,
-            college_id=profile.college_id,
-            full_name=profile.full_name,
-            program=profile.program,
-            department=profile.department,
-            year=profile.year,
-            section=profile.section,
-            roll_no=profile.roll_no,
-            phone=profile.phone,
-            seat=profile.seat,
-            photo_url=profile.photo_url,
-            created_at=profile.created_at,
-            updated_at=profile.updated_at,
-            user_email=profile.user.email,
-            attended_count=attended_count,
-            points=0,
-            track=None,
-            github=None,
-            linkedin=None,
-            skills=[],
-            notify_events=True,
-            notify_checkin=True,
-        ))
-
-    return StudentListResponse(
+    return UserDirectoryResponse(
         items=items,
         total=total,
         page=page,
@@ -290,6 +288,112 @@ def process_join_request(
         reviewer_name=reviewer_name,
         review_note=join_request.review_note,
     )
+
+
+@router.post("/{student_id}/promote", response_model=UserDirectoryItem)
+def promote_guest_to_student(
+    student_id: int,
+    current_user: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    """Allow an administrator to promote a Guest as a reviewed exception."""
+    user = (
+        db.query(User)
+        .options(
+            joinedload(User.user_roles).joinedload(UserRole.role),
+            joinedload(User.student_profile),
+        )
+        .filter(User.id == student_id)
+        .first()
+    )
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+
+    guest_role = db.query(Role).filter(Role.name == "guest").first()
+    student_role = db.query(Role).filter(Role.name == "student").first()
+    if not guest_role or not student_role:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Guest and Student roles must be initialized.",
+        )
+    active_roles = {
+        assignment.role.name
+        for assignment in user.user_roles
+        if assignment.expiry is None or assignment.expiry > datetime.utcnow()
+    }
+    if "student" in active_roles:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This account already has the Student role.",
+        )
+    if "guest" not in active_roles:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only Guest accounts can be promoted through this action.",
+        )
+
+    now = datetime.utcnow()
+    student_assignment = (
+        db.query(UserRole)
+        .filter(
+            UserRole.user_id == user.id,
+            UserRole.role_id == student_role.id,
+        )
+        .first()
+    )
+    guest_assignment = (
+        db.query(UserRole)
+        .filter(
+            UserRole.user_id == user.id,
+            UserRole.role_id == guest_role.id,
+        )
+        .first()
+    )
+    if student_assignment:
+        student_assignment.expiry = None
+        student_assignment.grantor_user_id = current_user.id
+        student_assignment.grant_time = now
+        if guest_assignment:
+            db.delete(guest_assignment)
+    elif guest_assignment:
+        guest_assignment.role = student_role
+        guest_assignment.grantor_user_id = current_user.id
+        guest_assignment.grant_time = now
+        guest_assignment.expiry = None
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This account is no longer a Guest.",
+        )
+    db.add(
+        AuditLog(
+            actor_user_id=current_user.id,
+            action="user.role.promote_guest_to_student",
+            entity_type="user",
+            entity_id=user.id,
+            details='{"role_granted":"student"}',
+        )
+    )
+    db.commit()
+    db.refresh(user)
+    db.expire(user, ["user_roles"])
+    return UserDirectoryItem(
+        user_id=user.id,
+        email=user.email,
+        account_status=user.account_status,
+        roles=[
+            assignment.role.name
+            for assignment in user.user_roles
+            if assignment.expiry is None or assignment.expiry > datetime.utcnow()
+        ],
+        full_name=user.student_profile.full_name if user.student_profile else None,
+        student_identifier=(
+            user.student_profile.student_identifier
+            if user.student_profile
+            else None
+        ),
+    )
+
 
 @router.get("/{student_id}", response_model=StudentProfileResponse)
 def get_student(

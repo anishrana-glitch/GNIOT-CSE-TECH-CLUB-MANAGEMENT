@@ -52,7 +52,7 @@ const STUDENT_MOBILE_TABS = [
 ];
 
 export function StudentPortalLayout() {
-  const { isGuest } = useAuth();
+  const { isGuest, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   // Landing-page palette for the student portal (see styles/student-theme.css).
@@ -84,10 +84,16 @@ export function StudentPortalLayout() {
             fontSize: '0.82rem',
           }}
         >
-          <span>🔒 <strong>Guest mode</strong> — event registration, event passes, and profile editing are locked.</span>
+          <span>
+            🔒{' '}
+            <strong>{isAuthenticated ? 'Guest account' : 'Browsing without an account'}</strong>
+            {isAuthenticated
+              ? ' — verify a GNIOT student email in Profile to unlock Student-only actions.'
+              : ' — sign up or log in with a verified GNIOT student email to register for events.'}
+          </span>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(isAuthenticated ? '/student/profile' : '/')}
             style={{
               padding: '5px 16px',
               borderRadius: 999,
@@ -100,7 +106,7 @@ export function StudentPortalLayout() {
               whiteSpace: 'nowrap',
             }}
           >
-            Sign Up / Log In
+            {isAuthenticated ? 'Verify GNIOT Email' : 'Sign Up / Log In'}
           </button>
         </div>
       )}

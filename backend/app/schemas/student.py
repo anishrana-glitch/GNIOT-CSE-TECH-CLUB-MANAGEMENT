@@ -60,6 +60,23 @@ class StudentListResponse(BaseModel):
     total_pages: int
 
 
+class UserDirectoryItem(BaseModel):
+    user_id: int
+    email: str
+    account_status: str
+    roles: List[str]
+    full_name: Optional[str] = None
+    student_identifier: Optional[str] = None
+
+
+class UserDirectoryResponse(BaseModel):
+    items: List[UserDirectoryItem]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
 class JoinRequestResponse(BaseModel):
     """Join request response schema."""
     model_config = ConfigDict(from_attributes=True)

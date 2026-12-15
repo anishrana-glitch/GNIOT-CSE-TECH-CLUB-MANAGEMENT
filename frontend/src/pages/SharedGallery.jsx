@@ -36,7 +36,7 @@ export function SharedGallery() {
                 <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">{gallery.title}</h1>
                 <div className="text-xs mt-1" style={{ color: 'var(--text-mute)' }}>{gallery.event_date || 'GNIOT CSE Tech Club'} · {gallery.media.length} published items</div>
               </div>
-              <a href={`${apiOrigin}/api/v1/media/galleries/${gallery.id}/download`} className="btn-cyber px-4 py-2.5 text-xs">
+              <a href={`${apiOrigin}/api/v1/media/public/galleries/${gallery.share_token}/download`} className="btn-cyber px-4 py-2.5 text-xs">
                 <Download className="w-4 h-4" />Download ZIP
               </a>
             </div>

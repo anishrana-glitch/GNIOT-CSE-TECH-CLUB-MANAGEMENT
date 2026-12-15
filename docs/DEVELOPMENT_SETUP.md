@@ -87,9 +87,13 @@ make db-migrate
 make db-bootstrap
 ```
 
-`make db-migrate` applies the repository's Alembic migrations to the MySQL database. `make db-bootstrap` prompts for the initial super-admin email and password; it seeds the standard roles. Run the bootstrap command once for a fresh local database. It does not import records from `backend/dev.db` or the former standalone certificate application.
+`make db-migrate` applies the repository's Alembic migrations to the MySQL database and ensures the Guest role exists. Registration also ensures any missing built-in role records are created; you do not need to configure roles manually to sign up or verify a GNIOT email. `make db-bootstrap` prompts for the initial super-admin email and password; it seeds the standard roles and creates/promotes the first super-admin. Run the bootstrap command once for a fresh local database. Migration alone does not create an administrator. It does not import records from `backend/dev.db` or the former standalone certificate application.
+
+If account registration is still unavailable, confirm the API and Alembic are using the same database configured by `DATABASE_URL` in `backend/.env`, run `make db-migrate`, and restart the backend. `make db-bootstrap` is only needed to create the first administrator; it is not required for Guest signup.
 
 Certificate SMTP passwords are encrypted with `CERTIFICATE_MAIL_ENCRYPTION_KEY`, or `SECRET_KEY` when the optional setting is blank. Keep the chosen key stable after saving SMTP accounts; changing it without re-encrypting credentials prevents those saved passwords from being decrypted. Certificate PDFs, template uploads, and backgrounds default to local files under `backend/storage/certificates` (overridable with `CERTIFICATE_STORAGE_DIR` and `TEMPLATE_UPLOADS_DIR`). These files are not in the MySQL volume and are not shared through Git; back them up separately if needed.
+
+GNIOT email ownership verification uses a separate SMTP sender configured with `AUTH_EMAIL_HOST`, `AUTH_EMAIL_PORT`, `AUTH_EMAIL_USERNAME`, `AUTH_EMAIL_PASSWORD`, `AUTH_EMAIL_FROM`, and `AUTH_EMAIL_STARTTLS` or `AUTH_EMAIL_USE_SSL`. Configure this sender before testing signup with a GNIOT address; do not reuse certificate sender accounts, which are event-specific. OTP codes are valid for 10 minutes and the API limits resend and verification attempts.
 
 ### 5. Run the frontend and API
 

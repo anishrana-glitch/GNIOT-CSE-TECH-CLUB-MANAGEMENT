@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, s
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
-from app.auth import get_current_user, require_role
+from app.auth import require_role
 from app.database import get_db
 from app.models.attendance import AttendanceSession, AttendanceRecord
 from app.models.certificate import Certificate
@@ -505,7 +505,7 @@ def get_attendance_roster(
 def student_check_in(
     request: CheckInRequest,
     background_tasks: BackgroundTasks,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("student")),
     db: Session = Depends(get_db),
 ):
     """Student self check-in via QR code."""

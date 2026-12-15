@@ -2,11 +2,11 @@
  * AuthContext — single source of truth for the current session.
  *
  * Three session modes:
- *   "guest"   — no account; student portal works but gated features are locked.
+ *   "guest"   — registered account without verified GNIOT email, or public preview.
  *   "student" — verified account with the "student" role; full student portal.
  *   "admin"   — account with admin / event_manager / super_admin role; redirects to admin portal.
  *
- * Stored in localStorage under "gniot_auth_token" (JWT) and "gniot_session_meta" (role, user summary).
+ * The API is authoritative for account roles; localStorage only restores UI state between reloads.
  */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import apiClient from '../services/apiClient';
@@ -71,10 +71,28 @@ export function AuthProvider({ children }) {
     const roleNames = (user?.roles || []).map((r) => r.name);
     const sessionRole = roleNames.some((n) => ADMIN_ROLES.includes(n))
       ? 'admin'
-      : 'student';
+      : roleNames.includes('student')
+        ? 'student'
+        : 'guest';
     saveSession(token, user, sessionRole);
     setSession({ token, sessionRole, user });
     return sessionRole;
+  }, []);
+
+  const updateSessionUser = useCallback((user) => {
+    setSession((current) => {
+      if (!current) return current;
+      const roleNames = (user?.roles || []).map((role) => role.name);
+      const sessionRole = roleNames.some((name) => ADMIN_ROLES.includes(name))
+        ? 'admin'
+        : roleNames.includes('student')
+          ? 'student'
+          : current.token
+            ? 'guest'
+            : current.sessionRole;
+      if (current.token) saveSession(current.token, user, sessionRole);
+      return { ...current, sessionRole, user };
+    });
   }, []);
 
   /**
@@ -98,7 +116,7 @@ export function AuthProvider({ children }) {
   const isGuest = session?.sessionRole === 'guest';
   const isStudent = session?.sessionRole === 'student';
   const isAdmin = session?.sessionRole === 'admin';
-  const isAuthenticated = isStudent || isAdmin;
+  const isAuthenticated = Boolean(session?.token);
 
   return (
     <AuthContext.Provider
@@ -109,6 +127,7 @@ export function AuthProvider({ children }) {
         isAdmin,
         isAuthenticated,
         loginWithToken,
+        updateSessionUser,
         loginAsGuest,
         logout,
       }}

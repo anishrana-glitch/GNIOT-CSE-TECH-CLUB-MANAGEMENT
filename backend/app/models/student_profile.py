@@ -1,8 +1,9 @@
 """Student profile — one-to-one attributes linked to a user account."""
 
+from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import Boolean, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -22,6 +23,12 @@ class StudentProfile(Base, TimestampMixin):
     college_id: Mapped[Optional[str]] = mapped_column(
         String(50), unique=True, index=True, nullable=True
     )  # College-issued identifier; make non-null after existing students are backfilled.
+    gniot_email: Mapped[Optional[str]] = mapped_column(
+        String(255), unique=True, index=True, nullable=True
+    )
+    gniot_email_verified_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     full_name: Mapped[str] = mapped_column(String(200), nullable=False)
     program: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)  # B.Tech CSE, MCA, …
     department: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)

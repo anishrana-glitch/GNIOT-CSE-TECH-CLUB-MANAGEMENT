@@ -9,11 +9,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app.auth import get_current_user
+from app.database import get_db
+from app.models.role import Role
+from app.models.user import User
+from app.models.user_role import UserRole
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_PATH = Path(os.getenv("MEDIA_DATABASE_PATH", BASE_DIR / "media.db"))
@@ -144,9 +151,37 @@ def now_iso():
     return datetime.utcnow().isoformat(timespec="seconds") + "Z"
 
 
-def current_principal(x_role: str = Header(default="super_admin"), x_user: str = Header(default="demo-user")):
-    role = x_role.strip().lower().replace(" ", "_")
-    return {"role": role, "name": x_user.strip() or "demo-user"}
+def current_principal(
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+):
+    role_names = {
+        role_name
+        for (role_name,) in (
+            session.query(Role.name)
+            .join(UserRole, UserRole.role_id == Role.id)
+            .filter(UserRole.user_id == current_user.id)
+            .filter(
+                (UserRole.expiry.is_(None))
+                | (UserRole.expiry > datetime.utcnow())
+            )
+            .all()
+        )
+    }
+    if "super_admin" in role_names or "admin" in role_names:
+        role = "super_admin"
+    elif "event_manager" in role_names:
+        role = "event_coordinator"
+    else:
+        role = next(
+            (
+                role_name
+                for role_name in ("media_team", "faculty", "student", "guest")
+                if role_name in role_names
+            ),
+            "guest",
+        )
+    return {"role": role, "name": current_user.email}
 
 
 def require_role(principal, allowed):
@@ -228,8 +263,7 @@ def get_media_categories():
 
 
 @app.get("/api/v1/media/dashboard")
-def media_dashboard(x_role: str = Header(default="super_admin"), x_user: str = Header(default="demo-user")):
-    principal = current_principal(x_role, x_user)
+def media_dashboard(principal: dict = Depends(current_principal)):
     require_role(principal, {"super_admin", "event_coordinator", "media_team", "faculty"})
     with db() as connection:
         photos = connection.execute(
@@ -262,10 +296,8 @@ def media_dashboard(x_role: str = Header(default="super_admin"), x_user: str = H
 @app.get("/api/v1/media/galleries")
 def list_galleries(
     include_pending: bool = False,
-    x_role: str = Header(default="super_admin"),
-    x_user: str = Header(default="demo-user"),
+    principal: dict = Depends(current_principal),
 ):
-    principal = current_principal(x_role, x_user)
     require_role(principal, {"super_admin", "event_coordinator", "media_team", "faculty"})
     with db() as connection:
         galleries = connection.execute("SELECT * FROM event_galleries ORDER BY id DESC").fetchall()
@@ -288,8 +320,9 @@ def list_galleries(
 
 
 @app.post("/api/v1/media/galleries")
-def create_gallery(payload: GalleryCreate, x_role: str = Header(default="super_admin"), x_user: str = Header(default="demo-user")):
-    principal = current_principal(x_role, x_user)
+def create_gallery(
+    payload: GalleryCreate, principal: dict = Depends(current_principal)
+):
     require_role(principal, {"super_admin", "event_coordinator", "media_team"})
     with db() as connection:
         existing = connection.execute(
@@ -322,10 +355,8 @@ async def upload_media(
     event_date: str = Form(None),
     visibility: str = Form("private"),
     files: list[UploadFile] = File(...),
-    x_role: str = Header(default="super_admin"),
-    x_user: str = Header(default="demo-user"),
+    principal: dict = Depends(current_principal),
 ):
-    principal = current_principal(x_role, x_user)
     require_role(principal, {"super_admin", "event_coordinator", "media_team"})
     if category not in MEDIA_CATEGORIES:
         raise HTTPException(status_code=400, detail="Unknown media category.")
@@ -400,10 +431,8 @@ async def upload_media(
 def review_media(
     media_id: int,
     payload: ApprovalDecision,
-    x_role: str = Header(default="student"),
-    x_user: str = Header(default="demo-user"),
+    principal: dict = Depends(current_principal),
 ):
-    principal = current_principal(x_role, x_user)
     require_role(principal, {"super_admin", "event_coordinator", "faculty"})
     with db() as connection:
         media = connection.execute("SELECT * FROM media_files WHERE id = ?", (media_id,)).fetchone()
@@ -426,10 +455,8 @@ def review_media(
 def set_gallery_visibility(
     gallery_id: int,
     payload: GalleryVisibility,
-    x_role: str = Header(default="student"),
-    x_user: str = Header(default="demo-user"),
+    principal: dict = Depends(current_principal),
 ):
-    principal = current_principal(x_role, x_user)
     require_role(principal, {"super_admin", "event_coordinator"})
     with db() as connection:
         gallery = connection.execute("SELECT * FROM event_galleries WHERE id = ?", (gallery_id,)).fetchone()
@@ -457,10 +484,8 @@ def set_gallery_visibility(
 @app.delete("/api/v1/media/{media_id}")
 def delete_media(
     media_id: int,
-    x_role: str = Header(default="student"),
-    x_user: str = Header(default="demo-user"),
+    principal: dict = Depends(current_principal),
 ):
-    principal = current_principal(x_role, x_user)
     require_role(principal, {"super_admin", "event_coordinator", "media_team"})
     with db() as connection:
         media = connection.execute("SELECT * FROM media_files WHERE id = ?", (media_id,)).fetchone()
@@ -494,10 +519,8 @@ def download_media(media_id: int):
 @app.get("/api/v1/media/galleries/{gallery_id}/download")
 def download_gallery_zip(
     gallery_id: int,
-    x_role: str = Header(default="student"),
-    x_user: str = Header(default="demo-user"),
+    principal: dict = Depends(current_principal),
 ):
-    principal = current_principal(x_role, x_user)
     require_role(principal, {"super_admin", "event_coordinator", "media_team", "faculty", "student"})
     with db() as connection:
         gallery = connection.execute("SELECT * FROM event_galleries WHERE id = ?", (gallery_id,)).fetchone()
@@ -507,6 +530,26 @@ def download_gallery_zip(
         ).fetchall()
     if not gallery:
         raise HTTPException(status_code=404, detail="Gallery not found.")
+    return gallery_zip_response(gallery, rows)
+
+
+@app.get("/api/v1/media/public/galleries/{token}/download")
+def download_public_gallery_zip(token: str):
+    with db() as connection:
+        gallery = connection.execute(
+            "SELECT * FROM event_galleries WHERE share_token = ? AND visibility = 'public'",
+            (token,),
+        ).fetchone()
+        if not gallery:
+            raise HTTPException(status_code=404, detail="Public gallery not found.")
+        rows = connection.execute(
+            "SELECT * FROM media_files WHERE gallery_id = ? AND approval_status = 'approved'",
+            (gallery["id"],),
+        ).fetchall()
+    return gallery_zip_response(gallery, rows)
+
+
+def gallery_zip_response(gallery, rows):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for row in rows:
